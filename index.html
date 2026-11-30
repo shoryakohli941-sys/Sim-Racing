@@ -1094,6 +1094,194 @@
     .start-btn:active { transform: scale(0.98); }
 
     /* =========================================================
+       PAUSE & F1 RACE ENGINEER TELEMETRY MODAL
+       ========================================================= */
+    #telemetry-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 950;
+      pointer-events: auto;
+      padding: 14px;
+    }
+
+    #telemetry-modal.show {
+      display: flex;
+    }
+
+    .tel-card {
+      width: min(860px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(7, 11, 22, 0.99) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-top: 3px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .tel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tel-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tel-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #38bdf8;
+    }
+
+    .tel-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.8px;
+    }
+
+    .tel-ref-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tel-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tel-stat-box {
+      background: rgba(9, 14, 26, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .tel-stat-lbl {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+    }
+
+    .tel-stat-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-zones-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tel-zones-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tel-zone-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 6px;
+      text-align: center;
+    }
+
+    .tel-zone-card.gain {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    .tel-zone-card.loss {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .tel-zone-name {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tel-zone-delta {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-zone-card.gain .tel-zone-delta { color: #4ade80; }
+    .tel-zone-card.loss .tel-zone-delta { color: #f87171; }
+
+    .tel-zone-min {
+      font-size: 0.6rem;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .tel-chart-wrap {
+      background: rgba(6, 10, 19, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    #tel-speed-canvas {
+      width: 100%;
+      height: 165px;
+      display: block;
+    }
+
+    .tel-notes {
+      background: rgba(14, 165, 233, 0.1);
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .tel-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================
        MINIMALIST PHONE F1 GYRO CONTROLLER UI (?ctrl=<ROOM_ID>)
        ========================================================= */
     #phone-controller {
@@ -1635,6 +1823,7 @@
           <span>DPR: <b class="ok" id="hud-dpr">1.0</b></span>
         </div>
         <div class="btn-bar">
+          <button type="button" class="hud-btn" id="btn-pause">PAUSE / TEL (P)</button>
           <button type="button" class="hud-btn" id="btn-menu">MODE / MENU</button>
           <button type="button" class="hud-btn" id="btn-line">LINE: OFF (L)</button>
           <button type="button" class="hud-btn" id="btn-phone">PHONE: PAIR</button>
@@ -1799,10 +1988,72 @@
         <div class="ctrl-item"><span class="kbd">C</span> Cam: Chase / T-Cam / Helmet POV / Nose</div>
         <div class="ctrl-item"><span class="kbd">M</span> Auto / Manual (<span class="kbd">E</span> Up / <span class="kbd">Q</span> Down) • <span class="kbd">L</span> Racing Line</div>
         <div class="ctrl-item"><span class="kbd">SPACE</span> Full Lock Brake • <span class="kbd">R</span> Reset on Racing Line</div>
-        <div class="ctrl-item"><span class="kbd">ESC</span> Mode / Menu • Mouse Drag Orbit (Chase)</div>
+        <div class="ctrl-item"><span class="kbd">P</span> Pause &amp; Telemetry • <span class="kbd">ESC</span> Mode / Menu</div>
       </div>
 
-      <button type="button" class="start-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START GRAND PRIX</button>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="start-btn" id="btn-open-tel" style="display:none; background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 8px 24px rgba(56,189,248,0.3);" onclick="window.__spaOpenTelemetry && window.__spaOpenTelemetry()">RACE TELEMETRY</button>
+        <button type="button" class="start-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START GRAND PRIX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause & F1 Race Engineer Telemetry Modal -->
+  <div id="telemetry-modal">
+    <div class="tel-card">
+      <div class="tel-header">
+        <div class="tel-title-wrap">
+          <div class="tel-badge" id="tel-sub-badge">SPA-FRANCORCHAMPS • F1 RACE ENGINEER TELEMETRY</div>
+          <div class="tel-title" id="tel-main-title">SESSION PAUSED — LAP ANALYSIS</div>
+        </div>
+        <div class="tel-ref-toggle">
+          <button type="button" class="hud-btn active-toggle" id="btn-tel-ref-ai">VS AI / BENCHMARK</button>
+          <button type="button" class="hud-btn" id="btn-tel-ref-pb">VS PERSONAL BEST</button>
+        </div>
+      </div>
+
+      <div class="tel-summary-grid">
+        <div class="tel-stat-box">
+          <div class="tel-stat-lbl" id="tel-lbl-lap">ANALYZED LAP</div>
+          <div class="tel-stat-val" id="tel-val-lap">--:--.---</div>
+        </div>
+        <div class="tel-stat-box">
+          <div class="tel-stat-lbl" id="tel-lbl-ref">REFERENCE LAP</div>
+          <div class="tel-stat-val" id="tel-val-ref" style="color:#c084fc;">--:--.---</div>
+        </div>
+        <div class="tel-stat-box">
+          <div class="tel-stat-lbl">KEMMEL SPEED TRAP</div>
+          <div class="tel-stat-val" id="tel-val-trap" style="color:#38bdf8;">--- km/h</div>
+        </div>
+        <div class="tel-stat-box">
+          <div class="tel-stat-lbl">LOCKUPS / OFF-TRACK</div>
+          <div class="tel-stat-val" id="tel-val-mistakes">0 • 0.0s</div>
+        </div>
+      </div>
+
+      <div class="tel-zones-title">
+        <span>CORNER-BY-CORNER TIME DELTA (GREEN = GAINED • RED = LOST)</span>
+        <span id="tel-zones-hint">APEX MIN SPEED IN KM/H</span>
+      </div>
+      <div class="tel-zones-grid" id="tel-zones-grid"></div>
+
+      <div class="tel-chart-wrap">
+        <div class="tel-zones-title" style="margin-bottom:4px;">
+          <span>SPEED TRACE COMPARISON (0% → 100% LAP DISTANCE)</span>
+          <span><b style="color:#38bdf8;">━ YOUR LAP</b> &nbsp; <b style="color:#c084fc;">┅ REFERENCE</b></span>
+        </div>
+        <canvas id="tel-speed-canvas" width="800" height="165"></canvas>
+      </div>
+
+      <div class="tel-notes" id="tel-engineer-notes">
+        Drive a lap or progress through sectors to unlock corner-by-corner speed trace &amp; braking point analysis.
+      </div>
+
+      <div class="tel-actions">
+        <button type="button" class="hud-btn" id="btn-tel-menu" style="padding:9px 14px;">MAIN MENU</button>
+        <button type="button" class="hud-btn" id="btn-tel-restart" style="padding:9px 14px;">RESTART SESSION</button>
+        <button type="button" class="hud-btn active-toggle" id="btn-tel-resume" style="padding:9px 18px;font-size:0.84rem;">RESUME (P / ESC)</button>
+      </div>
     </div>
   </div>
 
@@ -2449,7 +2700,7 @@
       // =======================================================================
       const TOTAL_LAPS = 5;
       const TRACK_SAMPLES = 960;
-      const START_FINISH_IDX = 18;
+      const START_FINISH_IDX = 2;
       const ROAD_HALF_WIDTH = 7.4;
       const KERB_WIDTH = 1.45;
       const TARGET_LENGTH_METERS = 7004.0;
@@ -2526,13 +2777,35 @@
       let gridStartPos = new THREE.Vector3();
       let gridBrakeEngaged = false;
 
-      // Practice / Qualifying Session Telemetry
+      // Practice / Qualifying Session Telemetry + Ghost Car + Race Engineer Telemetry
       let practiceLapLog = [];        // [{ lap, time, s1, s2, s3, isPb }]
       let playerBestTimeAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerCurrTimeAtIdx = new Float32Array(TRACK_SAMPLES);
+      let playerLastTimeAtIdx = new Float32Array(TRACK_SAMPLES);
+      let playerBestSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
+      let playerCurrSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
+      let playerLastSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
       let hasPlayerBestTrace = false;
+      let hasPlayerLastTrace = false;
+      let playerLastLapTime = 0;
       let playerBestSectors = [Infinity, Infinity, Infinity];
       let lastDeltaSec = null;
+
+      let currLapSpeedTrap = 0;
+      let currLapLockups = 0;
+      let currLapLockupCooldown = 0;
+      let currLapOffTrackSec = 0;
+      let lastLapStats = { speedTrap: 0, lockups: 0, offTrackSec: 0 };
+      let bestLapStats = { speedTrap: 0, lockups: 0, offTrackSec: 0 };
+      let telRefMode = 'ai';          // 'ai' | 'pb'
+      let isGamePaused = false;
+
+      // Practice Mode PB Ghost Car (12 Hz pose buffer)
+      let ghostVisual = null;
+      let ghostMaterials = [];
+      let ghostCurrFrames = [];       // [{ t, x, y, z, qx, qy, qz, qw, st }]
+      let ghostBestFrames = [];
+      let ghostRecordAccum = 0;
 
       // Camera State
       let cameraMode = 0;
@@ -3123,68 +3396,32 @@
       // =======================================================================
       function buildSpaTrackSpline() {
         const rawPoints = [
-          [-435, 12.0,  -45],
-          [-485, 13.0, -165],
-          [-555, 14.8, -335],
-          [-625, 16.8, -495],
-
-          [-662, 18.0, -568],
-          [-638, 18.0, -616],
-          [-578, 17.5, -606],
-
-          [-455, 11.5, -475],
-          [-325,  4.2, -335],
-
-          [-215,  0.5, -225],
-          [-135,  6.5, -182],
-          [ -32, 23.0, -112],
-          [  78, 41.5,  -92],
-
-          [ 275, 44.5,  -58],
-          [ 510, 47.0,  -15],
-          [ 745, 49.0,   28],
-          [ 905, 50.0,   64],
-
-          [ 978, 50.2,  112],
-          [ 998, 49.6,  188],
-          [1062, 48.8,  248],
-          [1092, 47.5,  325],
-          [1048, 44.0,  415],
-
-          [ 975, 39.2,  525],
-          [ 885, 35.5,  570],
-          [ 785, 33.2,  535],
-          [ 675, 31.2,  448],
-
-          [ 565, 28.4,  422],
-          [ 465, 22.8,  530],
-
-          [ 365, 16.5,  675],
-          [ 345, 14.2,  820],
-          [ 448, 14.5,  918],
-          [ 605, 15.6,  955],
-          [ 735, 16.4,  988],
-
-          [ 835, 16.8, 1052],
-          [ 800, 16.0, 1148],
-          [ 832, 15.0, 1245],
-
-          [ 816, 13.6, 1378],
-          [ 705, 14.0, 1458],
-          [ 548, 15.6, 1435],
-          [ 375, 17.8, 1358],
-
-          [ 165, 19.6, 1235],
-          [ -45, 19.8, 1082],
-          [-235, 18.2,  885],
-          [-385, 15.8,  660],
-          [-462, 13.6,  418],
-          [-482, 12.4,  248],
-
-          [-474, 12.0,  188],
-          [-418, 12.0,  156],
-          [-364, 12.0,   98],
-          [-392, 12.0,   28]
+          [-246.7,14.5,-823.6], [-360.3,13.0,-1020.6], [-361.5,13.0,-1029.5], [-356.4,13.0,-1037.3], [-345.9,13.0,-1041.0], [-334.2,12.9,-1037.7],
+          [-296.9,12.1,-1019.1], [-206.2,8.7,-975.8], [-162.6,6.8,-949.2], [-117.2,5.0,-915.8], [-76.5,4.1,-882.0], [-44.2,3.9,-847.1],
+          [129.1,1.0,-641.8], [141.3,2.1,-630.3], [162.2,4.9,-617.4], [199.6,12.3,-593.4], [216.0,16.8,-577.2], [229.8,22.1,-555.4],
+          [238.7,26.3,-535.5], [244.5,30.4,-513.1], [249.6,36.0,-471.9], [252.5,37.2,-457.3], [257.5,37.9,-443.8], [267.2,38.0,-426.1],
+          [352.8,41.8,-290.1], [407.3,46.1,-203.6], [422.4,47.6,-171.3], [432.1,48.6,-147.3], [443.4,50.1,-108.8], [511.8,54.3,128.3],
+          [616.8,67.1,488.4], [641.1,68.0,574.9], [642.4,67.8,589.0], [639.8,67.6,604.5], [631.5,67.2,617.0], [619.3,66.7,627.5],
+          [603.7,66.1,635.8], [594.5,65.6,644.7], [588.2,65.0,655.1], [583.2,64.3,670.8], [584.0,63.5,686.3], [605.0,58.7,779.6],
+          [604.6,58.0,795.8], [601.3,57.5,810.4], [589.9,56.8,826.5], [576.4,56.4,837.5], [337.3,42.5,1001.6], [322.2,41.9,1007.9],
+          [307.1,41.4,1008.3], [291.1,41.1,1003.7], [278.1,41.0,994.3], [268.9,40.9,980.8], [265.1,40.8,967.2], [264.3,40.5,952.6],
+          [268.9,40.2,939.0], [277.2,39.7,925.0], [289.4,39.2,915.2], [393.9,33.5,851.0], [405.3,32.7,839.6], [411.5,32.0,828.1],
+          [414.1,31.2,814.6], [412.8,30.4,797.9], [369.5,25.4,671.8], [356.1,25.0,620.2], [325.5,22.2,461.3], [310.4,19.7,370.1],
+          [307.1,19.2,354.5], [299.5,18.8,337.8], [289.4,18.3,324.2], [274.3,17.9,309.6], [257.5,17.5,298.7], [239.1,17.1,291.4],
+          [219.7,16.9,288.3], [157.2,16.5,284.1], [133.3,16.5,286.7], [111.5,16.4,292.9], [89.3,16.3,302.3], [71.2,16.2,314.4],
+          [50.2,16.1,333.6], [36.8,16.0,352.8], [22.1,15.7,380.5], [-37.1,14.5,527.5], [-90.0,13.6,658.3], [-101.3,13.6,678.6],
+          [-114.7,13.5,692.6], [-133.2,13.5,703.0], [-151.7,13.5,708.2], [-168.8,13.5,708.8], [-186.0,13.4,705.1], [-200.7,13.3,698.4],
+          [-225.1,13.2,682.7], [-241.1,13.0,676.0], [-260.4,12.9,672.9], [-279.6,12.7,675.0], [-297.3,12.5,680.6], [-312.4,12.3,691.1],
+          [-322.0,12.1,703.0], [-333.8,11.8,719.2], [-430.7,9.3,870.3], [-440.4,9.1,879.1], [-452.1,9.0,885.4], [-466.4,8.8,888.5],
+          [-482.4,8.6,887.5], [-496.2,8.4,881.2], [-561.7,7.7,833.8], [-600.3,7.5,805.7], [-609.9,7.5,793.2], [-620.0,7.5,778.1],
+          [-625.9,7.5,763.5], [-630.0,7.5,746.3], [-630.9,7.6,728.6], [-628.0,7.6,707.2], [-621.3,7.7,689.0], [-612.5,7.8,665.6],
+          [-599.4,8.0,630.1], [-576.8,8.2,590.0], [-552.0,8.5,555.0], [-514.3,8.9,512.9], [-451.3,9.7,451.9], [-414.4,10.1,423.3],
+          [-382.9,10.4,405.0], [-220.9,11.8,321.1], [-197.4,11.9,306.5], [-175.1,12.1,289.3], [-154.6,12.2,270.0], [-137.0,12.3,249.2],
+          [-120.6,12.4,227.3], [-98.8,12.5,187.3], [-81.1,12.5,148.7], [-40.8,12.7,59.6], [-33.7,12.8,40.2], [-29.5,12.9,19.5],
+          [-28.7,13.0,-6.6], [-32.9,13.1,-30.1], [-56.8,13.4,-91.1], [-82.8,13.9,-158.3], [-114.3,14.4,-242.2], [-122.3,14.6,-273.4],
+          [-129.8,14.8,-310.4], [-134.4,15.0,-344.8], [-137.4,15.1,-374.0], [-146.6,15.5,-508.9], [-144.9,15.5,-517.8], [-139.5,15.5,-524.1],
+          [-131.1,15.5,-526.2], [-116.8,15.5,-524.1], [-102.1,15.5,-524.1], [-92.0,15.5,-526.2], [-85.4,15.5,-533.5], [-83.7,15.4,-541.8],
+          [-87.8,15.4,-552.7], [-139.5,15.1,-636.6]
         ];
 
         const rawVecs = rawPoints.map(p => new THREE.Vector3(p[0], p[1], p[2]));
@@ -3256,25 +3493,25 @@
 
         cornerMarkers = [
           { u: 0.00, name: 'PIT STRAIGHT' },
-          { u: 0.06, name: 'T1 LA SOURCE HAIRPIN' },
-          { u: 0.11, name: 'ENDURANCE DOWNHILL' },
-          { u: 0.15, name: 'T2-T4 EAU ROUGE / RAIDILLON' },
-          { u: 0.20, name: 'KEMMEL STRAIGHT (DRS)' },
-          { u: 0.32, name: 'T5-T7 LES COMBES / MALMEDY' },
-          { u: 0.40, name: 'T8 BRUXELLES (RIVAGE)' },
-          { u: 0.47, name: "T9 SPEAKER'S CORNER" },
-          { u: 0.51, name: 'T10-T11 POUHON' },
-          { u: 0.60, name: 'T12-T13 FAGNES CHICANE' },
-          { u: 0.66, name: 'T14-T15 STAVELOT / PAUL FRÈRE' },
-          { u: 0.74, name: 'BACK STRAIGHT' },
-          { u: 0.81, name: 'T16-T17 BLANCHIMONT' },
-          { u: 0.91, name: 'T18-T19 BUS STOP CHICANE' },
-          { u: 0.96, name: 'PIT STRAIGHT (DRS)' }
+          { u: 0.025, name: 'T1 LA SOURCE HAIRPIN' },
+          { u: 0.065, name: 'ENDURANCE DOWNHILL' },
+          { u: 0.120, name: 'T2-T4 EAU ROUGE / RAIDILLON' },
+          { u: 0.175, name: 'KEMMEL STRAIGHT (DRS)' },
+          { u: 0.310, name: 'T5-T7 LES COMBES / MALMEDY' },
+          { u: 0.395, name: 'T8 BRUXELLES (RIVAGE)' },
+          { u: 0.445, name: "T9 SPEAKER'S CORNER" },
+          { u: 0.515, name: 'T10-T11 POUHON' },
+          { u: 0.610, name: 'T12-T13 FAGNES CHICANE' },
+          { u: 0.675, name: 'T14-T15 STAVELOT / PAUL FRÈRE' },
+          { u: 0.760, name: 'BACK STRAIGHT' },
+          { u: 0.830, name: 'T16-T17 BLANCHIMONT' },
+          { u: 0.925, name: 'T18-T19 BUS STOP CHICANE' },
+          { u: 0.965, name: 'PIT STRAIGHT (DRS)' }
         ];
 
         drsZones = [
-          { startU: 0.195, endU: 0.305 },
-          { startU: 0.962, endU: 0.045 }
+          { startU: 0.175, endU: 0.300 },
+          { startU: 0.968, endU: 0.025 }
         ];
 
         buildTrackRacingLineAndBenchmark();
@@ -3428,14 +3665,16 @@
           const idx = i % N;
           const f = trackFrames[idx];
           const curv = Math.max(0.0001, f.curvature);
-          const maxSafeRadius = Math.min(36, 0.72 / curv);
+          const maxSafeRadius = Math.max(ROAD_HALF_WIDTH + 0.5, Math.min(36, 0.72 / curv));
 
           let lOff = leftOffsetFn(f);
           let rOff = rightOffsetFn(f);
           if (f.signedCurvature > 0.005) {
             rOff = Math.min(rOff, maxSafeRadius);
+            lOff = Math.min(lOff, rOff - 0.05);
           } else if (f.signedCurvature < -0.005) {
             lOff = Math.max(lOff, -maxSafeRadius);
+            rOff = Math.max(rOff, lOff + 0.05);
           }
 
           const pL = f.pos.clone().addScaledVector(f.right, lOff);
@@ -3551,12 +3790,12 @@
           Math.sin(x * 0.0038) * Math.cos(z * 0.0034) * 18 +
           Math.sin((x + z) * 0.0075) * 7;
 
-        if (dist < 26) {
-          return closestY - 0.72;
+        if (dist < 32) {
+          return closestY - 1.45;
         }
-        const blend = THREE.MathUtils.clamp((dist - 26) / 95, 0, 1);
+        const blend = THREE.MathUtils.clamp((dist - 32) / 90, 0, 1);
         const smooth = blend * blend * (3 - 2 * blend);
-        return (closestY - 0.72) * (1 - smooth) + (closestY + rollingHills * 0.85 + 3.5) * smooth;
+        return (closestY - 1.45) * (1 - smooth) + (closestY + rollingHills * 0.85 + 3.5) * smooth;
       }
 
       function buildTrackAndTerrainMeshes() {
@@ -3577,27 +3816,43 @@
           tPos.setY(i, sampleTerrainHeight(wx, wz));
         }
         terrainGeo.computeVertexNormals();
-        scene.add(new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ map: createGrassTexture() })));
+        const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ map: createGrassTexture() }));
+        terrainMesh.matrixAutoUpdate = false;
+        terrainMesh.updateMatrix();
+        scene.add(terrainMesh);
 
-        const roadGeo = buildRibbonGeometry(() => -ROAD_HALF_WIDTH, () => ROAD_HALF_WIDTH, 0.10, null, 1);
-        scene.add(new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({
+        const roadGeo = buildRibbonGeometry(() => -ROAD_HALF_WIDTH, () => ROAD_HALF_WIDTH, 0.12, null, 1);
+        const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({
           map: createAsphaltTexture(),
           polygonOffset: true,
           polygonOffsetFactor: -2,
           polygonOffsetUnits: -2
-        })));
+        }));
+        roadMesh.matrixAutoUpdate = false;
+        roadMesh.updateMatrix();
+        scene.add(roadMesh);
 
-        const kerbYellowMat = new THREE.MeshLambertMaterial({ map: createKerbTexture('#ef4444', '#facc15') });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.05, 0.13, f => f.curvature > 0.0022, 1), kerbYellowMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.05, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.13, f => f.curvature > 0.0022, 1), kerbYellowMat));
+        const kerbYellowMat = new THREE.MeshLambertMaterial({
+          map: createKerbTexture('#ef4444', '#facc15'),
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3
+        });
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.02, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat));
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.02, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat));
 
-        const runoffMat = new THREE.MeshLambertMaterial({ map: createRunoffTexture(), polygonOffset: true, polygonOffsetFactor: -1 });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 9.2), () => -(ROAD_HALF_WIDTH + 0.8), 0.03, f => f.runoffLeft, 1), runoffMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 0.8, () => ROAD_HALF_WIDTH + 9.2, 0.03, f => f.runoffRight, 1), runoffMat));
+        const runoffMat = new THREE.MeshLambertMaterial({
+          map: createRunoffTexture(),
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1
+        });
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 9.2), () => -(ROAD_HALF_WIDTH + 0.8), 0.05, f => f.runoffLeft, 1), runoffMat));
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 0.8, () => ROAD_HALF_WIDTH + 9.2, 0.05, f => f.runoffRight, 1), runoffMat));
 
         const gravelMat = new THREE.MeshLambertMaterial({ map: createGravelTexture() });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 19.0), () => -(ROAD_HALF_WIDTH + 8.6), 0.01, f => f.gravelLeft, 1), gravelMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 8.6, () => ROAD_HALF_WIDTH + 19.0, 0.01, f => f.gravelRight, 1), gravelMat));
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 19.0), () => -(ROAD_HALF_WIDTH + 8.8), 0.01, f => f.gravelLeft, 1), gravelMat));
+        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 8.8, () => ROAD_HALF_WIDTH + 19.0, 0.01, f => f.gravelRight, 1), gravelMat));
 
         // Start / Finish Checkered Strip
         const sfParts = [];
@@ -3627,6 +3882,17 @@
       // =======================================================================
       // 6. INSTANCED TRACKSIDE SCENERY + LIVE 3D 5-RED-LIGHT START GANTRY
       // =======================================================================
+      function isClearOfRoad(wx, wz, minClearance) {
+        const minSq = minClearance * minClearance;
+        for (let k = 0; k < TRACK_SAMPLES; k += 2) {
+          const p = trackFrames[k].pos;
+          const dx = wx - p.x;
+          const dz = wz - p.z;
+          if (dx * dx + dz * dz < minSq) return false;
+        }
+        return true;
+      }
+
       function buildTracksideScenery() {
         const dummy = new THREE.Object3D();
 
@@ -3646,6 +3912,7 @@
           for (const side of [-1, 1]) {
             const dist = side === -1 ? leftDist : rightDist;
             const pos = f.pos.clone().addScaledVector(f.right, side * dist);
+            if (!isClearOfRoad(pos.x, pos.z, ROAD_HALF_WIDTH + 2.8)) continue;
             pos.y = Math.max(pos.y - 0.15, sampleTerrainHeight(pos.x, pos.z));
             dummy.position.copy(pos);
             dummy.lookAt(pos.clone().add(f.tan));
@@ -3656,14 +3923,16 @@
         const railInst = new THREE.InstancedMesh(railGeo, railMat, railTransforms.length);
         railTransforms.forEach((m, idx) => railInst.setMatrixAt(idx, m));
         railInst.instanceMatrix.needsUpdate = true;
+        railInst.matrixAutoUpdate = false;
+        railInst.updateMatrix();
         scene.add(railInst);
 
         const brakingZones = [
-          { apexU: 0.062, side: -1 },
-          { apexU: 0.320, side: -1 },
-          { apexU: 0.405, side: -1 },
-          { apexU: 0.595, side: -1 },
-          { apexU: 0.916, side: -1 }
+          { apexU: 0.028, side: -1 },
+          { apexU: 0.312, side: -1 },
+          { apexU: 0.398, side: -1 },
+          { apexU: 0.610, side: -1 },
+          { apexU: 0.925, side: -1 }
         ];
         const boardGeo = new THREE.BoxGeometry(1.6, 1.15, 0.12);
         [150, 100, 50].forEach(meters => {
@@ -3695,22 +3964,26 @@
         crowdFaceGeo.rotateX(-0.42);
         crowdFaceGeo.translate(0, 6.4, 7.6);
 
-        const standSpecs = [
+        const rawStandSpecs = [
           { u: 0.005, side: -1, dist: 24 },
-          { u: 0.025, side: -1, dist: 24 },
-          { u: 0.045, side: -1, dist: 24 },
+          { u: 0.028, side: -1, dist: 26 },
           { u: 0.070, side: -1, dist: 28 },
-          { u: 0.145, side: 1,  dist: 28 },
-          { u: 0.165, side: -1, dist: 26 },
+          { u: 0.130, side: 1,  dist: 28 },
+          { u: 0.160, side: -1, dist: 26 },
           { u: 0.220, side: -1, dist: 24 },
-          { u: 0.315, side: -1, dist: 28 },
-          { u: 0.410, side: -1, dist: 30 },
-          { u: 0.525, side: 1,  dist: 30 },
+          { u: 0.312, side: -1, dist: 28 },
+          { u: 0.400, side: -1, dist: 30 },
+          { u: 0.520, side: 1,  dist: 30 },
           { u: 0.675, side: -1, dist: 28 },
           { u: 0.835, side: 1,  dist: 28 },
-          { u: 0.915, side: -1, dist: 28 },
-          { u: 0.945, side: 1,  dist: 26 }
+          { u: 0.905, side: -1, dist: 28 },
+          { u: 0.985, side: -1, dist: 24 }
         ];
+        const standSpecs = rawStandSpecs.filter(st => {
+          const f = trackFrames[Math.floor(st.u * TRACK_SAMPLES) % TRACK_SAMPLES];
+          const pos = f.pos.clone().addScaledVector(f.right, st.side * st.dist);
+          return isClearOfRoad(pos.x, pos.z, ROAD_HALF_WIDTH + 11.0);
+        });
 
         const standShellInst = new THREE.InstancedMesh(standShellGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), standSpecs.length);
         const standCrowdInst = new THREE.InstancedMesh(crowdFaceGeo, new THREE.MeshLambertMaterial({ map: createCrowdTexture() }), standSpecs.length);
@@ -5108,12 +5381,42 @@
             this.currentLapTime += dt;
             this.totalRaceTime += dt;
 
-            // Record live Practice / Qualifying trace & real-time delta
-            if (this.isPlayer && gameMode === 'practice') {
+            // Record live speed/time trace, mistakes & Ghost poses for player
+            if (this.isPlayer) {
+              const kmhNow = Math.abs(this.speed) * 3.6;
               playerCurrTimeAtIdx[this.trackIdx] = this.currentLapTime;
-              const refTime = hasPlayerBestTrace ? playerBestTimeAtIdx[this.trackIdx] : benchmarkTimeAtIdx[this.trackIdx];
-              if (refTime > 0.5 && this.currentLapTime > 1.0) {
-                lastDeltaSec = this.currentLapTime - refTime;
+              playerCurrSpeedAtIdx[this.trackIdx] = kmhNow;
+              if (kmhNow > currLapSpeedTrap) currLapSpeedTrap = kmhNow;
+              if (this.surfaceType !== 'asphalt' && this.surfaceType !== 'kerb') {
+                currLapOffTrackSec += dt;
+              }
+              if (currLapLockupCooldown > 0) currLapLockupCooldown -= dt;
+              if (this.lockupAmount > 0.35 && currLapLockupCooldown <= 0) {
+                currLapLockups++;
+                currLapLockupCooldown = 1.2;
+              }
+
+              if (gameMode === 'practice') {
+                const refTime = hasPlayerBestTrace ? playerBestTimeAtIdx[this.trackIdx] : benchmarkTimeAtIdx[this.trackIdx];
+                if (refTime > 0.5 && this.currentLapTime > 1.0) {
+                  lastDeltaSec = this.currentLapTime - refTime;
+                }
+                ghostRecordAccum += dt;
+                if (ghostRecordAccum >= 0.08 || ghostCurrFrames.length === 0) {
+                  ghostRecordAccum = 0;
+                  const rq = this.visual.root.quaternion;
+                  ghostCurrFrames.push({
+                    t: this.currentLapTime,
+                    x: this.pos.x,
+                    y: this.pos.y,
+                    z: this.pos.z,
+                    qx: rq.x,
+                    qy: rq.y,
+                    qz: rq.z,
+                    qw: rq.w,
+                    st: this.steerAngle
+                  });
+                }
               }
             }
 
@@ -5151,13 +5454,35 @@
             playerBestSectors[2] = s3Time;
           }
 
+          if (this.isPlayer && completedTime > 30) {
+            fillMissingTraceSamples(playerCurrSpeedAtIdx, playerCurrTimeAtIdx);
+            playerLastTimeAtIdx.set(playerCurrTimeAtIdx);
+            playerLastSpeedAtIdx.set(playerCurrSpeedAtIdx);
+            playerLastLapTime = completedTime;
+            hasPlayerLastTrace = true;
+            lastLapStats = {
+              speedTrap: currLapSpeedTrap,
+              lockups: currLapLockups,
+              offTrackSec: currLapOffTrackSec
+            };
+          }
+
           let isNewPb = false;
           if (completedTime > 30 && completedTime < this.bestLapTime) {
             this.bestLapTime = completedTime;
             isNewPb = true;
-            if (this.isPlayer && gameMode === 'practice') {
+            if (this.isPlayer) {
               playerBestTimeAtIdx.set(playerCurrTimeAtIdx);
+              playerBestSpeedAtIdx.set(playerCurrSpeedAtIdx);
               hasPlayerBestTrace = true;
+              bestLapStats = {
+                speedTrap: currLapSpeedTrap,
+                lockups: currLapLockups,
+                offTrackSec: currLapOffTrackSec
+              };
+              if (gameMode === 'practice' && ghostCurrFrames.length > 10) {
+                ghostBestFrames = ghostCurrFrames.slice();
+              }
             }
           }
 
@@ -5177,9 +5502,17 @@
           this.sectorPassed = [false, false, false];
           this.currSectors = [null, null, null];
           this.sectorSplitStart = 0;
-          if (this.isPlayer && gameMode === 'practice') {
+          if (this.isPlayer) {
             playerCurrTimeAtIdx.fill(0);
-            lastDeltaSec = null;
+            playerCurrSpeedAtIdx.fill(0);
+            currLapSpeedTrap = 0;
+            currLapLockups = 0;
+            currLapOffTrackSec = 0;
+            ghostCurrFrames = [];
+            ghostRecordAccum = 0;
+            if (gameMode === 'practice') {
+              lastDeltaSec = null;
+            }
           }
           this.lap++;
 
@@ -5925,7 +6258,332 @@
       function spawnCars() {
         cars = F1_TEAMS.map((spec, idx) => new RaceCar(spec, idx));
         playerCar = cars.find(c => c.isPlayer);
+        initGhostCar();
       }
+
+      function initGhostCar() {
+        const ghostSpec = {
+          code: 'GHO', team: 'PB GHOST', wing: 'FAST LAP', num: '77',
+          primary: 0x38bdf8, accent: 0xc084fc, halo: 0x38bdf8, helmet: 0xe0f2fe,
+          isPlayer: false
+        };
+        ghostVisual = buildF1CarMesh(ghostSpec);
+        ghostMaterials = [];
+        ghostVisual.root.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            obj.material = obj.material.clone();
+            obj.material.transparent = true;
+            obj.material.opacity = 0.38;
+            obj.material.depthWrite = false;
+            ghostMaterials.push(obj.material);
+          }
+        });
+        ghostVisual.root.visible = false;
+        scene.add(ghostVisual.root);
+      }
+
+      const _ghostQA = new THREE.Quaternion();
+      const _ghostQB = new THREE.Quaternion();
+
+      function updateGhostCar(dt) {
+        if (!ghostVisual) return;
+        if (gameMode !== 'practice' || startPhase !== 'racing' || !playerCar || ghostBestFrames.length < 2) {
+          ghostVisual.root.visible = false;
+          return;
+        }
+        const t = playerCar.currentLapTime;
+        const lastFrame = ghostBestFrames[ghostBestFrames.length - 1];
+        if (t <= 0.05 || t > lastFrame.t + 1.0) {
+          ghostVisual.root.visible = false;
+          return;
+        }
+
+        // Binary search for current lap time in ghostBestFrames
+        let lo = 0;
+        let hi = ghostBestFrames.length - 1;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (ghostBestFrames[mid].t <= t) lo = mid;
+          else hi = mid;
+        }
+        const fA = ghostBestFrames[lo];
+        const fB = ghostBestFrames[hi];
+        const span = Math.max(0.0001, fB.t - fA.t);
+        const alpha = THREE.MathUtils.clamp((t - fA.t) / span, 0, 1);
+
+        const gx = THREE.MathUtils.lerp(fA.x, fB.x, alpha);
+        const gy = THREE.MathUtils.lerp(fA.y, fB.y, alpha);
+        const gz = THREE.MathUtils.lerp(fA.z, fB.z, alpha);
+
+        ghostVisual.root.position.set(gx, gy, gz);
+        _ghostQA.set(fA.qx, fA.qy, fA.qz, fA.qw);
+        _ghostQB.set(fB.qx, fB.qy, fB.qz, fB.qw);
+        ghostVisual.root.quaternion.copy(_ghostQA).slerp(_ghostQB, alpha);
+
+        const st = THREE.MathUtils.lerp(fA.st, fB.st, alpha);
+        ghostVisual.flPivot.rotation.y = st * 1.25;
+        ghostVisual.frPivot.rotation.y = st * 1.25;
+        ghostVisual.flWheel.rotation.x -= dt * 38;
+        ghostVisual.frWheel.rotation.x -= dt * 38;
+        ghostVisual.rearAxle.rotation.x -= dt * 38;
+
+        // Auto-fade ghost when close to player so it never blocks apex vision
+        const dx = gx - playerCar.pos.x;
+        const dz = gz - playerCar.pos.z;
+        const dist = Math.hypot(dx, dz);
+        const targetOpacity = dist < 3.5 ? 0.10 : (dist < 10.0 ? THREE.MathUtils.lerp(0.10, 0.40, (dist - 3.5) / 6.5) : 0.40);
+        for (let i = 0; i < ghostMaterials.length; i++) {
+          ghostMaterials[i].opacity = targetOpacity;
+        }
+        ghostVisual.root.visible = true;
+      }
+
+      function fillMissingTraceSamples(speedArr, timeArr) {
+        const N = TRACK_SAMPLES;
+        let lastSpd = 0;
+        for (let i = 0; i < N * 2; i++) {
+          const idx = (START_FINISH_IDX + i) % N;
+          if (speedArr[idx] > 1) lastSpd = speedArr[idx];
+          else if (lastSpd > 1) speedArr[idx] = lastSpd;
+        }
+        let prevT = 0;
+        for (let step = 0; step < N; step++) {
+          const idx = (START_FINISH_IDX + step) % N;
+          if (timeArr[idx] > prevT) {
+            prevT = timeArr[idx];
+          } else if (step > 0) {
+            const ds = trackLength / N;
+            const v = Math.max(15, (speedArr[idx] || 120) / 3.6);
+            prevT += ds / v;
+            timeArr[idx] = prevT;
+          }
+        }
+      }
+
+      const TELEMETRY_ZONES = [
+        { code: 'T1 LA SOURCE',   u0: 0.04, u1: 0.11 },
+        { code: 'EAU ROUGE',      u0: 0.13, u1: 0.21 },
+        { code: 'KEMMEL STR',     u0: 0.21, u1: 0.31 },
+        { code: 'LES COMBES',     u0: 0.31, u1: 0.41 },
+        { code: 'BRUX / POUHON',  u0: 0.41, u1: 0.58 },
+        { code: 'FAGNES / STAV',  u0: 0.58, u1: 0.74 },
+        { code: 'BLANCH / BUS',   u0: 0.78, u1: 0.96 }
+      ];
+
+      function renderTelemetryView() {
+        if (!playerCar || !dom.telModal) return;
+
+        // Decide which player trace to analyze: Best Lap > Last Completed Lap > Current In-Progress Lap
+        let subjSpeed = playerCurrSpeedAtIdx;
+        let subjTime = playerCurrTimeAtIdx;
+        let subjLapSec = playerCar.currentLapTime;
+        let subjStats = { speedTrap: currLapSpeedTrap, lockups: currLapLockups, offTrackSec: currLapOffTrackSec };
+        let subjLabel = 'CURRENT LAP (LIVE)';
+
+        if (telRefMode === 'ai' && hasPlayerBestTrace) {
+          subjSpeed = playerBestSpeedAtIdx;
+          subjTime = playerBestTimeAtIdx;
+          subjLapSec = playerCar.bestLapTime;
+          subjStats = bestLapStats;
+          subjLabel = 'YOUR BEST LAP (PB)';
+        } else if (hasPlayerLastTrace) {
+          subjSpeed = playerLastSpeedAtIdx;
+          subjTime = playerLastTimeAtIdx;
+          subjLapSec = playerLastLapTime;
+          subjStats = lastLapStats;
+          subjLabel = 'LAST COMPLETED LAP';
+        } else if (hasPlayerBestTrace) {
+          subjSpeed = playerBestSpeedAtIdx;
+          subjTime = playerBestTimeAtIdx;
+          subjLapSec = playerCar.bestLapTime;
+          subjStats = bestLapStats;
+          subjLabel = 'YOUR BEST LAP (PB)';
+        }
+
+        // Reference trace: AI / Theoretical Benchmark vs Personal Best
+        const usePbRef = (telRefMode === 'pb' && hasPlayerBestTrace);
+        if (dom.btnTelRefAi) dom.btnTelRefAi.classList.toggle('active-toggle', !usePbRef);
+        if (dom.btnTelRefPb) dom.btnTelRefPb.classList.toggle('active-toggle', usePbRef);
+
+        const N = TRACK_SAMPLES;
+        const refSpeed = new Float32Array(N);
+        const refTime = usePbRef ? playerBestTimeAtIdx : benchmarkTimeAtIdx;
+        for (let i = 0; i < N; i++) {
+          refSpeed[i] = usePbRef ? playerBestSpeedAtIdx[i] : (trackFrames[i].targetSpeed * 3.6);
+        }
+        const refLapSec = usePbRef ? playerCar.bestLapTime : (theoreticalBenchmark ? theoreticalBenchmark.totalT : 0);
+
+        if (dom.telLblLap) dom.telLblLap.textContent = subjLabel;
+        if (dom.telValLap) dom.telValLap.textContent = subjLapSec > 5 ? formatTime(subjLapSec) : 'IN PROGRESS';
+        if (dom.telLblRef) dom.telLblRef.textContent = usePbRef ? 'REFERENCE (PERSONAL BEST)' : 'REFERENCE (AI BENCHMARK)';
+        if (dom.telValRef) dom.telValRef.textContent = refLapSec > 5 ? formatTime(refLapSec) : '--:--.---';
+        if (dom.telValTrap) dom.telValTrap.textContent = subjStats.speedTrap > 10 ? `${Math.round(subjStats.speedTrap)} km/h` : '--- km/h';
+        if (dom.telValMistakes) {
+          dom.telValMistakes.textContent = `${subjStats.lockups} lockup${subjStats.lockups === 1 ? '' : 's'} • ${subjStats.offTrackSec.toFixed(1)}s off`;
+        }
+
+        // Compute 7-zone corner deltas & apex minimum speeds
+        let zonesHtml = '';
+        let worstZone = null;
+        let worstLoss = 0.03;
+        let worstApexDiff = 0;
+
+        for (const z of TELEMETRY_ZONES) {
+          let idx0 = -1, idx1 = -1;
+          let minSubj = Infinity, minRef = Infinity;
+          let validSamples = 0;
+
+          for (let step = 0; step < N; step++) {
+            const idx = (START_FINISH_IDX + step) % N;
+            const u = trackFrames[idx].u;
+            if (u >= z.u0 && u <= z.u1) {
+              if (idx0 === -1) idx0 = idx;
+              idx1 = idx;
+              if (subjSpeed[idx] > 15) {
+                validSamples++;
+                if (subjSpeed[idx] < minSubj) minSubj = subjSpeed[idx];
+              }
+              if (refSpeed[idx] > 15 && refSpeed[idx] < minRef) minRef = refSpeed[idx];
+            }
+          }
+
+          let deltaStr = '--';
+          let cardCls = 'tel-zone-card';
+          if (validSamples > 4 && idx0 !== -1 && idx1 !== -1 && subjTime[idx1] > subjTime[idx0] && refTime[idx1] > refTime[idx0]) {
+            const dSubj = subjTime[idx1] - subjTime[idx0];
+            const dRef = refTime[idx1] - refTime[idx0];
+            const diff = dSubj - dRef;
+            deltaStr = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}s`;
+            cardCls += diff <= 0.01 ? ' gain' : ' loss';
+            if (diff > worstLoss) {
+              worstLoss = diff;
+              worstZone = z.code;
+              worstApexDiff = Math.round(minRef - minSubj);
+            }
+          }
+
+          const apexStr = isFinite(minSubj) ? `Min ${Math.round(minSubj)} vs ${Math.round(minRef)}` : 'No data yet';
+          zonesHtml += `<div class="${cardCls}">` +
+            `<div class="tel-zone-name">${z.code}</div>` +
+            `<div class="tel-zone-delta">${deltaStr}</div>` +
+            `<div class="tel-zone-min">${apexStr}</div>` +
+            `</div>`;
+        }
+        if (dom.telZonesGrid) dom.telZonesGrid.innerHTML = zonesHtml;
+
+        // Draw 2D Speed Trace Comparison Canvas
+        const canvas = dom.telSpeedCanvas;
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          const W = canvas.width;
+          const H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+
+          const padL = 36, padR = 12, padT = 14, padB = 22;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+          const maxKmh = 360;
+
+          // Horizontal speed gridlines
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 10px Chakra Petch, sans-serif';
+          ctx.textAlign = 'right';
+          for (const kmh of [100, 200, 300]) {
+            const y = padT + plotH * (1 - kmh / maxKmh);
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(W - padR, y);
+            ctx.stroke();
+            ctx.fillText(String(kmh), padL - 5, y + 3);
+          }
+
+          // Vertical zone dividers & labels
+          ctx.textAlign = 'center';
+          for (const z of TELEMETRY_ZONES) {
+            const x = padL + ((z.u0 + z.u1) * 0.5) * plotW;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(z.code, x, H - 5);
+          }
+
+          // Plot Reference Speed (dashed purple)
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for (let step = 0; step < N; step++) {
+            const idx = (START_FINISH_IDX + step) % N;
+            const x = padL + (step / (N - 1)) * plotW;
+            const y = padT + plotH * (1 - THREE.MathUtils.clamp(refSpeed[idx] / maxKmh, 0, 1));
+            if (step === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Plot Player Speed (solid cyan)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          let started = false;
+          for (let step = 0; step < N; step++) {
+            const idx = (START_FINISH_IDX + step) % N;
+            if (subjSpeed[idx] <= 2) continue;
+            const x = padL + (step / (N - 1)) * plotW;
+            const y = padT + plotH * (1 - THREE.MathUtils.clamp(subjSpeed[idx] / maxKmh, 0, 1));
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Actionable F1 Race Engineer feedback note
+        if (dom.telEngineerNotes) {
+          if (worstZone) {
+            const apexAdvice = worstApexDiff > 8
+              ? `carrying ~${worstApexDiff} km/h less apex speed than reference — brake slightly earlier in a straight line and release the brake smoother into the apex.`
+              : `losing exit momentum — get back to full throttle earlier on corner exit and use the full exit kerb.`;
+            dom.telEngineerNotes.innerHTML =
+              `<b>RACE ENGINEER NOTE:</b> Biggest time loss is in <b>${worstZone} (+${worstLoss.toFixed(2)}s)</b>, where you are ${apexAdvice}` +
+              (subjStats.lockups > 0 ? ` Also avoid full brake pressure at low speed (${subjStats.lockups} wheel lockup${subjStats.lockups > 1 ? 's' : ''} detected).` : '');
+          } else if (subjLapSec > 5) {
+            dom.telEngineerNotes.innerHTML =
+              `<b>RACE ENGINEER NOTE:</b> Strong pace across all 7 Spa zones! Keep minimizing wheel lockups and use ERS on the Kemmel Straight exit out of Raidillon.`;
+          } else {
+            dom.telEngineerNotes.innerHTML =
+              `<b>RACE ENGINEER NOTE:</b> Drive through the sectors to populate live corner-by-corner time deltas and speed trace comparison.`;
+          }
+        }
+      }
+
+      function togglePauseTelemetry(forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !isGamePaused;
+        if (next) {
+          isGamePaused = true;
+          if (engineGain && audioCtx) {
+            engineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+          }
+          if (dom.telMainTitle) {
+            dom.telMainTitle.textContent = raceFinished ? 'POST-RACE TELEMETRY & LAP ANALYSIS' : 'SESSION PAUSED — RACE TELEMETRY';
+          }
+          if (dom.btnTelResume) {
+            dom.btnTelResume.textContent = raceFinished ? 'CLOSE TELEMETRY' : 'RESUME (P / ESC)';
+          }
+          renderTelemetryView();
+          if (dom.telModal) dom.telModal.classList.add('show');
+        } else {
+          isGamePaused = false;
+          if (dom.telModal) dom.telModal.classList.remove('show');
+          lastFrameTime = performance.now();
+        }
+      }
+      window.__spaOpenTelemetry = () => togglePauseTelemetry(true);
 
       function selectGameMode(mode) {
         gameMode = mode;
@@ -5946,16 +6604,32 @@
         practiceLapLog = [];
         playerBestTimeAtIdx.fill(0);
         playerCurrTimeAtIdx.fill(0);
+        playerLastTimeAtIdx.fill(0);
+        playerBestSpeedAtIdx.fill(0);
+        playerCurrSpeedAtIdx.fill(0);
+        playerLastSpeedAtIdx.fill(0);
         hasPlayerBestTrace = false;
+        hasPlayerLastTrace = false;
+        playerLastLapTime = 0;
         playerBestSectors = [Infinity, Infinity, Infinity];
         lastDeltaSec = null;
+        currLapSpeedTrap = 0;
+        currLapLockups = 0;
+        currLapOffTrackSec = 0;
+        ghostCurrFrames = [];
+        ghostBestFrames = [];
+        ghostRecordAccum = 0;
+        if (ghostVisual) ghostVisual.root.visible = false;
 
         // Auto-enable the braking-zone racing line in Practice mode; off by default in GP
         setRacingLineVisible(isPractice);
         if (dom.finishSummary) dom.finishSummary.style.display = 'none';
+        if (dom.btnOpenTel) dom.btnOpenTel.style.display = 'none';
       }
 
       function openMenu() {
+        isGamePaused = false;
+        if (dom.telModal) dom.telModal.classList.remove('show');
         startPhase = 'idle';
         raceStarted = false;
         if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
@@ -5967,6 +6641,8 @@
       }
 
       function startSession() {
+        isGamePaused = false;
+        if (dom.telModal) dom.telModal.classList.remove('show');
         initAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
@@ -6020,6 +6696,7 @@
           `TOTAL TIME: ${formatTime(finalTime)}${penStr}<br/>` +
           `BEST LAP: ${formatTime(playerCar.bestLapTime)}${deltaStr}` +
           `</div>`;
+        if (dom.btnOpenTel) dom.btnOpenTel.style.display = 'block';
         dom.btnStart.textContent = 'RACE AGAIN';
         dom.overlayModal.classList.remove('hidden');
       }
@@ -6034,6 +6711,8 @@
         dom.benchLap = document.getElementById('bench-lap');
         dom.benchMeta = document.getElementById('bench-meta');
         dom.btnStart = document.getElementById('btn-start');
+        dom.btnOpenTel = document.getElementById('btn-open-tel');
+        dom.btnPause = document.getElementById('btn-pause');
         dom.btnMenu = document.getElementById('btn-menu');
         dom.btnLine = document.getElementById('btn-line');
         dom.btnPhone = document.getElementById('btn-phone');
@@ -6044,6 +6723,24 @@
         dom.btnMute = document.getElementById('btn-mute');
         dom.visorOverlay = document.getElementById('visor-overlay');
         dom.f1Pod = document.getElementById('f1-pod');
+
+        // Pause & Telemetry modal refs
+        dom.telModal = document.getElementById('telemetry-modal');
+        dom.telMainTitle = document.getElementById('tel-main-title');
+        dom.btnTelRefAi = document.getElementById('btn-tel-ref-ai');
+        dom.btnTelRefPb = document.getElementById('btn-tel-ref-pb');
+        dom.telLblLap = document.getElementById('tel-lbl-lap');
+        dom.telValLap = document.getElementById('tel-val-lap');
+        dom.telLblRef = document.getElementById('tel-lbl-ref');
+        dom.telValRef = document.getElementById('tel-val-ref');
+        dom.telValTrap = document.getElementById('tel-val-trap');
+        dom.telValMistakes = document.getElementById('tel-val-mistakes');
+        dom.telZonesGrid = document.getElementById('tel-zones-grid');
+        dom.telSpeedCanvas = document.getElementById('tel-speed-canvas');
+        dom.telEngineerNotes = document.getElementById('tel-engineer-notes');
+        dom.btnTelMenu = document.getElementById('btn-tel-menu');
+        dom.btnTelRestart = document.getElementById('btn-tel-restart');
+        dom.btnTelResume = document.getElementById('btn-tel-resume');
 
         // Start lights HUD
         dom.startLightsHud = document.getElementById('start-lights-hud');
@@ -6138,8 +6835,12 @@
             }
             if (code === 'KeyQ' && playerCar) playerCar.shiftDown(true);
             if (code === 'KeyE' && playerCar && !playerCar.autoShift) playerCar.shiftUp();
-            if (code === 'Enter' && startPhase === 'idle') startSession();
-            if (code === 'Escape' && startPhase !== 'idle') openMenu();
+            if (code === 'KeyP' && (startPhase !== 'idle' || raceFinished)) togglePauseTelemetry();
+            if (code === 'Enter' && startPhase === 'idle' && !isGamePaused) startSession();
+            if (code === 'Escape') {
+              if (isGamePaused) togglePauseTelemetry(false);
+              else if (startPhase !== 'idle') togglePauseTelemetry(true);
+            }
           }
         });
 
@@ -6177,8 +6878,24 @@
           startSession();
         });
 
+        if (dom.btnPause) dom.btnPause.addEventListener('click', () => togglePauseTelemetry());
         if (dom.btnMenu) dom.btnMenu.addEventListener('click', openMenu);
         if (dom.btnLine) dom.btnLine.addEventListener('click', () => setRacingLineVisible(!showRacingLine));
+        if (dom.btnTelResume) dom.btnTelResume.addEventListener('click', () => togglePauseTelemetry(false));
+        if (dom.btnTelMenu) dom.btnTelMenu.addEventListener('click', openMenu);
+        if (dom.btnTelRestart) dom.btnTelRestart.addEventListener('click', startSession);
+        if (dom.btnTelRefAi) {
+          dom.btnTelRefAi.addEventListener('click', () => {
+            telRefMode = 'ai';
+            renderTelemetryView();
+          });
+        }
+        if (dom.btnTelRefPb) {
+          dom.btnTelRefPb.addEventListener('click', () => {
+            telRefMode = 'pb';
+            renderTelemetryView();
+          });
+        }
 
         if (dom.btnPhone && dom.qrPopover) {
           dom.btnPhone.addEventListener('click', () => {
@@ -6262,17 +6979,20 @@
           }
         }
 
-        updateStartSequence(dt);
+        if (!isGamePaused) {
+          updateStartSequence(dt);
 
-        for (const car of cars) {
-          if (!car.visual.root.visible) continue;
-          car.stepPhysics(dt);
+          for (const car of cars) {
+            if (!car.visual.root.visible) continue;
+            car.stepPhysics(dt);
+          }
+          resolveCarCollisions();
+          updateGhostCar(dt);
+          updateBlobShadows();
+          updateSmoke(dt);
+          updateCamera(dt);
+          updateAudio(dt);
         }
-        resolveCarCollisions();
-        updateBlobShadows();
-        updateSmoke(dt);
-        updateCamera(dt);
-        updateAudio(dt);
         sendTelemetryToPhone();
 
         if (cameraMode === 2) {
