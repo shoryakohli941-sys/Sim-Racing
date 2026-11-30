@@ -1632,7 +1632,7 @@
         <div class="perf-row">
           <span>FPS: <b class="ok" id="hud-fps">60</b></span>
           <span>DRAWS: <b class="ok" id="hud-draws">--</b></span>
-          <span>DPR: <b class="ok">1.0</b></span>
+          <span>DPR: <b class="ok" id="hud-dpr">1.0</b></span>
         </div>
         <div class="btn-bar">
           <button type="button" class="hud-btn" id="btn-menu">MODE / MENU</button>
@@ -1640,6 +1640,7 @@
           <button type="button" class="hud-btn" id="btn-phone">PHONE: PAIR</button>
           <button type="button" class="hud-btn" id="btn-cam">CAM: CHASE (C)</button>
           <button type="button" class="hud-btn" id="btn-gear">AUTO + Q OVR (M)</button>
+          <button type="button" class="hud-btn" id="btn-tv-mode">TV: AUTO</button>
           <button type="button" class="hud-btn" id="btn-reset">RESET (R)</button>
           <button type="button" class="hud-btn" id="btn-mute">AUDIO: ON</button>
         </div>
@@ -1826,6 +1827,7 @@
     <div class="ctrl-center">
       <div class="ctrl-util-row">
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-zero">ZERO</button>
+        <button type="button" class="ctrl-mini-btn" id="ctrl-btn-inv">INV</button>
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-ers">ERS</button>
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-cam">CAM</button>
         <button type="button" class="ctrl-mini-btn rst-btn" id="ctrl-btn-rst">RST</button>
@@ -1938,6 +1940,7 @@
           gasFill: document.getElementById('ctrl-gas-fill'),
           gasPct: document.getElementById('ctrl-gas-pct'),
           btnZero: document.getElementById('ctrl-btn-zero'),
+          btnInv: document.getElementById('ctrl-btn-inv'),
           btnErs: document.getElementById('ctrl-btn-ers'),
           btnCam: document.getElementById('ctrl-btn-cam'),
           btnRst: document.getElementById('ctrl-btn-rst'),
@@ -1971,13 +1974,19 @@
         }
 
         // Crisp 1:1 Linear F1 Gyro Rack Constants
-        const MAX_PHONE_DEG = 50.0;  // Natural ±50° physical wrist turn = full ±155° F1 steering rack
+        const MAX_PHONE_DEG = 52.0;  // Natural ±52° physical wrist turn = full ±155° F1 steering rack
         const DEADZONE_DEG = 2.0;    // Tiny 2° center deadzone for straight-line calm
         const F1_RACK_DEG = 155;
 
         let peer = null;
         let conn = null;
         let gyroReady = false;
+        let motionReady = false;
+        let invertSteer = false;
+        try {
+          invertSteer = localStorage.getItem('spa_f1_inv_steer') === '1';
+        } catch (_) {}
+        if (ui.btnInv) ui.btnInv.classList.toggle('active', invertSteer);
         let refSx = 0;
         let refSy = 1;
         let latestSx = 0;
@@ -2087,9 +2096,7 @@
           ui.steerDeg.textContent = `${f1Deg > 0 ? '+' : ''}${f1Deg}° F1 RACK`;
         }
 
-        function onDeviceOrientation(e) {
-          if (e.beta === null || e.gamma === null) return;
-          const { sx, sy } = computeCanonicalScreenUp(e.alpha, e.beta, e.gamma);
+        function processScreenUpVector(sx, sy) {
           const mag = Math.hypot(sx, sy);
           if (mag < 0.18) return; // Phone held nearly flat horizontally; hold steady
 
@@ -2121,11 +2128,12 @@
           lastSampleTs = now;
           lastRawDeg = rawDeg;
 
-          // Zero-lag 1:1 linear mapping over ±50° physical wrist turn with tiny 2° center deadzone
+          // Zero-lag 1:1 linear mapping over ±52° physical wrist turn with 2° center deadzone
           const sign = Math.sign(rawDeg);
           const abs = Math.abs(rawDeg);
           const linear = Math.min(1, Math.max(0, abs - DEADZONE_DEG) / (MAX_PHONE_DEG - DEADZONE_DEG));
-          steerNorm = -sign * linear; // +1 = Left, -1 = Right
+          const invMult = invertSteer ? -1 : 1;
+          steerNorm = -sign * linear * invMult; // +1 = Left, -1 = Right
           ctrlState.steer = Number(steerNorm.toFixed(4));
 
           const atLock = linear >= 0.99;
@@ -2136,6 +2144,32 @@
             hitLockHaptic = false;
           }
           updateSteerVisual(steerNorm, atLock);
+        }
+
+        function onDeviceMotion(e) {
+          const g = e.accelerationIncludingGravity;
+          if (!g || g.x === null || g.y === null) return;
+          const gx = g.x;
+          const gy = g.y;
+          const mag2d = Math.hypot(gx, gy);
+          if (mag2d < 1.8) return; // Phone held nearly flat; hold steady
+
+          // Project 2D device-plane gravity vector into canonical screen frame (+sx right, +sy up)
+          const sAngle = getScreenOrientationAngle() * (Math.PI / 180);
+          const cs = Math.cos(sAngle);
+          const ss = Math.sin(sAngle);
+          const sx = cs * gx - ss * gy;
+          const sy = ss * gx + cs * gy;
+
+          motionReady = true;
+          processScreenUpVector(sx, sy);
+        }
+
+        function onDeviceOrientation(e) {
+          if (motionReady) return; // Silent fallback only when devicemotion is unavailable
+          if (e.beta === null || e.gamma === null) return;
+          const { sx, sy } = computeCanonicalScreenUp(e.alpha, e.beta, e.gamma);
+          processScreenUpVector(sx, sy);
         }
 
         // Re-center automatically if user flips between landscape-left and landscape-right
@@ -2239,11 +2273,21 @@
         bindPaddle(ui.up, 'shiftUp');
         bindPaddle(ui.down, 'shiftDown');
 
-        // Utility buttons (ZERO, ERS, CAM, RST)
+        // Utility buttons (ZERO, INV, ERS, CAM, RST)
         ui.btnZero.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           calibrateZero();
         });
+
+        if (ui.btnInv) {
+          ui.btnInv.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            invertSteer = !invertSteer;
+            ui.btnInv.classList.toggle('active', invertSteer);
+            try { localStorage.setItem('spa_f1_inv_steer', invertSteer ? '1' : '0'); } catch (_) {}
+            haptic(14);
+          });
+        }
 
         ui.btnCam.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -2350,16 +2394,23 @@
           }
           ui.setupStatus.textContent = 'Requesting motion sensors...';
           try {
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-              const res = await DeviceOrientationEvent.requestPermission();
-              if (res !== 'granted') {
+            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+              const resM = await DeviceMotionEvent.requestPermission();
+              if (resM !== 'granted') {
                 ui.setupStatus.textContent = 'Motion permission denied — drag steering bar as fallback.';
+              }
+            }
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+              const resO = await DeviceOrientationEvent.requestPermission();
+              if (resO !== 'granted' && !motionReady) {
+                ui.setupStatus.textContent = 'Orientation permission denied — drag steering bar as fallback.';
               }
             }
           } catch (err) {
             console.warn('Gyro permission note:', err);
           }
 
+          window.addEventListener('devicemotion', onDeviceMotion, true);
           window.addEventListener('deviceorientation', onDeviceOrientation, true);
           needCalibrateOnNext = true;
 
@@ -3010,6 +3061,61 @@
         const sun = new THREE.DirectionalLight(0xfff6e5, 1.05);
         sun.position.set(280, 420, 180);
         scene.add(sun);
+
+        applyTvMode(tvMode);
+      }
+
+      let tvMode = 'auto'; // 'auto' | 'lite' | 'full'
+      let tvRenderScale = 1.0;
+      let tvLiteActive = false;
+      let tvLowFpsStreak = 0;
+
+      function applyTvMode(mode) {
+        tvMode = mode;
+        if (mode === 'lite') {
+          tvRenderScale = 0.65;
+          tvLiteActive = true;
+        } else if (mode === 'full') {
+          tvRenderScale = 1.0;
+          tvLiteActive = false;
+        } else {
+          // AUTO starts at full quality (or 0.85 on >1080p screens) and steps down only if FPS < 48
+          const isHighRes = (window.innerWidth * window.innerHeight) > (1920 * 1080);
+          tvRenderScale = isHighRes ? 0.80 : 1.0;
+          tvLiteActive = false;
+          tvLowFpsStreak = 0;
+        }
+        applyTvRenderScale();
+      }
+
+      function applyTvRenderScale() {
+        if (renderer) {
+          renderer.setPixelRatio(tvRenderScale);
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        if (camera) {
+          camera.far = tvLiteActive ? 650 : (tvMode === 'auto' ? 1050 : 1400);
+          camera.updateProjectionMatrix();
+        }
+        if (scene && scene.fog) {
+          scene.fog.near = tvLiteActive ? 170 : 260;
+          scene.fog.far = tvLiteActive ? 620 : (tvMode === 'auto' ? 980 : 1250);
+        }
+        if (dom.hudDpr) {
+          dom.hudDpr.textContent = tvRenderScale.toFixed(2);
+        }
+        if (dom.btnTvMode) {
+          const label = tvMode === 'auto'
+            ? (tvLiteActive ? 'TV: AUTO (LITE)' : 'TV: AUTO')
+            : (tvMode === 'lite' ? 'TV: LITE' : 'TV: FULL');
+          dom.btnTvMode.textContent = label;
+          dom.btnTvMode.classList.toggle('active-toggle', tvLiteActive || tvMode === 'lite');
+        }
+      }
+
+      function cycleTvMode() {
+        const next = tvMode === 'auto' ? 'lite' : (tvMode === 'lite' ? 'full' : 'auto');
+        applyTvMode(next);
       }
 
       // =======================================================================
@@ -3696,6 +3802,8 @@
         const sponsorInst = new THREE.InstancedMesh(sponsorGeo, sponsorMat, sponsorMats.length);
         sponsorMats.forEach((m, idx) => sponsorInst.setMatrixAt(idx, m));
         sponsorInst.instanceMatrix.needsUpdate = true;
+        sponsorInst.matrixAutoUpdate = false;
+        sponsorInst.updateMatrix();
         scene.add(sponsorInst);
 
         const pineGeo = mergeColoredGeometries([
@@ -3738,6 +3846,8 @@
         const treeInst = new THREE.InstancedMesh(pineGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), treeMatrices.length);
         treeMatrices.forEach((m, idx) => treeInst.setMatrixAt(idx, m));
         treeInst.instanceMatrix.needsUpdate = true;
+        treeInst.matrixAutoUpdate = false;
+        treeInst.updateMatrix();
         scene.add(treeInst);
       }
 
@@ -4093,13 +4203,17 @@
         wheelLcdTex.needsUpdate = true;
       }
 
+      const _mrFwd = new THREE.Vector3();
+      const _mrRight = new THREE.Vector3();
+      const _mrUp = new THREE.Vector3();
+
       function updateRearMirrors() {
-        if (cameraMode !== 2 || !playerCar || !mirrorLeftRT) return;
+        if (tvLiteActive || cameraMode !== 2 || !playerCar || !mirrorLeftRT) return;
 
         const carRoot = playerCar.visual.root;
-        const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(carRoot.quaternion);
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(carRoot.quaternion);
-        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(carRoot.quaternion);
+        const forward = _mrFwd.set(0, 0, -1).applyQuaternion(carRoot.quaternion);
+        const right = _mrRight.set(1, 0, 0).applyQuaternion(carRoot.quaternion);
+        const up = _mrUp.set(0, 1, 0).applyQuaternion(carRoot.quaternion);
 
         const isLeft = (mirrorFrameToggle++ % 2) === 0;
         const mCam = isLeft ? mirrorLeftCam : mirrorRightCam;
@@ -4172,8 +4286,10 @@
         p.maxLife = 0.36 + Math.random() * 0.25;
       }
 
+      const _smokeDummy = new THREE.Object3D();
+
       function updateSmoke(dt) {
-        const dummy = new THREE.Object3D();
+        const dummy = _smokeDummy;
         let dirty = false;
         for (let i = 0; i < smokeParticles.length; i++) {
           const p = smokeParticles[i];
@@ -4201,7 +4317,14 @@
       // =======================================================================
       // 9. MULTI-AXLE EXACT ROAD PROJECTION (ZERO EAU ROUGE SINKING)
       // =======================================================================
-      function sampleRoadSurfaceAt(worldX, worldZ, hintIdx) {
+      const _srToP = new THREE.Vector3();
+      const _srSegVec = new THREE.Vector3();
+      const _defaultRoadSample = {
+        idx: 0, s: 0, y: 0, lateral: 0,
+        tan: new THREE.Vector3(), right: new THREE.Vector3(), normal: new THREE.Vector3()
+      };
+
+      function sampleRoadSurfaceAt(worldX, worldZ, hintIdx, out = _defaultRoadSample) {
         const N = TRACK_SAMPLES;
         let bestIdx = hintIdx;
         let bestD2 = Infinity;
@@ -4224,21 +4347,17 @@
         const fNext = trackFrames[nextIdx];
         const fPrev = trackFrames[prevIdx];
 
-        const toP = new THREE.Vector3(worldX - fCurr.pos.x, 0, worldZ - fCurr.pos.z);
-        const along = toP.dot(fCurr.tan);
+        _srToP.set(worldX - fCurr.pos.x, 0, worldZ - fCurr.pos.z);
+        const along = _srToP.dot(fCurr.tan);
 
         let fA = fCurr, fB = fNext, segT = 0;
         if (along < 0) {
           fA = fPrev;
           fB = fCurr;
-          const segVec = new THREE.Vector3().subVectors(fB.pos, fA.pos);
-          const segLenSq = segVec.x * segVec.x + segVec.z * segVec.z || 1;
-          segT = THREE.MathUtils.clamp(((worldX - fA.pos.x) * segVec.x + (worldZ - fA.pos.z) * segVec.z) / segLenSq, 0, 1);
-        } else {
-          const segVec = new THREE.Vector3().subVectors(fB.pos, fA.pos);
-          const segLenSq = segVec.x * segVec.x + segVec.z * segVec.z || 1;
-          segT = THREE.MathUtils.clamp(((worldX - fA.pos.x) * segVec.x + (worldZ - fA.pos.z) * segVec.z) / segLenSq, 0, 1);
         }
+        _srSegVec.subVectors(fB.pos, fA.pos);
+        const segLenSq = _srSegVec.x * _srSegVec.x + _srSegVec.z * _srSegVec.z || 1;
+        segT = THREE.MathUtils.clamp(((worldX - fA.pos.x) * _srSegVec.x + (worldZ - fA.pos.z) * _srSegVec.z) / segLenSq, 0, 1);
 
         const roadY = THREE.MathUtils.lerp(fA.pos.y, fB.pos.y, segT) + 0.10;
         const cx = THREE.MathUtils.lerp(fA.pos.x, fB.pos.x, segT);
@@ -4255,15 +4374,14 @@
           surfaceY = THREE.MathUtils.lerp(roadY, Math.max(roadY - 0.65, terrY), blend);
         }
 
-        return {
-          idx: bestIdx,
-          s: THREE.MathUtils.lerp(fA.s, fB.s < fA.s ? fB.s + trackLength : fB.s, segT) % trackLength,
-          y: surfaceY,
-          lateral,
-          tan: fA.tan.clone().lerp(fB.tan, segT).normalize(),
-          right: fA.right.clone().lerp(fB.right, segT).normalize(),
-          normal: fA.normal.clone().lerp(fB.normal, segT).normalize()
-        };
+        out.idx = bestIdx;
+        out.s = THREE.MathUtils.lerp(fA.s, fB.s < fA.s ? fB.s + trackLength : fB.s, segT) % trackLength;
+        out.y = surfaceY;
+        out.lateral = lateral;
+        out.tan.copy(fA.tan).lerp(fB.tan, segT).normalize();
+        out.right.copy(fA.right).lerp(fB.right, segT).normalize();
+        out.normal.copy(fA.normal).lerp(fB.normal, segT).normalize();
+        return out;
       }
 
       // =======================================================================
@@ -4672,7 +4790,7 @@
 
           // 2. Zero-Lag 1:1 F1 Rack Steering for Phone Gyro vs. Smooth Ramp for Keyboard
           if (usingPhoneGyro) {
-            this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * 45));
+            this.steerInput = rawSteer;
           } else {
             const rampRate = rawSteer !== 0 ? 7.2 : 9.8;
             this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * rampRate));
@@ -5074,24 +5192,33 @@
           const fwdX = -Math.sin(this.heading);
           const fwdZ = -Math.cos(this.heading);
 
-          const cSamp = sampleRoadSurfaceAt(this.pos.x, this.pos.z, this.trackIdx);
-          const fSamp = sampleRoadSurfaceAt(this.pos.x + fwdX * 1.95, this.pos.z + fwdZ * 1.95, this.trackIdx);
-          const rSamp = sampleRoadSurfaceAt(this.pos.x - fwdX * 1.75, this.pos.z - fwdZ * 1.75, this.trackIdx);
+          const cSamp = sampleRoadSurfaceAt(this.pos.x, this.pos.z, this.trackIdx, _svCSamp);
+          let farAi = false;
+          if (!this.isPlayer && playerCar) {
+            const dx = this.pos.x - playerCar.pos.x;
+            const dz = this.pos.z - playerCar.pos.z;
+            farAi = (dx * dx + dz * dz) > 32400; // >180m
+          }
 
-          const chordMidY = (fSamp.y + rSamp.y) * 0.5;
-          const exactY = Math.max(cSamp.y, chordMidY) + 0.04;
+          let exactY = cSamp.y + 0.04;
+          let slopePitch = 0;
+          if (!farAi) {
+            const fSamp = sampleRoadSurfaceAt(this.pos.x + fwdX * 1.95, this.pos.z + fwdZ * 1.95, this.trackIdx, _svFSamp);
+            const rSamp = sampleRoadSurfaceAt(this.pos.x - fwdX * 1.75, this.pos.z - fwdZ * 1.75, this.trackIdx, _svRSamp);
+            const chordMidY = (fSamp.y + rSamp.y) * 0.5;
+            exactY = Math.max(cSamp.y, chordMidY) + 0.04;
+            slopePitch = Math.atan2(fSamp.y - rSamp.y, 3.70);
+          }
           this.pos.y = exactY;
-
-          const slopePitch = Math.atan2(fSamp.y - rSamp.y, 3.70);
           this.surfaceNormal.lerp(cSamp.normal, Math.min(1, dt * 16)).normalize();
 
           const root = this.visual.root;
           root.position.copy(this.pos);
 
-          const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.heading);
-          const qPitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), slopePitch + this.pitchOffset);
-          const qRoll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.rollOffset);
-          root.quaternion.copy(qYaw).multiply(qPitch).multiply(qRoll);
+          _svQY.setFromAxisAngle(_svAxisY, this.heading);
+          _svQP.setFromAxisAngle(_svAxisX, slopePitch + this.pitchOffset);
+          _svQR.setFromAxisAngle(_svAxisZ, this.rollOffset);
+          root.quaternion.copy(_svQY).multiply(_svQP).multiply(_svQR);
 
           this.visual.flPivot.rotation.y = this.steerAngle * 1.25;
           this.visual.frPivot.rotation.y = this.steerAngle * 1.25;
@@ -5110,6 +5237,16 @@
           }
         }
       }
+
+      const _svCSamp = { idx: 0, s: 0, y: 0, lateral: 0, tan: new THREE.Vector3(), right: new THREE.Vector3(), normal: new THREE.Vector3() };
+      const _svFSamp = { idx: 0, s: 0, y: 0, lateral: 0, tan: new THREE.Vector3(), right: new THREE.Vector3(), normal: new THREE.Vector3() };
+      const _svRSamp = { idx: 0, s: 0, y: 0, lateral: 0, tan: new THREE.Vector3(), right: new THREE.Vector3(), normal: new THREE.Vector3() };
+      const _svQY = new THREE.Quaternion();
+      const _svQP = new THREE.Quaternion();
+      const _svQR = new THREE.Quaternion();
+      const _svAxisX = new THREE.Vector3(1, 0, 0);
+      const _svAxisY = new THREE.Vector3(0, 1, 0);
+      const _svAxisZ = new THREE.Vector3(0, 0, 1);
 
       // =======================================================================
       // 11. WHEEL-TO-WHEEL COLLISION & SHADOWS
@@ -5191,18 +5328,20 @@
         }
       }
 
+      const _bsDummy = new THREE.Object3D();
+      const _bsZeroScale = new THREE.Vector3(0, 0, 0);
+      const _bsOneScale = new THREE.Vector3(1, 1, 1);
+
       function updateBlobShadows() {
-        const dummy = new THREE.Object3D();
-        const zeroScale = new THREE.Vector3(0, 0, 0);
-        const oneScale = new THREE.Vector3(1, 1, 1);
+        const dummy = _bsDummy;
         for (let i = 0; i < cars.length; i++) {
           const c = cars[i];
           if (!c.visual.root.visible) {
-            dummy.scale.copy(zeroScale);
+            dummy.scale.copy(_bsZeroScale);
           } else {
             dummy.position.set(c.pos.x, c.pos.y + 0.03, c.pos.z);
             dummy.quaternion.copy(c.visual.root.quaternion);
-            dummy.scale.copy(oneScale);
+            dummy.scale.copy(_bsOneScale);
           }
           dummy.updateMatrix();
           blobShadowMesh.setMatrixAt(i, dummy.matrix);
@@ -5344,13 +5483,20 @@
         camera.lookAt(povEye.x + povLook.x * 30, povEye.y + povLook.y * 30, povEye.z + povLook.z * 30);
       }
 
+      const _camFwd = new THREE.Vector3();
+      const _camUp = new THREE.Vector3();
+      const _camRight = new THREE.Vector3();
+      const _camRotFwd = new THREE.Vector3();
+      const _camTargetPos = new THREE.Vector3();
+      const _camTargetLook = new THREE.Vector3();
+
       function updateCamera(dt) {
         if (!playerCar) return;
         trackHeadMotion(dt);
         const root = playerCar.visual.root;
-        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(root.quaternion);
-        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(root.quaternion);
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(root.quaternion);
+        const fwd = _camFwd.set(0, 0, -1).applyQuaternion(root.quaternion);
+        const up = _camUp.set(0, 1, 0).applyQuaternion(root.quaternion);
+        const right = _camRight.set(1, 0, 0).applyQuaternion(root.quaternion);
 
         const isPov = cameraMode === 2;
         const baseFov = isPov ? 62 : (cameraMode === 1 ? 66 : 60);
@@ -5364,41 +5510,41 @@
         if (cameraMode === 0) {
           const dist = 6.9 + Math.min(1.6, playerCar.speed * 0.015);
           const height = 2.45 + orbitPitch * 2.2;
-          const rotatedFwd = fwd.clone().applyAxisAngle(up, orbitYaw);
-          const targetPos = root.position.clone()
+          const rotatedFwd = _camRotFwd.copy(fwd).applyAxisAngle(up, orbitYaw);
+          _camTargetPos.copy(root.position)
             .addScaledVector(rotatedFwd, -dist)
             .addScaledVector(up, height);
-          const targetLook = root.position.clone()
+          _camTargetLook.copy(root.position)
             .addScaledVector(fwd, 12.0)
             .addScaledVector(up, 0.85);
 
-          camPosSmooth.lerp(targetPos, Math.min(1, dt * 14));
-          camLookSmooth.lerp(targetLook, Math.min(1, dt * 18));
+          camPosSmooth.lerp(_camTargetPos, Math.min(1, dt * 20));
+          camLookSmooth.lerp(_camTargetLook, Math.min(1, dt * 28));
           camera.position.copy(camPosSmooth);
           camera.up.set(0, 1, 0);
           camera.lookAt(camLookSmooth);
         } else if (cameraMode === 1) {
-          const targetPos = root.position.clone()
+          _camTargetPos.copy(root.position)
             .addScaledVector(up, 1.32)
             .addScaledVector(fwd, -0.36);
-          const targetLook = root.position.clone()
+          _camTargetLook.copy(root.position)
             .addScaledVector(fwd, 28.0)
             .addScaledVector(up, 0.55);
-          camera.position.copy(targetPos);
+          camera.position.copy(_camTargetPos);
           camera.up.copy(up);
-          camera.lookAt(targetLook);
+          camera.lookAt(_camTargetLook);
         } else if (cameraMode === 2) {
           updateHelmetPovCamera(dt, root, fwd, up, right);
         } else {
-          const targetPos = root.position.clone()
+          _camTargetPos.copy(root.position)
             .addScaledVector(up, 0.58)
             .addScaledVector(fwd, 2.35);
-          const targetLook = root.position.clone()
+          _camTargetLook.copy(root.position)
             .addScaledVector(fwd, 36.0)
             .addScaledVector(up, 0.38);
-          camera.position.copy(targetPos);
+          camera.position.copy(_camTargetPos);
           camera.up.copy(up);
-          camera.lookAt(targetLook);
+          camera.lookAt(_camTargetLook);
         }
       }
 
@@ -5505,6 +5651,8 @@
       // =======================================================================
       // 14. LIVE 2D MINIMAP & F1 TV BROADCAST HUD UPDATES (GP + PRACTICE)
       // =======================================================================
+      let minimapBgCanvas = null;
+
       function initMinimap() {
         const canvas = document.getElementById('minimap-canvas');
         canvas.width = 158;
@@ -5526,25 +5674,30 @@
         minimapPathPoints._scale = scale;
         minimapPathPoints._offX = offX;
         minimapPathPoints._offY = offY;
+
+        minimapBgCanvas = document.createElement('canvas');
+        minimapBgCanvas.width = 158;
+        minimapBgCanvas.height = 130;
+        const bgCtx = minimapBgCanvas.getContext('2d');
+        bgCtx.beginPath();
+        minimapPathPoints.forEach((pt, idx) => {
+          if (idx === 0) bgCtx.moveTo(pt.x, pt.y);
+          else bgCtx.lineTo(pt.x, pt.y);
+        });
+        bgCtx.closePath();
+        bgCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        bgCtx.lineWidth = 4.5;
+        bgCtx.stroke();
+        bgCtx.strokeStyle = '#e2e8f0';
+        bgCtx.lineWidth = 1.8;
+        bgCtx.stroke();
       }
 
       function renderMinimap() {
         if (!minimapCtx) return;
         const ctx = minimapCtx;
         ctx.clearRect(0, 0, 158, 130);
-
-        ctx.beginPath();
-        minimapPathPoints.forEach((pt, idx) => {
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.closePath();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 4.5;
-        ctx.stroke();
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
+        if (minimapBgCanvas) ctx.drawImage(minimapBgCanvas, 0, 0);
 
         const sc = minimapPathPoints._scale;
         const ox = minimapPathPoints._offX;
@@ -5585,6 +5738,8 @@
         }
       }
 
+      let lastStandingsKey = '';
+
       function updateHUD() {
         if (!playerCar) return;
 
@@ -5623,21 +5778,25 @@
             }
           }
 
-          // Practice Lap History Log
-          if (practiceLapLog.length === 0) {
-            dom.standingsList.innerHTML =
-              `<div class="standings-row is-player"><span class="st-name">CLEAN AIR • SOLO QUALIFYING</span></div>` +
-              `<div class="standings-row"><span class="st-name" style="color:#94a3b8;">TARGET: ${theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--'}</span></div>`;
-          } else {
-            let html = '';
-            for (const entry of practiceLapLog) {
-              html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
-                `<span class="st-pos">L${entry.lap}</span>` +
-                `<span class="st-name">${formatTime(entry.time)}</span>` +
-                `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - playerCar.bestLapTime).toFixed(2) + 's'}</span>` +
-                `</div>`;
+          // Practice Lap History Log (only rebuild DOM when log changes)
+          const pKey = 'P:' + practiceLapLog.length + ':' + (theoreticalBenchmark ? theoreticalBenchmark.totalT.toFixed(2) : '');
+          if (pKey !== lastStandingsKey) {
+            lastStandingsKey = pKey;
+            if (practiceLapLog.length === 0) {
+              dom.standingsList.innerHTML =
+                `<div class="standings-row is-player"><span class="st-name">CLEAN AIR • SOLO QUALIFYING</span></div>` +
+                `<div class="standings-row"><span class="st-name" style="color:#94a3b8;">TARGET: ${theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--'}</span></div>`;
+            } else {
+              let html = '';
+              for (const entry of practiceLapLog) {
+                html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
+                  `<span class="st-pos">L${entry.lap}</span>` +
+                  `<span class="st-name">${formatTime(entry.time)}</span>` +
+                  `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - playerCar.bestLapTime).toFixed(2) + 's'}</span>` +
+                  `</div>`;
+              }
+              dom.standingsList.innerHTML = html;
             }
-            dom.standingsList.innerHTML = html;
           }
         } else {
           // Grand Prix 10-Car Leaderboard
@@ -5669,28 +5828,38 @@
           dom.sec3.textContent = 'S3';
 
           const leadDist = sorted[0].totalDistance;
-          let html = '';
+          let sKey = 'GP:';
           for (let i = 0; i < Math.min(6, sorted.length); i++) {
             const c = sorted[i];
             const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
-            const col = '#' + c.spec.primary.toString(16).padStart(6, '0');
-            html += `<div class="standings-row${c.isPlayer ? ' is-player' : ''}">` +
-              `<span class="st-pos">${c.position}</span>` +
-              `<span class="st-dot" style="background:${col}"></span>` +
-              `<span class="st-name">${c.spec.code}</span>` +
-              `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(1) + 's'}</span>` +
-              `</div>`;
+            sKey += c.spec.code + ':' + (i === 0 ? 'L' : gapSec.toFixed(1)) + '|';
           }
-          if (playerCar.position > 6) {
-            const gapSec = (leadDist - playerCar.totalDistance) / Math.max(45, playerCar.speed + 25);
-            html += `<div class="standings-row is-player">` +
-              `<span class="st-pos">${playerCar.position}</span>` +
-              `<span class="st-dot" style="background:#0ea5e9"></span>` +
-              `<span class="st-name">YOU</span>` +
-              `<span class="st-gap">+${gapSec.toFixed(1)}s</span>` +
-              `</div>`;
+          if (playerCar.position > 6) sKey += 'P' + playerCar.position;
+          if (sKey !== lastStandingsKey) {
+            lastStandingsKey = sKey;
+            let html = '';
+            for (let i = 0; i < Math.min(6, sorted.length); i++) {
+              const c = sorted[i];
+              const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
+              const col = '#' + c.spec.primary.toString(16).padStart(6, '0');
+              html += `<div class="standings-row${c.isPlayer ? ' is-player' : ''}">` +
+                `<span class="st-pos">${c.position}</span>` +
+                `<span class="st-dot" style="background:${col}"></span>` +
+                `<span class="st-name">${c.spec.code}</span>` +
+                `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(1) + 's'}</span>` +
+                `</div>`;
+            }
+            if (playerCar.position > 6) {
+              const gapSec = (leadDist - playerCar.totalDistance) / Math.max(45, playerCar.speed + 25);
+              html += `<div class="standings-row is-player">` +
+                `<span class="st-pos">${playerCar.position}</span>` +
+                `<span class="st-dot" style="background:#0ea5e9"></span>` +
+                `<span class="st-name">YOU</span>` +
+                `<span class="st-gap">+${gapSec.toFixed(1) + 's'}</span>` +
+                `</div>`;
+            }
+            dom.standingsList.innerHTML = html;
           }
-          dom.standingsList.innerHTML = html;
         }
 
         let cornerName = cornerMarkers[0].name;
@@ -5870,6 +6039,7 @@
         dom.btnPhone = document.getElementById('btn-phone');
         dom.btnCam = document.getElementById('btn-cam');
         dom.btnGear = document.getElementById('btn-gear');
+        dom.btnTvMode = document.getElementById('btn-tv-mode');
         dom.btnReset = document.getElementById('btn-reset');
         dom.btnMute = document.getElementById('btn-mute');
         dom.visorOverlay = document.getElementById('visor-overlay');
@@ -5923,6 +6093,7 @@
 
         dom.hudFps = document.getElementById('hud-fps');
         dom.hudDraws = document.getElementById('hud-draws');
+        dom.hudDpr = document.getElementById('hud-dpr');
         dom.shiftLeds = document.getElementById('shift-leds');
         dom.rpmArc = document.getElementById('rpm-arc');
         dom.hudSpeed = document.getElementById('hud-speed');
@@ -5942,8 +6113,7 @@
         window.addEventListener('resize', () => {
           if (!renderer || !camera) return;
           camera.aspect = window.innerWidth / window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
+          applyTvRenderScale();
         });
 
         window.addEventListener('keydown', (e) => {
@@ -6030,6 +6200,7 @@
         }
 
         dom.btnCam.addEventListener('click', cycleCamera);
+        if (dom.btnTvMode) dom.btnTvMode.addEventListener('click', cycleTvMode);
         dom.btnGear.addEventListener('click', () => {
           if (!playerCar) return;
           playerCar.autoShift = !playerCar.autoShift;
@@ -6061,6 +6232,8 @@
         bindTouch('t-brake', 'down');
       }
 
+      let hudAccum = 0;
+
       function animate(now) {
         requestAnimationFrame(animate);
         const rawDt = (now - lastFrameTime) / 1000;
@@ -6073,6 +6246,20 @@
           currentFps = Math.round(fpsFrames / fpsAccum);
           fpsFrames = 0;
           fpsAccum = 0;
+
+          if (tvMode === 'auto' && startPhase === 'racing') {
+            if (currentFps < 48) {
+              tvLowFpsStreak++;
+              if (tvLowFpsStreak >= 4 && (!tvLiteActive || tvRenderScale > 0.66)) {
+                tvRenderScale = tvRenderScale > 0.76 ? 0.75 : 0.65;
+                tvLiteActive = true;
+                tvLowFpsStreak = 0;
+                applyTvRenderScale();
+              }
+            } else {
+              tvLowFpsStreak = 0;
+            }
+          }
         }
 
         updateStartSequence(dt);
@@ -6094,8 +6281,13 @@
         }
 
         renderer.render(scene, camera);
-        renderMinimap();
-        updateHUD();
+
+        hudAccum += rawDt;
+        if (hudAccum >= 0.083) {
+          hudAccum = 0;
+          renderMinimap();
+          updateHUD();
+        }
       }
 
       function initGame() {
