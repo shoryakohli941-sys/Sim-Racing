@@ -113,6 +113,90 @@
         linear-gradient(112deg, rgba(255,255,255,0) 66%, rgba(186,230,253,0.035) 70%, rgba(255,255,255,0) 75%);
     }
 
+    /* Authentic 5-Red-Lights F1 Start Gantry HUD Overlay */
+    #start-lights-hud {
+      display: none;
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      pointer-events: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #start-lights-hud.show {
+      display: flex;
+    }
+
+    .gantry-housing {
+      display: flex;
+      gap: 12px;
+      padding: 12px 20px;
+      background: linear-gradient(180deg, #111827 0%, #050811 100%);
+      border: 2px solid rgba(148, 163, 184, 0.32);
+      border-top: 3px solid #ef4444;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+    }
+
+    .light-pod {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid rgba(71, 85, 105, 0.45);
+    }
+
+    .light-bulb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b1818 0%, #140b0b 75%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.04s, box-shadow 0.04s;
+    }
+
+    .light-pod.lit .light-bulb {
+      background: radial-gradient(circle at 35% 35%, #ff8a8a 0%, #ef4444 48%, #b91c1c 100%);
+      box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.85), inset 0 0 6px #ffffff;
+    }
+
+    .light-pod.go .light-bulb {
+      background: radial-gradient(circle at 35% 35%, #86efac 0%, #22c55e 52%, #15803d 100%);
+      box-shadow: 0 0 18px 4px rgba(34, 197, 94, 0.85);
+    }
+
+    .start-lights-msg {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(9, 14, 26, 0.88);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #f8fafc;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .start-lights-msg.go {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(5, 46, 22, 0.9);
+    }
+
+    .start-lights-msg.jump {
+      border-color: #ef4444;
+      color: #ffffff;
+      background: rgba(185, 28, 28, 0.95);
+    }
+
     /* HUD Container */
     #hud {
       position: fixed;
@@ -140,10 +224,10 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
 
-    /* Top-Left Timing & Leaderboard */
+    /* Top-Left Timing & Leaderboard / Practice Telemetry */
     .timing-panel {
-      min-width: 218px;
-      max-width: 255px;
+      min-width: 224px;
+      max-width: 262px;
     }
 
     .pos-lap-row {
@@ -158,21 +242,27 @@
 
     .pos-badge {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.48rem;
       font-weight: 700;
       color: #f8fafc;
       line-height: 1;
     }
 
     .pos-badge span {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: #94a3b8;
       font-weight: 600;
     }
 
+    .pos-badge.practice-tag {
+      font-size: 1.15rem;
+      color: #22c55e;
+      letter-spacing: 1px;
+    }
+
     .lap-badge {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: #38bdf8;
       letter-spacing: 0.8px;
@@ -180,7 +270,7 @@
 
     .timer-grid {
       display: grid;
-      grid-template-columns: 58px 1fr;
+      grid-template-columns: 62px 1fr;
       row-gap: 3px;
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.82rem;
@@ -199,8 +289,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .timer-val.best { color: #a855f7; }
+    .timer-val.best { color: #c084fc; }
     .timer-val.target { color: #38bdf8; }
+    .timer-val.delta-fast { color: #4ade80; }
+    .timer-val.delta-slow { color: #f87171; }
+    .timer-val.penalty { color: #ef4444; }
 
     .sector-row {
       display: flex;
@@ -212,13 +305,14 @@
       flex: 1;
       text-align: center;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 2px 4px;
+      padding: 2px 3px;
       border-radius: 5px;
       background: rgba(30, 41, 59, 0.85);
       color: #94a3b8;
       border: 1px solid rgba(148, 163, 184, 0.16);
+      font-variant-numeric: tabular-nums;
     }
 
     .sector-pill.active {
@@ -230,6 +324,18 @@
       background: rgba(22, 163, 74, 0.25);
       border-color: rgba(34, 197, 94, 0.5);
       color: #86efac;
+    }
+
+    .sector-pill.purple {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: rgba(192, 132, 252, 0.7);
+      color: #e9d5ff;
+    }
+
+    .sector-pill.yellow {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
     }
 
     .standings-list {
@@ -258,7 +364,14 @@
       font-weight: 700;
     }
 
-    .st-pos { width: 16px; color: #94a3b8; font-weight: 700; }
+    .standings-row.is-pb {
+      background: rgba(168, 85, 247, 0.2);
+      border-left: 2px solid #c084fc;
+      color: #f3e8ff;
+      font-weight: 700;
+    }
+
+    .st-pos { width: 22px; color: #94a3b8; font-weight: 700; }
     .st-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
     .st-name { flex: 1; letter-spacing: 0.4px; }
     .st-gap { color: #cbd5e1; font-variant-numeric: tabular-nums; font-size: 0.68rem; }
@@ -313,6 +426,7 @@
     .pill-engbrake { background: rgba(59, 130, 246, 0.92); color: #fff; }
     .pill-warn { background: rgba(245, 158, 11, 0.94); color: #1c1917; }
     .pill-danger { background: rgba(239, 68, 68, 0.95); color: #fff; animation: pulseFast 0.35s infinite alternate; }
+    .pill-penalty { background: rgba(185, 28, 28, 0.96); border: 1px solid #fca5a5; color: #fff; }
 
     @keyframes pulseFast {
       from { transform: scale(1); }
@@ -344,6 +458,7 @@
       justify-content: flex-end;
       gap: 6px;
       pointer-events: auto;
+      max-width: 390px;
     }
 
     .hud-btn {
@@ -367,12 +482,17 @@
       color: #86efac;
       background: rgba(20, 83, 45, 0.55);
     }
+    .hud-btn.active-toggle {
+      border-color: #22c55e;
+      color: #86efac;
+      background: rgba(20, 83, 45, 0.45);
+    }
 
     /* Quick In-Race QR Popover */
     #qr-popover {
       display: none;
       position: fixed;
-      top: 90px;
+      top: 106px;
       right: 16px;
       z-index: 60;
       pointer-events: auto;
@@ -675,7 +795,7 @@
       justify-content: center;
       z-index: 999;
       pointer-events: auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     #overlay-modal.hidden {
@@ -687,10 +807,10 @@
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 16px;
-      padding: 20px 24px;
-      max-width: 720px;
+      padding: 18px 22px;
+      max-width: 740px;
       width: 100%;
-      max-height: 94vh;
+      max-height: 95vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
       text-align: center;
@@ -708,35 +828,98 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .modal-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.65rem;
+      font-size: 1.58rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: #ffffff;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .modal-desc {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #cbd5e1;
-      line-height: 1.42;
+      line-height: 1.4;
       margin-bottom: 10px;
+    }
+
+    /* Mode Selector Tabs (Grand Prix vs Solo Practice / Qualifying) */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mode-card {
+      background: rgba(9, 14, 26, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .mode-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .mode-card.active-gp {
+      border-color: #ef4444;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.18), rgba(9, 14, 26, 0.94));
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.2);
+    }
+
+    .mode-card.active-practice {
+      border-color: #22c55e;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.18), rgba(9, 14, 26, 0.94));
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
+    }
+
+    .mode-card-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .mode-tag {
+      font-size: 0.64rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .mode-tag.gp { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .mode-tag.pr { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+
+    .mode-card-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      line-height: 1.35;
     }
 
     /* TV + Phone Pairing Box */
     .pair-card {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       text-align: left;
       background: rgba(9, 14, 26, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       margin-bottom: 10px;
     }
 
@@ -744,12 +927,12 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .pair-title {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: #ffffff;
@@ -779,9 +962,9 @@
     }
 
     .pair-sub {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: #94a3b8;
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .pair-actions {
@@ -806,7 +989,7 @@
 
     .pair-warn {
       display: none;
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: #fbbf24;
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.35);
@@ -818,7 +1001,7 @@
       background: rgba(9, 14, 26, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       margin-bottom: 10px;
       font-family: 'Chakra Petch', sans-serif;
       text-align: left;
@@ -828,18 +1011,18 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .bench-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: #38bdf8;
       letter-spacing: 1px;
       font-weight: 700;
     }
 
     .bench-lap {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: #ffffff;
     }
@@ -848,20 +1031,20 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #94a3b8;
     }
 
     .controls-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 5px 12px;
+      gap: 4px 12px;
       text-align: left;
       background: rgba(30, 41, 59, 0.55);
       border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      font-size: 0.74rem;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.72rem;
       color: #e2e8f0;
     }
 
@@ -873,7 +1056,7 @@
 
     .kbd {
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid rgba(148, 163, 184, 0.4);
@@ -891,7 +1074,7 @@
       border-radius: 12px;
       color: #ffffff;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: 2px;
       cursor: pointer;
@@ -899,7 +1082,12 @@
       position: relative;
       z-index: 1000;
       box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
-      transition: transform 0.12s, filter 0.15s;
+      transition: transform 0.12s, filter 0.15s, background 0.2s;
+    }
+
+    .start-btn.practice-btn {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
     }
 
     .start-btn:hover { filter: brightness(1.1); }
@@ -920,7 +1108,7 @@
 
     #phone-controller.active {
       display: grid;
-      grid-template-columns: 31% 38% 31%;
+      grid-template-columns: 30% 40% 30%;
       gap: 10px;
     }
 
@@ -1048,30 +1236,38 @@
 
     .ctrl-util-row {
       width: 100%;
-      display: flex;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
     }
 
     .ctrl-mini-btn {
-      flex: 1;
-      padding: 7px 4px;
+      padding: 7px 2px;
       border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.3);
       background: rgba(30, 41, 59, 0.85);
       color: #e2e8f0;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       text-align: center;
       touch-action: none;
       cursor: pointer;
     }
 
+    .ctrl-mini-btn:active { transform: scale(0.95); }
+
     .ctrl-mini-btn.active {
       background: rgba(234, 179, 8, 0.88);
       color: #1c1917;
       border-color: #fde047;
+    }
+
+    .ctrl-mini-btn.rst-btn {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.35);
     }
 
     .ctrl-leds {
@@ -1100,19 +1296,19 @@
       justify-content: center;
       flex: 1;
       width: 100%;
+      gap: 6px;
     }
 
     .ctrl-gear-box {
       display: flex;
       align-items: baseline;
       gap: 10px;
-      cursor: pointer;
     }
 
     .ctrl-gear {
-      font-size: 4.1rem;
+      font-size: 3.7rem;
       font-weight: 700;
-      line-height: 0.9;
+      line-height: 0.88;
       color: #ffffff;
     }
 
@@ -1123,7 +1319,7 @@
     }
 
     .ctrl-speed {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: #38bdf8;
       line-height: 1;
@@ -1131,14 +1327,14 @@
     }
 
     .ctrl-speed-lbl {
-      font-size: 0.62rem;
-      letter-spacing: 1.5px;
+      font-size: 0.6rem;
+      letter-spacing: 1.4px;
       color: #94a3b8;
     }
 
     .ctrl-drs-tag {
-      margin-top: 3px;
-      font-size: 0.66rem;
+      margin-top: 2px;
+      font-size: 0.64rem;
       font-weight: 700;
       letter-spacing: 1.2px;
       padding: 2px 7px;
@@ -1149,6 +1345,45 @@
 
     .ctrl-drs-tag.ready { color: #fde047; border: 1px solid #eab308; }
     .ctrl-drs-tag.open { background: #22c55e; color: #052e16; }
+
+    /* Dedicated AUTO / MAN Toggle Button on Phone Dash */
+    .ctrl-trans-btn {
+      width: 88%;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.95);
+      color: #cbd5e1;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .ctrl-trans-btn.manual-on {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.92), rgba(245, 158, 11, 0.88));
+      border-color: #fef08a;
+      color: #1c1917;
+      box-shadow: 0 0 14px rgba(234, 179, 8, 0.45);
+    }
+
+    .trans-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+    .ctrl-trans-btn.manual-on .trans-dot {
+      background: #1c1917;
+    }
 
     /* F1 ±155° Steering Rack Visual Bar */
     .steer-meter-wrap {
@@ -1209,7 +1444,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       color: #94a3b8;
       gap: 6px;
     }
@@ -1234,7 +1469,7 @@
       background: linear-gradient(135deg, #dc2626, #ef4444);
       color: #ffffff;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 1px;
       cursor: pointer;
@@ -1314,6 +1549,7 @@
       .f1-broadcast-pod { min-width: 315px; padding: 6px 10px; gap: 8px; }
       .pod-side-col { width: 62px; }
       .controls-grid { grid-template-columns: 1fr; }
+      .mode-selector { grid-template-columns: 1fr; }
       .pair-card { flex-direction: column; text-align: center; }
     }
 
@@ -1337,10 +1573,22 @@
     <div class="visor-chin"></div>
   </div>
 
+  <!-- Authentic 5-Red-Lights F1 Start Gantry HUD -->
+  <div id="start-lights-hud">
+    <div class="gantry-housing">
+      <div class="light-pod" id="gl-0"><div class="light-bulb"></div><div class="light-bulb"></div></div>
+      <div class="light-pod" id="gl-1"><div class="light-bulb"></div><div class="light-bulb"></div></div>
+      <div class="light-pod" id="gl-2"><div class="light-bulb"></div><div class="light-bulb"></div></div>
+      <div class="light-pod" id="gl-3"><div class="light-bulb"></div><div class="light-bulb"></div></div>
+      <div class="light-pod" id="gl-4"><div class="light-bulb"></div><div class="light-bulb"></div></div>
+    </div>
+    <div class="start-lights-msg" id="start-lights-msg">HOLD BRAKE &amp; REV THROTTLE — LAUNCH ON LIGHTS OUT</div>
+  </div>
+
   <!-- Live Racing HUD (TV / Host Mode) -->
   <div id="hud">
     <div class="hud-top">
-      <!-- Top Left: Position, Lap, Timers, Sectors & Live Standings -->
+      <!-- Top Left: Position, Lap, Timers, Sectors & Live Standings / Practice Lap Log -->
       <div class="glass-panel timing-panel">
         <div class="pos-lap-row">
           <div class="pos-badge" id="hud-pos">P10<span>/10</span></div>
@@ -1351,8 +1599,10 @@
           <div class="timer-val" id="hud-curr">0:00.000</div>
           <div class="timer-label">BEST</div>
           <div class="timer-val best" id="hud-best">--:--.---</div>
-          <div class="timer-label">TARGET</div>
+          <div class="timer-label" id="hud-row3-lbl">TARGET</div>
           <div class="timer-val target" id="hud-target">--:--.---</div>
+          <div class="timer-label" id="hud-row4-lbl" style="display:none;">PENALTY</div>
+          <div class="timer-val penalty" id="hud-row4-val" style="display:none;">+5.000s</div>
         </div>
         <div class="sector-row">
           <div class="sector-pill active" id="sec-1">S1</div>
@@ -1366,6 +1616,7 @@
       <div class="center-banners">
         <div class="corner-banner" id="hud-corner">PIT STRAIGHT</div>
         <div class="alert-stack">
+          <div class="status-pill pill-penalty" id="pill-jump">JUMP START +5.0s PENALTY</div>
           <div class="status-pill pill-drs" id="pill-drs">DRS OPEN</div>
           <div class="status-pill pill-ers" id="pill-ers">ERS OVERTAKE</div>
           <div class="status-pill pill-slipstream" id="pill-slip">SLIPSTREAM 0%</div>
@@ -1384,6 +1635,8 @@
           <span>DPR: <b class="ok">1.0</b></span>
         </div>
         <div class="btn-bar">
+          <button type="button" class="hud-btn" id="btn-menu">MODE / MENU</button>
+          <button type="button" class="hud-btn" id="btn-line">LINE: OFF (L)</button>
           <button type="button" class="hud-btn" id="btn-phone">PHONE: PAIR</button>
           <button type="button" class="hud-btn" id="btn-cam">CAM: CHASE (C)</button>
           <button type="button" class="hud-btn" id="btn-gear">AUTO + Q OVR (M)</button>
@@ -1475,13 +1728,35 @@
     </div>
   </div>
 
-  <!-- Start / Finish Modal -->
+  <!-- Start / Mode Select / Finish Modal -->
   <div id="overlay-modal">
     <div class="modal-card">
       <div class="modal-badge">BELGIAN GRAND PRIX • TV + GYRO PHONE SIM</div>
       <div class="modal-title" id="modal-title">CIRCUIT DE SPA-FRANCORCHAMPS</div>
       <div class="modal-desc" id="modal-desc">
-        5-Lap, 10-Car Formula 1 Grand Prix on the 7.004 km Spa layout. Drive with keyboard or scan the QR code below to turn your phone into a live ±155° F1 gyro steering wheel with paddle shifters.
+        Choose a 5-Lap Grand Prix with authentic 5-red-lights launch or Solo Qualifying Practice to master Spa's racing line and braking zones.
+      </div>
+
+      <!-- Mode Selector: Grand Prix vs Solo Practice / Qualifying -->
+      <div class="mode-selector">
+        <div class="mode-card active-gp" id="mode-card-gp">
+          <div class="mode-card-title">
+            <span>GRAND PRIX RACE</span>
+            <span class="mode-tag gp">5 LAPS • 10 CARS</span>
+          </div>
+          <div class="mode-card-sub">
+            Full 10-car F1 grid, authentic 5-red-lights standing start (hold brake &amp; rev, +5s jump-start penalty), AI racecraft &amp; slipstream.
+          </div>
+        </div>
+        <div class="mode-card" id="mode-card-practice">
+          <div class="mode-card-title">
+            <span>PRACTICE / QUALIFYING</span>
+            <span class="mode-tag pr">SOLO • UNLIMITED</span>
+          </div>
+          <div class="mode-card-sub">
+            Empty track in clean air, dynamic braking-zone racing line guide, live real-time delta to PB/target, sector splits &amp; lap log.
+          </div>
+        </div>
       </div>
 
       <!-- TV + Phone Controller Pairing Box -->
@@ -1493,7 +1768,7 @@
             <span class="pair-pill" id="pair-status-pill">INITIALIZING...</span>
           </div>
           <div class="pair-sub">
-            Scan with your phone camera, hold horizontally, and tap <b>Connect &amp; Calibrate</b>. Features authentic ±155° F1 gyro steering, UP/DOWN shift paddles, and Gas/Brake thumb pedals.
+            Scan with your phone camera, hold horizontally, and tap <b>Connect &amp; Calibrate</b>. Features gimbal-free 1:1 ±50° wrist-to-F1-rack gyro steering, dedicated <b>AUTO / MAN</b> toggle, <b>RST</b> track reset, and shift paddles.
           </div>
           <div class="pair-actions">
             <span class="room-chip" id="pair-room-code">ROOM: ----</span>
@@ -1516,17 +1791,17 @@
       <div id="finish-summary" style="display:none; margin-bottom:10px;"></div>
 
       <div class="controls-grid">
-        <div class="ctrl-item"><span class="kbd">W / S</span> or <span class="kbd">↑ / ↓</span> Throttle &amp; Progressive Brake</div>
+        <div class="ctrl-item"><span class="kbd">W / S</span> or <span class="kbd">↑ / ↓</span> Throttle &amp; Progressive Brake (Hold S on Grid!)</div>
         <div class="ctrl-item"><span class="kbd">A / D</span> or <span class="kbd">← / →</span> Speed-Sensitive Steering</div>
         <div class="ctrl-item"><span class="kbd">Q</span> Manual Downshift + Engine Brake (works in Auto!)</div>
         <div class="ctrl-item"><span class="kbd">F</span> or <span class="kbd">SHIFT</span> ERS Overtake Boost</div>
-        <div class="ctrl-item"><span class="kbd">SPACE</span> Instant Full Brake / Lockup</div>
         <div class="ctrl-item"><span class="kbd">C</span> Cam: Chase / T-Cam / Helmet POV / Nose</div>
-        <div class="ctrl-item"><span class="kbd">M</span> Toggle Auto / Manual (<span class="kbd">E</span> Up / <span class="kbd">Q</span> Down)</div>
-        <div class="ctrl-item"><span class="kbd">R</span> Reset on Track • Mouse Drag Orbit (Chase)</div>
+        <div class="ctrl-item"><span class="kbd">M</span> Auto / Manual (<span class="kbd">E</span> Up / <span class="kbd">Q</span> Down) • <span class="kbd">L</span> Racing Line</div>
+        <div class="ctrl-item"><span class="kbd">SPACE</span> Full Lock Brake • <span class="kbd">R</span> Reset on Racing Line</div>
+        <div class="ctrl-item"><span class="kbd">ESC</span> Mode / Menu • Mouse Drag Orbit (Chase)</div>
       </div>
 
-      <button type="button" class="start-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START RACE</button>
+      <button type="button" class="start-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START GRAND PRIX</button>
     </div>
   </div>
 
@@ -1553,12 +1828,13 @@
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-zero">ZERO</button>
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-ers">ERS</button>
         <button type="button" class="ctrl-mini-btn" id="ctrl-btn-cam">CAM</button>
+        <button type="button" class="ctrl-mini-btn rst-btn" id="ctrl-btn-rst">RST</button>
       </div>
 
       <div class="ctrl-leds" id="ctrl-leds"></div>
 
       <div class="ctrl-gear-wrap">
-        <div class="ctrl-gear-box" id="ctrl-gear-box">
+        <div class="ctrl-gear-box">
           <div class="ctrl-gear" id="ctrl-gear">1</div>
           <div class="ctrl-speed-col">
             <div class="ctrl-speed" id="ctrl-speed">0</div>
@@ -1566,13 +1842,17 @@
             <div class="ctrl-drs-tag" id="ctrl-drs">DRS</div>
           </div>
         </div>
-        <div id="ctrl-mode-tag" style="font-size:0.62rem;color:#94a3b8;letter-spacing:1.2px;margin-top:4px;">TAP GEAR: MANUAL / AUTO</div>
+        <!-- Dedicated Explicit AUTO / MAN Transmission Button -->
+        <button type="button" class="ctrl-trans-btn" id="ctrl-btn-trans">
+          <span class="trans-dot"></span>
+          <span id="ctrl-trans-label">TRANS: AUTO</span>
+        </button>
       </div>
 
       <div class="steer-meter-wrap">
         <div class="steer-meter-head">
           <span>-155°</span>
-          <span id="ctrl-steer-deg">0° F1 RACK</span>
+          <span id="ctrl-steer-deg">0° F1 RACK (1:1)</span>
           <span>+155°</span>
         </div>
         <div class="steer-track" id="ctrl-steer-track">
@@ -1583,7 +1863,7 @@
 
       <div class="ctrl-footer">
         <div><span class="ctrl-conn-dot" id="ctrl-conn-dot"></span><span id="ctrl-conn-txt">PAIRING...</span></div>
-        <button type="button" class="ctrl-start-pill show" id="ctrl-btn-start">START TV RACE</button>
+        <button type="button" class="ctrl-start-pill show" id="ctrl-btn-start">START TV</button>
       </div>
     </div>
 
@@ -1604,9 +1884,9 @@
   <!-- Phone Sensor Permission & Calibration Screen -->
   <div id="ctrl-setup-overlay">
     <div style="font-size:0.75rem;letter-spacing:2px;color:#38bdf8;font-weight:700;">SPA-FRANCORCHAMPS • F1 WHEEL</div>
-    <div style="font-size:1.55rem;font-weight:700;color:#ffffff;">HOLD PHONE LIKE AN F1 WHEEL</div>
-    <div style="font-size:0.84rem;color:#cbd5e1;max-width:420px;line-height:1.45;">
-      Hold your phone horizontally in front of you at your natural driving angle, then tap below to calibrate 0° center and connect to the TV.
+    <div style="font-size:1.5rem;font-weight:700;color:#ffffff;">HOLD PHONE LIKE AN F1 WHEEL</div>
+    <div style="font-size:0.84rem;color:#cbd5e1;max-width:440px;line-height:1.45;">
+      Hold your phone horizontally in front of you at your natural driving angle, then tap below. Full 3D rotation-matrix tracking prevents vertical gimbal flips and maps a crisp 1:1 ±50° turn directly to the ±155° F1 rack.
     </div>
     <input type="text" maxlength="6" class="ctrl-room-input" id="ctrl-room-input" placeholder="ROOM" />
     <button type="button" class="ctrl-setup-btn" id="ctrl-calibrate-start">CONNECT &amp; CALIBRATE WHEEL</button>
@@ -1617,7 +1897,7 @@
   <div id="ctrl-portrait-warn">
     <div style="font-size:2.2rem;">↻</div>
     <div style="font-size:1.3rem;font-weight:700;color:#ffffff;">ROTATE PHONE TO LANDSCAPE</div>
-    <div style="font-size:0.84rem;color:#94a3b8;max-width:300px;">Hold your phone sideways like an F1 steering wheel for gyro steering and thumb pedals.</div>
+    <div style="font-size:0.84rem;color:#94a3b8;max-width:300px;">Hold your phone sideways like an F1 steering wheel for 1:1 gyro steering and thumb pedals.</div>
   </div>
 
   <script>
@@ -1626,7 +1906,7 @@
 
       const URL_PARAMS = new URLSearchParams(window.location.search);
       const CTRL_ROOM_CODE = URL_PARAMS.get('ctrl');
-      const PEER_PREFIX = 'spa-f1-sim-v2-';
+      const PEER_PREFIX = 'spa-f1-sim-v3-';
 
       // =======================================================================
       // MODE A: LIGHTWEIGHT PHONE F1 GYRO CONTROLLER (SKIPS THREE.JS COMPLETELY)
@@ -1638,7 +1918,7 @@
 
       function initPhoneControllerMode(initialRoomCode) {
         document.body.classList.add('controller-mode');
-        ['game-canvas', 'visor-overlay', 'hud', 'touch-controls', 'overlay-modal', 'qr-popover'].forEach(id => {
+        ['game-canvas', 'visor-overlay', 'start-lights-hud', 'hud', 'touch-controls', 'overlay-modal', 'qr-popover'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.display = 'none';
         });
@@ -1660,13 +1940,14 @@
           btnZero: document.getElementById('ctrl-btn-zero'),
           btnErs: document.getElementById('ctrl-btn-ers'),
           btnCam: document.getElementById('ctrl-btn-cam'),
+          btnRst: document.getElementById('ctrl-btn-rst'),
+          btnTrans: document.getElementById('ctrl-btn-trans'),
+          transLabel: document.getElementById('ctrl-trans-label'),
           btnStart: document.getElementById('ctrl-btn-start'),
           leds: document.getElementById('ctrl-leds'),
-          gearBox: document.getElementById('ctrl-gear-box'),
           gear: document.getElementById('ctrl-gear'),
           speed: document.getElementById('ctrl-speed'),
           drs: document.getElementById('ctrl-drs'),
-          modeTag: document.getElementById('ctrl-mode-tag'),
           steerDeg: document.getElementById('ctrl-steer-deg'),
           steerTrack: document.getElementById('ctrl-steer-track'),
           steerThumb: document.getElementById('ctrl-steer-thumb'),
@@ -1680,7 +1961,7 @@
         ui.roomInput.value = roomCode;
         ui.setupStatus.textContent = roomCode ? `Target TV Room: ${roomCode}` : 'Enter the 4-character Room Code from the TV screen';
 
-        // Build 15 RPM shift LEDs
+        // Build 15 RPM / Start-Light LEDs
         const ledEls = [];
         for (let i = 0; i < 15; i++) {
           const d = document.createElement('div');
@@ -1689,22 +1970,23 @@
           ledEls.push(d);
         }
 
-        // Authentic F1 Gyro Steering Constants
-        const MAX_PHONE_DEG = 88;    // ±88° ergonomic wrist turn maps to full ±155° F1 rack
-        const DEADZONE_DEG = 3.5;    // Rock-steady center down Kemmel Straight
-        const F1_RACK_DEG = 155;     // Real F1 rack stop (< half a full turn each way)
+        // Crisp 1:1 Linear F1 Gyro Rack Constants
+        const MAX_PHONE_DEG = 50.0;  // Natural ±50° physical wrist turn = full ±155° F1 steering rack
+        const DEADZONE_DEG = 2.0;    // Tiny 2° center deadzone for straight-line calm
+        const F1_RACK_DEG = 155;
 
         let peer = null;
         let conn = null;
         let gyroReady = false;
-        let refUpX = 1;
-        let refUpY = 0;
-        let latestUpX = 1;
-        let latestUpY = 0;
+        let refSx = 0;
+        let refSy = 1;
+        let latestSx = 0;
+        let latestSy = 1;
         let hasOrientationSample = false;
         let needCalibrateOnNext = true;
-        let steerNorm = 0;           // +1 = Left, -1 = Right (matches game steerInput)
-        let smoothedAngleDeg = 0;
+        let lastRawDeg = 0;
+        let lastSampleTs = 0;
+        let steerNorm = 0;           // +1 = Left, -1 = Right
         let hitLockHaptic = false;
         let lastRumbleAt = 0;
 
@@ -1732,18 +2014,65 @@
           ui.connTxt.textContent = label;
         }
 
+        function getScreenOrientationAngle() {
+          if (screen.orientation && typeof screen.orientation.angle === 'number') {
+            return screen.orientation.angle;
+          }
+          if (typeof window.orientation === 'number') {
+            return window.orientation;
+          }
+          return 90;
+        }
+
+        // Full 3D W3C Z-X'-Y'' rotation matrix + screen.orientation.angle projection.
+        // Computes Earth-Up vector in canonical screen frame (+sx right, +sy up).
+        // Completely immune to gamma = ±90° gimbal flips when tilting phone past vertical.
+        function computeCanonicalScreenUp(alphaDeg, betaDeg, gammaDeg) {
+          const rad = Math.PI / 180;
+          const a = (alphaDeg || 0) * rad;
+          const b = (betaDeg || 0) * rad;
+          const g = (gammaDeg || 0) * rad;
+          const sAngle = getScreenOrientationAngle() * rad;
+
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const cb = Math.cos(b), sb = Math.sin(b);
+          const cg = Math.cos(g), sg = Math.sin(g);
+
+          // Full 3x3 rotation matrix R = Rz(a) * Rx(b) * Ry(g)
+          // (row 2 extracts Earth-Up axis in device body coordinates, compass-drift free)
+          const r00 = ca * cg - sa * sb * sg;
+          const r10 = sa * cg + ca * sb * sg;
+          const r20 = -cb * sg;
+          const r21 = sb;
+          const r22 = cb * cg;
+          void r00; void r10; // kept explicit for full 3x3 matrix traceability
+
+          // Rotate device-plane gravity projection by screen.orientation.angle
+          const cs = Math.cos(sAngle);
+          const ss = Math.sin(sAngle);
+          const sx = cs * r20 - ss * r21;
+          const sy = ss * r20 + cs * r21;
+
+          return { sx, sy, sz: r22 };
+        }
+
         function calibrateZero() {
           if (hasOrientationSample) {
-            const len = Math.hypot(latestUpX, latestUpY);
+            const len = Math.hypot(latestSx, latestSy);
             if (len > 0.15) {
-              refUpX = latestUpX / len;
-              refUpY = latestUpY / len;
+              refSx = latestSx / len;
+              refSy = latestSy / len;
+            } else {
+              refSx = 0;
+              refSy = 1;
             }
             needCalibrateOnNext = false;
           } else {
+            refSx = 0;
+            refSy = 1;
             needCalibrateOnNext = true;
           }
-          smoothedAngleDeg = 0;
+          lastRawDeg = 0;
           steerNorm = 0;
           ctrlState.steer = 0;
           updateSteerVisual(0, false);
@@ -1758,56 +2087,68 @@
           ui.steerDeg.textContent = `${f1Deg > 0 ? '+' : ''}${f1Deg}° F1 RACK`;
         }
 
-        // Gimbal-lock-free gravity projection onto phone's screen plane (works in BOTH landscape orientations)
         function onDeviceOrientation(e) {
           if (e.beta === null || e.gamma === null) return;
-          const b = e.beta * (Math.PI / 180);
-          const g = e.gamma * (Math.PI / 180);
-          const upX = -Math.cos(b) * Math.sin(g);
-          const upY = Math.sin(b);
-          const mag = Math.hypot(upX, upY);
-          if (mag < 0.18) return; // Phone held nearly flat; hold last angle safely
+          const { sx, sy } = computeCanonicalScreenUp(e.alpha, e.beta, e.gamma);
+          const mag = Math.hypot(sx, sy);
+          if (mag < 0.18) return; // Phone held nearly flat horizontally; hold steady
 
-          latestUpX = upX / mag;
-          latestUpY = upY / mag;
+          const ux = sx / mag;
+          const uy = sy / mag;
+          latestSx = ux;
+          latestSy = uy;
           hasOrientationSample = true;
           gyroReady = true;
 
           if (needCalibrateOnNext) {
-            refUpX = latestUpX;
-            refUpY = latestUpY;
+            refSx = ux;
+            refSy = uy;
             needCalibrateOnNext = false;
+            lastRawDeg = 0;
+            lastSampleTs = performance.now();
           }
 
-          // Signed clockwise turn angle (+ = Right, - = Left)
-          const cross = refUpX * latestUpY - refUpY * latestUpX;
-          const dot = refUpX * latestUpX + refUpY * latestUpY;
+          // Signed clockwise wheel turn (+ = Right, - = Left) relative to calibrated center
+          const cross = refSx * uy - refSy * ux;
+          const dot = refSx * ux + refSy * uy;
           const rawDeg = Math.atan2(cross, dot) * (180 / Math.PI);
 
-          // Low-pass filter to smooth hand micro-tremor without adding lag
-          smoothedAngleDeg = smoothedAngleDeg * 0.35 + rawDeg * 0.65;
+          // Single-frame hardware glitch rejection (cannot physically rotate >65° in <75ms)
+          const now = performance.now();
+          if (lastSampleTs > 0 && (now - lastSampleTs) < 75 && Math.abs(rawDeg - lastRawDeg) > 65) {
+            return;
+          }
+          lastSampleTs = now;
+          lastRawDeg = rawDeg;
 
-          const sign = Math.sign(smoothedAngleDeg);
-          const abs = Math.abs(smoothedAngleDeg);
-          const eff = Math.max(0, abs - DEADZONE_DEG) / (MAX_PHONE_DEG - DEADZONE_DEG);
-          const clamped = Math.min(1, eff);
-
-          // Variable-ratio F1 steering rack: calm center precision + crisp hairpin lock
-          const curved = clamped * 0.56 + Math.pow(clamped, 1.75) * 0.44;
-          steerNorm = -sign * curved; // +1 = Left, -1 = Right
+          // Zero-lag 1:1 linear mapping over ±50° physical wrist turn with tiny 2° center deadzone
+          const sign = Math.sign(rawDeg);
+          const abs = Math.abs(rawDeg);
+          const linear = Math.min(1, Math.max(0, abs - DEADZONE_DEG) / (MAX_PHONE_DEG - DEADZONE_DEG));
+          steerNorm = -sign * linear; // +1 = Left, -1 = Right
           ctrlState.steer = Number(steerNorm.toFixed(4));
 
-          const atLock = clamped >= 0.99;
+          const atLock = linear >= 0.99;
           if (atLock && !hitLockHaptic) {
             hitLockHaptic = true;
-            haptic(22);
-          } else if (clamped < 0.90) {
+            haptic(20);
+          } else if (linear < 0.92) {
             hitLockHaptic = false;
           }
           updateSteerVisual(steerNorm, atLock);
         }
 
-        // Fallback slider drag on the F1 rack bar for testing on desktop or non-gyro devices
+        // Re-center automatically if user flips between landscape-left and landscape-right
+        window.addEventListener('orientationchange', () => {
+          needCalibrateOnNext = true;
+        });
+        if (screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener('change', () => {
+            needCalibrateOnNext = true;
+          });
+        }
+
+        // Fallback slider drag on the F1 rack bar for desktop / non-gyro testing
         let draggingBar = false;
         ui.steerTrack.addEventListener('pointerdown', (e) => {
           draggingBar = true;
@@ -1838,7 +2179,7 @@
           updateSteerVisual(steerNorm, Math.abs(clamped) > 0.96);
         }
 
-        // Pedal binding: tap & hold = full press; sliding thumb vertically modulates analog pressure
+        // Pedal binding: tap & hold = full press; vertical thumb slide modulates analog pressure
         function bindPedal(el, fillEl, pctEl, key) {
           let activePointer = null;
           let startY = 0;
@@ -1898,7 +2239,7 @@
         bindPaddle(ui.up, 'shiftUp');
         bindPaddle(ui.down, 'shiftDown');
 
-        // Utility buttons
+        // Utility buttons (ZERO, ERS, CAM, RST)
         ui.btnZero.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           calibrateZero();
@@ -1908,6 +2249,12 @@
           e.preventDefault();
           haptic(12);
           sendMsg({ t: 'act', a: 'cam' });
+        });
+
+        ui.btnRst.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          haptic([16, 24, 16]);
+          sendMsg({ t: 'act', a: 'reset' });
         });
 
         ui.btnErs.addEventListener('pointerdown', (e) => {
@@ -1923,9 +2270,10 @@
         ui.btnErs.addEventListener('pointerup', stopErs);
         ui.btnErs.addEventListener('pointercancel', stopErs);
 
-        ui.gearBox.addEventListener('pointerdown', (e) => {
+        // Dedicated AUTO / MAN Toggle Button
+        ui.btnTrans.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          haptic(10);
+          haptic(14);
           sendMsg({ t: 'act', a: 'toggleAuto' });
         });
 
@@ -1935,7 +2283,6 @@
           sendMsg({ t: 'act', a: 'start' });
         });
 
-        // Connect PeerJS to TV Host
         function connectToTV() {
           if (typeof Peer === 'undefined') {
             setConnStatus('err', 'OFFLINE');
@@ -1953,18 +2300,31 @@
               if (!msg || msg.t !== 'tel') return;
               ui.gear.textContent = msg.g === 0 ? 'R' : String(msg.g);
               ui.speed.textContent = String(msg.s);
-              ui.modeTag.textContent = msg.auto ? 'AUTO (PADDLES = MAN)' : 'MANUAL PADDLES';
+
+              // Sync dedicated AUTO / MAN button highlight
+              const isManual = !msg.auto;
+              ui.btnTrans.classList.toggle('manual-on', isManual);
+              ui.transLabel.textContent = isManual ? 'TRANS: MANUAL' : 'TRANS: AUTO';
+
               ui.btnStart.classList.toggle('show', !msg.run);
+              ui.btnStart.textContent = msg.mode === 'practice' ? 'START PRACTICE' : 'START GP';
 
               ui.drs.className = 'ctrl-drs-tag' + (msg.drs === 2 ? ' open' : (msg.drs === 1 ? ' ready' : ''));
               ui.drs.textContent = msg.drs === 2 ? 'DRS OPEN' : (msg.drs === 1 ? 'DRS RDY' : 'DRS');
 
-              const lit = Math.round(Math.max(0, Math.min(1, (msg.rpm - 7200) / 5300)) * 15);
-              for (let i = 0; i < 15; i++) {
-                ledEls[i].className = 'ctrl-led' + (i < lit ? (i < 5 ? ' g' : (i < 10 ? ' r' : ' b')) : '');
+              // During 5-red-lights countdown, mirror the 5 red light pods across the 15 LEDs (3 LEDs per pod!)
+              if (msg.lt && msg.lt > 0) {
+                const redCount = msg.lt * 3;
+                for (let i = 0; i < 15; i++) {
+                  ledEls[i].className = 'ctrl-led' + (i < redCount ? ' r' : '');
+                }
+              } else {
+                const lit = Math.round(Math.max(0, Math.min(1, (msg.rpm - 7200) / 5300)) * 15);
+                for (let i = 0; i < 15; i++) {
+                  ledEls[i].className = 'ctrl-led' + (i < lit ? (i < 5 ? ' g' : (i < 10 ? ' r' : ' b')) : '');
+                }
               }
 
-              // Tactile haptic rumble on brake lockup or kerbs
               const now = performance.now();
               if (now - lastRumbleAt > 110) {
                 if (msg.lock) {
@@ -1982,7 +2342,6 @@
           peer.on('error', () => setConnStatus('err', 'CHECK ROOM CODE'));
         }
 
-        // User tap unlocks iOS/Android gyroscope permissions, Wake Lock & WebRTC
         ui.setupBtn.addEventListener('click', async () => {
           roomCode = (ui.roomInput.value || roomCode).trim().toUpperCase();
           if (!roomCode) {
@@ -2004,11 +2363,9 @@
           window.addEventListener('deviceorientation', onDeviceOrientation, true);
           needCalibrateOnNext = true;
 
-          // Keep phone screen awake while racing
           if (navigator.wakeLock && navigator.wakeLock.request) {
             navigator.wakeLock.request('screen').catch(() => {});
           }
-          // Best-effort fullscreen & landscape lock on Android
           try {
             if (document.documentElement.requestFullscreen) {
               document.documentElement.requestFullscreen().catch(() => {});
@@ -2041,11 +2398,12 @@
       // =======================================================================
       const TOTAL_LAPS = 5;
       const TRACK_SAMPLES = 960;
-      const ROAD_HALF_WIDTH = 7.4;      // 14.8m wide F1 circuit
+      const START_FINISH_IDX = 18;
+      const ROAD_HALF_WIDTH = 7.4;
       const KERB_WIDTH = 1.45;
       const TARGET_LENGTH_METERS = 7004.0;
       const GRAVITY = 9.81;
-      const F1_MAX_WHEEL_RAD = 155 * (Math.PI / 180); // Authentic ±155° F1 lock (< half a turn!)
+      const F1_MAX_WHEEL_RAD = 155 * (Math.PI / 180);
 
       const F1_TEAMS = [
         { code: 'VER', team: 'ORACLE',    wing: 'BYBIT',     num: '1',  primary: 0x1e3a8a, accent: 0xfacc15, halo: 0x0f172a, helmet: 0xf97316, pace: 1.000 },
@@ -2076,6 +2434,7 @@
       let cornerMarkers = [];
       let drsZones = [];
       let theoreticalBenchmark = null;
+      let benchmarkTimeAtIdx = new Float32Array(TRACK_SAMPLES);
 
       let cars = [];
       let playerCar = null;
@@ -2084,7 +2443,12 @@
       let smokeParticles = [];
       let smokeCursor = 0;
 
-      // Cockpit Helmet POV assets (Steering wheel, dynamic arms, live rear-view mirrors)
+      // Start gantry 3D lights + Practice dynamic racing line mesh
+      let startLightMeshes = [];
+      let racingLineMesh = null;
+      let showRacingLine = false;
+
+      // Cockpit Helmet POV assets
       let cockpitGroup = null;
       let steeringWheelPivot = null;
       let leftArmMesh = null;
@@ -2099,10 +2463,28 @@
       let mirrorRightRT = null;
       let mirrorFrameToggle = 0;
 
-      // Race & Camera State
+      // Game Mode & Start-Lights State Machine
+      let gameMode = 'gp';            // 'gp' | 'practice'
+      let startPhase = 'idle';        // 'idle' | 'countdown' | 'racing'
       let raceStarted = false;
       let raceFinished = false;
-      let cameraMode = 0; // 0: Chase, 1: T-Cam, 2: Helmet POV, 3: Front Nose
+      let countdownTimer = 0;
+      let countdownLightsLit = 0;
+      let countdownHoldDuration = 1.0;
+      let lightsOutFlashTimer = 0;
+      let gridStartPos = new THREE.Vector3();
+      let gridBrakeEngaged = false;
+
+      // Practice / Qualifying Session Telemetry
+      let practiceLapLog = [];        // [{ lap, time, s1, s2, s3, isPb }]
+      let playerBestTimeAtIdx = new Float32Array(TRACK_SAMPLES);
+      let playerCurrTimeAtIdx = new Float32Array(TRACK_SAMPLES);
+      let hasPlayerBestTrace = false;
+      let playerBestSectors = [Infinity, Infinity, Infinity];
+      let lastDeltaSec = null;
+
+      // Camera State
+      let cameraMode = 0;
       const CAM_LABELS = ['CHASE (C)', 'T-CAM (C)', 'HELMET POV (C)', 'NOSE CAM (C)'];
       let orbitYaw = 0;
       let orbitPitch = 0;
@@ -2152,18 +2534,16 @@
 
       const dom = {};
 
-      // Global fallback so START RACE always responds
       window.__spaStartRace = function () {
         const modal = document.getElementById('overlay-modal');
         if (modal) modal.classList.add('hidden');
         try {
-          if (typeof startRace === 'function') startRace();
+          if (typeof startSession === 'function') startSession();
         } catch (err) {
-          console.error('Start race error:', err);
+          console.error('Start session error:', err);
         }
       };
 
-      // Clipboard helper compatible with sandboxed iFrames
       function copyTextSafe(text) {
         try {
           const ta = document.createElement('textarea');
@@ -2234,7 +2614,7 @@
             conn.on('open', () => {
               remoteInput.connected = true;
               remoteInput.lastPacketAt = performance.now();
-              updateHostPairStatus(true, 'PHONE CONNECTED • F1 GYRO');
+              updateHostPairStatus(true, 'PHONE CONNECTED • 1:1 GYRO');
               if (dom.qrPopover) dom.qrPopover.classList.remove('show');
             });
             conn.on('data', handleRemotePacket);
@@ -2288,11 +2668,15 @@
             playerCar.shiftDown(true);
           } else if (msg.a === 'cam') {
             cycleCamera();
+          } else if (msg.a === 'reset') {
+            if (startPhase === 'racing') {
+              playerCar.resetToTrack();
+            }
           } else if (msg.a === 'toggleAuto') {
             playerCar.autoShift = !playerCar.autoShift;
             if (dom.btnGear) dom.btnGear.textContent = playerCar.autoShift ? 'AUTO + Q OVR (M)' : 'MANUAL E/Q (M)';
-          } else if (msg.a === 'start' && !raceStarted) {
-            startRace();
+          } else if (msg.a === 'start' && startPhase === 'idle') {
+            startSession();
           }
         }
       }
@@ -2310,7 +2694,9 @@
             auto: playerCar.autoShift ? 1 : 0,
             lock: playerCar.lockupAmount > 0.3 ? 1 : 0,
             kerb: (playerCar.surfaceType === 'kerb' || playerCar.surfaceType === 'gravel') && playerCar.speed > 18 ? 1 : 0,
-            run: raceStarted ? 1 : 0
+            run: startPhase !== 'idle' ? 1 : 0,
+            lt: startPhase === 'countdown' ? countdownLightsLit : 0,
+            mode: gameMode
           });
         } catch (_) {}
       }
@@ -2559,7 +2945,6 @@
         return tex;
       }
 
-      // Utility: Merge BufferGeometries with per-part vertex colors into 1 draw call
       function mergeColoredGeometries(parts) {
         let totalVerts = 0;
         const expanded = parts.map(p => {
@@ -2733,6 +3118,7 @@
             racingOffset: 0,
             targetSpeed: 96,
             isBrakingZone: false,
+            brakeIntensity: 0,
             gravelLeft: false,
             gravelRight: false,
             runoffLeft: false,
@@ -2875,8 +3261,12 @@
             const brakeDecel = (2.85 * GRAVITY + 0.0022 * vNext * vNext) + slope * GRAVITY;
             const maxEntry = Math.sqrt(vNext * vNext + 2 * Math.max(12, brakeDecel) * ds);
             if (maxEntry < speeds[i]) {
+              const drop = speeds[i] - vNext;
               speeds[i] = maxEntry;
-              if (speeds[i] - vNext > 0.35) trackFrames[i].isBrakingZone = true;
+              if (drop > 0.35) {
+                trackFrames[i].isBrakingZone = true;
+                trackFrames[i].brakeIntensity = Math.min(1.0, drop / 2.2);
+              }
             }
           }
         }
@@ -2895,11 +3285,13 @@
         }
 
         let totalT = 0, s1 = 0, s2 = 0, s3 = 0;
-        for (let i = 0; i < N; i++) {
-          trackFrames[i].targetSpeed = benchSpeeds[i];
-          const dtSeg = ds / Math.max(14, benchSpeeds[i]);
+        for (let step = 0; step < N; step++) {
+          const idx = (START_FINISH_IDX + step) % N;
+          trackFrames[idx].targetSpeed = benchSpeeds[idx];
+          benchmarkTimeAtIdx[idx] = totalT;
+          const dtSeg = ds / Math.max(14, benchSpeeds[idx]);
           totalT += dtSeg;
-          const u = trackFrames[i].u;
+          const u = trackFrames[idx].u;
           if (u < 0.333) s1 += dtSeg;
           else if (u < 0.666) s2 += dtSeg;
           else s3 += dtSeg;
@@ -2917,7 +3309,7 @@
       }
 
       // =======================================================================
-      // 5. CONTINUOUS ARDENNES TERRAIN & UPWARD-FACING TRACK GEOMETRY
+      // 5. CONTINUOUS ARDENNES TERRAIN, TRACK & PRACTICE RACING LINE GUIDE
       // =======================================================================
       function buildRibbonGeometry(leftOffsetFn, rightOffsetFn, yOffset, maskFn, uRepeatScale) {
         const N = TRACK_SAMPLES;
@@ -2967,6 +3359,72 @@
         geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
         geo.setIndex(indices);
         return geo;
+      }
+
+      // Single-draw-call Practice Mode Dynamic Racing Line & Braking Zone Guide
+      function buildPracticeRacingLineMesh() {
+        const N = TRACK_SAMPLES;
+        const positions = [];
+        const colors = [];
+        const indices = [];
+        const colGreen = new THREE.Color(0x22c55e);
+        const colAmber = new THREE.Color(0xfacc15);
+        const colRed = new THREE.Color(0xef4444);
+        const tmpCol = new THREE.Color();
+
+        for (let i = 0; i <= N; i++) {
+          const idx = i % N;
+          const f = trackFrames[idx];
+          const nextF = trackFrames[(idx + 4) % N];
+          const next2F = trackFrames[(idx + 9) % N];
+
+          const pL = f.pos.clone().addScaledVector(f.right, f.racingOffset - 0.55);
+          pL.y += 0.14;
+          const pR = f.pos.clone().addScaledVector(f.right, f.racingOffset + 0.55);
+          pR.y += 0.14;
+
+          positions.push(pL.x, pL.y, pL.z, pR.x, pR.y, pR.z);
+
+          if (f.isBrakingZone) {
+            tmpCol.copy(colRed);
+          } else if (nextF.isBrakingZone || next2F.isBrakingZone || f.targetSpeed < 56) {
+            tmpCol.copy(colAmber);
+          } else {
+            tmpCol.copy(colGreen);
+          }
+          colors.push(tmpCol.r, tmpCol.g, tmpCol.b, tmpCol.r, tmpCol.g, tmpCol.b);
+        }
+
+        for (let i = 0; i < N; i++) {
+          const a = i * 2;
+          indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+
+        const mat = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4
+        });
+        racingLineMesh = new THREE.Mesh(geo, mat);
+        racingLineMesh.visible = false;
+        scene.add(racingLineMesh);
+      }
+
+      function setRacingLineVisible(vis) {
+        showRacingLine = vis;
+        if (racingLineMesh) racingLineMesh.visible = vis;
+        if (dom.btnLine) {
+          dom.btnLine.textContent = vis ? 'LINE: ON (L)' : 'LINE: OFF (L)';
+          dom.btnLine.classList.toggle('active-toggle', vis);
+        }
       }
 
       function sampleTerrainHeight(x, z) {
@@ -3035,8 +3493,9 @@
         scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 19.0), () => -(ROAD_HALF_WIDTH + 8.6), 0.01, f => f.gravelLeft, 1), gravelMat));
         scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 8.6, () => ROAD_HALF_WIDTH + 19.0, 0.01, f => f.gravelRight, 1), gravelMat));
 
+        // Start / Finish Checkered Strip
         const sfParts = [];
-        const sfFrame = trackFrames[18];
+        const sfFrame = trackFrames[START_FINISH_IDX];
         const sfQuat = new THREE.Quaternion().setFromRotationMatrix(
           new THREE.Matrix4().makeBasis(sfFrame.right, sfFrame.normal, sfFrame.tan.clone().negate())
         );
@@ -3055,10 +3514,12 @@
           }
         }
         scene.add(new THREE.Mesh(mergeColoredGeometries(sfParts), new THREE.MeshBasicMaterial({ vertexColors: true })));
+
+        buildPracticeRacingLineMesh();
       }
 
       // =======================================================================
-      // 6. INSTANCED TRACKSIDE SCENERY (< 15 DRAW CALLS TOTAL)
+      // 6. INSTANCED TRACKSIDE SCENERY + LIVE 3D 5-RED-LIGHT START GANTRY
       // =======================================================================
       function buildTracksideScenery() {
         const dummy = new THREE.Object3D();
@@ -3171,24 +3632,26 @@
           { geo: new THREE.BoxGeometry(108, 0.9, 15.8), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 8.9, 0) }
         ]);
         const pitMesh = new THREE.Mesh(pitGeo, new THREE.MeshLambertMaterial({ vertexColors: true }));
-        const pitF = trackFrames[18];
+        const pitF = trackFrames[START_FINISH_IDX];
         const pitPos = pitF.pos.clone().addScaledVector(pitF.right, 23);
         pitMesh.position.copy(pitPos);
         pitMesh.lookAt(pitPos.clone().addScaledVector(pitF.right, -20));
         scene.add(pitMesh);
 
+        // Overhead Gantries (shell instanced across all 5 locations)
         const gantryGeo = mergeColoredGeometries([
           { geo: new THREE.BoxGeometry(1.1, 8.5, 1.1), color: 0x334155, matrix: new THREE.Matrix4().makeTranslation(-ROAD_HALF_WIDTH - 2.6, 4.25, 0) },
           { geo: new THREE.BoxGeometry(1.1, 8.5, 1.1), color: 0x334155, matrix: new THREE.Matrix4().makeTranslation(ROAD_HALF_WIDTH + 2.6, 4.25, 0) },
           { geo: new THREE.BoxGeometry((ROAD_HALF_WIDTH + 3.2) * 2, 1.8, 1.4), color: 0x0f172a, matrix: new THREE.Matrix4().makeTranslation(0, 8.1, 0) },
           { geo: new THREE.BoxGeometry((ROAD_HALF_WIDTH + 2.6) * 2, 0.35, 1.5), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 8.95, 0) },
-          { geo: new THREE.BoxGeometry(0.7, 0.7, 0.4), color: 0x22c55e, matrix: new THREE.Matrix4().makeTranslation(-4, 7.0, 0.8) },
-          { geo: new THREE.BoxGeometry(0.7, 0.7, 0.4), color: 0x22c55e, matrix: new THREE.Matrix4().makeTranslation(-2, 7.0, 0.8) },
-          { geo: new THREE.BoxGeometry(0.7, 0.7, 0.4), color: 0x22c55e, matrix: new THREE.Matrix4().makeTranslation(0, 7.0, 0.8) },
-          { geo: new THREE.BoxGeometry(0.7, 0.7, 0.4), color: 0x22c55e, matrix: new THREE.Matrix4().makeTranslation(2, 7.0, 0.8) },
-          { geo: new THREE.BoxGeometry(0.7, 0.7, 0.4), color: 0x22c55e, matrix: new THREE.Matrix4().makeTranslation(4, 7.0, 0.8) }
+          // Dark light pod housings
+          { geo: new THREE.BoxGeometry(0.9, 1.35, 0.45), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-4, 6.9, 0.55) },
+          { geo: new THREE.BoxGeometry(0.9, 1.35, 0.45), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-2, 6.9, 0.55) },
+          { geo: new THREE.BoxGeometry(0.9, 1.35, 0.45), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 6.9, 0.55) },
+          { geo: new THREE.BoxGeometry(0.9, 1.35, 0.45), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(2, 6.9, 0.55) },
+          { geo: new THREE.BoxGeometry(0.9, 1.35, 0.45), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(4, 6.9, 0.55) }
         ]);
-        const gantryUs = [0.0188, 0.195, 0.333, 0.666, 0.962];
+        const gantryUs = [START_FINISH_IDX / TRACK_SAMPLES, 0.195, 0.333, 0.666, 0.962];
         const gantryInst = new THREE.InstancedMesh(gantryGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), gantryUs.length);
         gantryUs.forEach((u, idx) => {
           const f = trackFrames[Math.floor(u * TRACK_SAMPLES) % TRACK_SAMPLES];
@@ -3199,6 +3662,22 @@
         });
         gantryInst.instanceMatrix.needsUpdate = true;
         scene.add(gantryInst);
+
+        // Live Controllable 5-Red-Lights Pods on the Start/Finish Gantry (facing the grid)
+        startLightMeshes = [];
+        const sfGantryFrame = trackFrames[START_FINISH_IDX];
+        const startLightsGroup = new THREE.Group();
+        startLightsGroup.position.copy(sfGantryFrame.pos);
+        startLightsGroup.lookAt(sfGantryFrame.pos.clone().add(sfGantryFrame.tan));
+        const bulbGeo = new THREE.BoxGeometry(0.72, 1.05, 0.16);
+        for (let i = 0; i < 5; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: 0x1e1b1b });
+          const pod = new THREE.Mesh(bulbGeo, mat);
+          pod.position.set(-4 + i * 2, 6.9, -0.82); // faces back toward cars on the starting grid
+          startLightsGroup.add(pod);
+          startLightMeshes.push(pod);
+        }
+        scene.add(startLightsGroup);
 
         const sponsorGeo = new THREE.BoxGeometry(0.25, 1.35, 16.0);
         const sponsorMat = new THREE.MeshLambertMaterial({ map: createSponsorBoardTexture() });
@@ -3409,7 +3888,6 @@
         return { root, helmetMesh, drsFlap, flPivot, frPivot, flWheel, frWheel, rearAxle };
       }
 
-      // Dynamic forearm helpers so arms stay attached to the gloves through full ±155° F1 lock
       const _armShoulderL = new THREE.Vector3(-0.29, 0.70, 0.04);
       const _armShoulderR = new THREE.Vector3(0.29, 0.70, 0.04);
       const _gripLocalL = new THREE.Vector3(-0.158, -0.004, 0.036);
@@ -3484,7 +3962,6 @@
         steeringWheelPivot.add(lcdMesh);
         cockpitGroup.add(steeringWheelPivot);
 
-        // Dynamic forearms attached from shoulders to rotated wheel grips
         const unitArmGeo = new THREE.BoxGeometry(0.076, 0.076, 1.0);
         unitArmGeo.translate(0, 0, 0.5);
         const armMat = new THREE.MeshLambertMaterial({ color: playerCar.spec.primary });
@@ -3532,15 +4009,23 @@
         ctx.fillStyle = '#050811';
         ctx.fillRect(0, 0, 256, 128);
 
-        const rpmRatio = THREE.MathUtils.clamp((playerCar.rpm - 7200) / (REDLINE_RPM - 7200), 0, 1);
-        const litCount = Math.round(rpmRatio * 15);
-        for (let i = 0; i < 15; i++) {
-          let col = '#1e293b';
-          if (i < litCount) {
-            col = i < 5 ? '#22c55e' : (i < 10 ? '#ef4444' : '#38bdf8');
+        if (startPhase === 'countdown') {
+          const redLit = countdownLightsLit * 3;
+          for (let i = 0; i < 15; i++) {
+            ctx.fillStyle = i < redLit ? '#ef4444' : '#1e293b';
+            ctx.fillRect(10 + i * 16, 6, 12, 8);
           }
-          ctx.fillStyle = col;
-          ctx.fillRect(10 + i * 16, 6, 12, 8);
+        } else {
+          const rpmRatio = THREE.MathUtils.clamp((playerCar.rpm - 7200) / (REDLINE_RPM - 7200), 0, 1);
+          const litCount = Math.round(rpmRatio * 15);
+          for (let i = 0; i < 15; i++) {
+            let col = '#1e293b';
+            if (i < litCount) {
+              col = i < 5 ? '#22c55e' : (i < 10 ? '#ef4444' : '#38bdf8');
+            }
+            ctx.fillStyle = col;
+            ctx.fillRect(10 + i * 16, 6, 12, 8);
+          }
         }
 
         if (playerCar.lockupAmount > 0.25 || Math.abs(playerCar.spinImpulse) > 0.8) {
@@ -3550,6 +4035,19 @@
           ctx.font = 'bold 14px sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(playerCar.lockupAmount > 0.25 ? 'FRONT LOCKUP — EASE BRK' : 'OVERSTEER — COUNTERSTEER', 128, 36);
+        } else if (gameMode === 'practice') {
+          ctx.fillStyle = '#22c55e';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`PRACTICE • LAP ${playerCar.lap}`, 10, 34);
+          ctx.textAlign = 'right';
+          if (lastDeltaSec !== null) {
+            ctx.fillStyle = lastDeltaSec <= 0 ? '#4ade80' : '#f87171';
+            ctx.fillText(`${lastDeltaSec <= 0 ? '' : '+'}${lastDeltaSec.toFixed(2)}s`, 246, 34);
+          } else {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(formatTime(playerCar.currentLapTime), 246, 34);
+          }
         } else {
           ctx.fillStyle = '#94a3b8';
           ctx.font = 'bold 13px sans-serif';
@@ -3769,7 +4267,7 @@
       }
 
       // =======================================================================
-      // 10. FORMULA 1 VEHICLE PHYSICS, GYRO F1 RACK & AI RACECRAFT
+      // 10. FORMULA 1 VEHICLE PHYSICS (BARRIER SLIDE + GRAVEL ESCAPE + 1:1 GYRO)
       // =======================================================================
       class RaceCar {
         constructor(spec, gridIndex) {
@@ -3818,16 +4316,23 @@
           this.surfaceNormal = new THREE.Vector3(0, 1, 0);
           this.surfaceType = 'asphalt';
 
-          this.trackIdx = 12;
+          this.trackIdx = START_FINISH_IDX - 6;
           this.trackS = 0;
           this.lateral = 0;
           this.lap = 1;
           this.totalDistance = 0;
           this.lastS = 0;
           this.currentLapTime = 0;
+          this.totalRaceTime = 0;
           this.bestLapTime = Infinity;
           this.sectorPassed = [false, false, false];
+          this.currSectors = [null, null, null];
+          this.sectorSplitStart = 0;
           this.position = gridIndex + 1;
+
+          // Jump-start tracking
+          this.jumpedStart = false;
+          this.jumpStartPenalty = 0;
 
           this.aiLaneOffset = 0;
           this.aiTargetOffset = 0;
@@ -3839,12 +4344,15 @@
         }
 
         placeOnGrid() {
+          const isPracticeSolo = (gameMode === 'practice' && this.isPlayer);
           const gridSpacing = 9.5;
-          const startS = (trackFrames[18].s - 10 - this.gridIndex * gridSpacing + trackLength) % trackLength;
+          const startS = isPracticeSolo
+            ? (trackFrames[START_FINISH_IDX].s - 18 + trackLength) % trackLength
+            : (trackFrames[START_FINISH_IDX].s - 10 - this.gridIndex * gridSpacing + trackLength) % trackLength;
           const u = startS / trackLength;
           const fIdx = Math.floor(u * TRACK_SAMPLES) % TRACK_SAMPLES;
           const f = trackFrames[fIdx];
-          const side = (this.gridIndex % 2 === 0) ? -2.9 : 2.9;
+          const side = isPracticeSolo ? 0 : ((this.gridIndex % 2 === 0) ? -2.9 : 2.9);
 
           this.pos.copy(f.pos).addScaledVector(f.right, side);
           this.pos.y = f.pos.y + 0.10;
@@ -3857,6 +4365,7 @@
           this.spinImpulse = 0;
           this.steerInput = 0;
           this.steerAngle = 0;
+          this.throttle = 0;
           this.brakePressure = 0;
           this.lockupStress = 0;
           this.lockupAmount = 0;
@@ -3871,17 +4380,23 @@
           this.aiLaneOffset = side;
           this.aiTargetOffset = side;
           this.lap = 1;
-          this.totalDistance = -(this.gridIndex * gridSpacing + 10);
+          this.totalDistance = isPracticeSolo ? -18 : -(this.gridIndex * gridSpacing + 10);
           this.currentLapTime = 0;
+          this.totalRaceTime = 0;
           this.bestLapTime = Infinity;
           this.sectorPassed = [false, false, false];
+          this.currSectors = [null, null, null];
+          this.sectorSplitStart = 0;
+          this.jumpedStart = false;
+          this.jumpStartPenalty = 0;
           this.surfaceNormal.copy(f.normal);
           this.syncVisual(0.016);
         }
 
         resetToTrack() {
           const f = trackFrames[this.trackIdx];
-          this.pos.copy(f.pos);
+          // Place cleanly back on the optimal racing line
+          this.pos.copy(f.pos).addScaledVector(f.right, f.racingOffset * 0.5);
           this.pos.y = f.pos.y + 0.12;
           this.heading = Math.atan2(-f.tan.x, -f.tan.z);
           this.velX = 0;
@@ -3894,6 +4409,7 @@
           this.lockupAmount = 0;
           this.gear = 1;
           this.rpm = IDLE_RPM;
+          this.syncVisual(0.016);
         }
 
         shiftUp() {
@@ -3922,13 +4438,13 @@
         }
 
         computeSlipstream() {
-          let bestDraft = 0;
-          if (this.speed < 28) {
+          if (gameMode === 'practice' || this.speed < 28) {
             this.slipstream = 0;
             return;
           }
+          let bestDraft = 0;
           for (const other of cars) {
-            if (other === this) continue;
+            if (other === this || !other.visual.root.visible) continue;
             let ds = other.trackS - this.trackS;
             if (ds < -trackLength * 0.5) ds += trackLength;
             if (ds > trackLength * 0.5) ds -= trackLength;
@@ -3976,7 +4492,7 @@
           let minAheadDs = 999;
 
           for (const other of cars) {
-            if (other === this) continue;
+            if (other === this || !other.visual.root.visible) continue;
             let ds = other.trackS - this.trackS;
             if (ds < -trackLength * 0.5) ds += trackLength;
             if (ds > trackLength * 0.5) ds -= trackLength;
@@ -4064,15 +4580,61 @@
         }
 
         stepPhysics(dt) {
-          if (!raceStarted) {
+          // Idle (Modal Open): Preview steering wheel & idle rev
+          if (startPhase === 'idle') {
             this.rpm = IDLE_RPM + Math.sin(performance.now() * 0.015 + this.gridIndex) * 180;
-            // Allow live cockpit steering preview before lights out!
             if (this.isPlayer && remoteInput.connected && (performance.now() - remoteInput.lastPacketAt < 1500)) {
-              this.steerInput = THREE.MathUtils.lerp(this.steerInput, remoteInput.steer, Math.min(1, dt * 24));
+              this.steerInput = THREE.MathUtils.lerp(this.steerInput, remoteInput.steer, Math.min(1, dt * 42));
               this.steerAngle = this.steerInput * 0.46;
             }
             this.syncVisual(dt);
             return;
+          }
+
+          // 5-Red-Lights Countdown Phase
+          if (startPhase === 'countdown') {
+            if (!this.isPlayer) {
+              // AI field holds stationary on the grid until lights out
+              this.rpm = IDLE_RPM + 1800 + Math.sin(performance.now() * 0.02 + this.gridIndex) * 350;
+              this.throttle = 0.25;
+              this.brakePressure = 1.0;
+              this.syncVisual(dt);
+              return;
+            }
+
+            // Player on the grid during 5-red-lights countdown
+            const phoneFresh = remoteInput.connected && (performance.now() - remoteInput.lastPacketAt < 1500);
+            const kbSteer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+            const rawSteer = (phoneFresh && kbSteer === 0) ? remoteInput.steer : kbSteer;
+            const thr = Math.max(keys.up ? 1 : 0, phoneFresh ? remoteInput.throttle : 0);
+            const rawBrk = Math.max(keys.down ? 1 : 0, phoneFresh ? remoteInput.brake : 0);
+            const holdingBrake = rawBrk > 0.12 || keys.space;
+
+            if (holdingBrake) gridBrakeEngaged = true;
+
+            this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * 42));
+            this.steerAngle = this.steerInput * 0.46;
+            this.throttle = thr;
+            this.brakePressure = holdingBrake ? Math.max(rawBrk, keys.space ? 1 : 0) : 0;
+
+            // If holding brake, player can rev the engine freely on the clutch!
+            if (holdingBrake || thr <= 0.12) {
+              const revTarget = IDLE_RPM + thr * 7200 + Math.sin(performance.now() * 0.03) * 140;
+              this.rpm = THREE.MathUtils.lerp(this.rpm, Math.min(11500, revTarget), Math.min(1, dt * 10));
+              // If player previously engaged brake and released it early after lights started, creep forward
+              if (gridBrakeEngaged && !holdingBrake && countdownLightsLit >= 1 && !this.jumpedStart) {
+                this.triggerJumpStart();
+              } else {
+                this.syncVisual(dt);
+                return;
+              }
+            } else {
+              // Applying throttle WITHOUT holding brake during red lights -> car creeps & triggers Jump Start!
+              if (!this.jumpedStart) {
+                this.triggerJumpStart();
+              }
+              // Allow creep physics below so the jump start feels physically real!
+            }
           }
 
           this.shiftCooldown = Math.max(0, this.shiftCooldown - dt);
@@ -4108,24 +4670,22 @@
             ersReq = ai.ers;
           }
 
-          // 2. Direct F1 Rack Steering for Phone Gyro vs. Smooth Ramp for Keyboard
+          // 2. Zero-Lag 1:1 F1 Rack Steering for Phone Gyro vs. Smooth Ramp for Keyboard
           if (usingPhoneGyro) {
-            // Direct physical wrist-to-rack response (zero artificial sluggish ramp)
-            this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * 26));
+            this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * 45));
           } else {
-            const rampRate = rawSteer !== 0 ? 6.8 : 9.5;
+            const rampRate = rawSteer !== 0 ? 7.2 : 9.8;
             this.steerInput = THREE.MathUtils.lerp(this.steerInput, rawSteer, Math.min(1, dt * rampRate));
           }
 
           const speedRatio = THREE.MathUtils.clamp(Math.abs(this.speed) / 92, 0, 1);
-          // Agile at slow hairpins (La Source / Bus Stop), razor-steady at 320 km/h (Kemmel / Blanchimont)
-          const maxLock = THREE.MathUtils.lerp(0.46, 0.135, Math.pow(speedRatio, 0.72));
+          const maxLock = THREE.MathUtils.lerp(0.46, 0.138, Math.pow(speedRatio, 0.72));
           const shapedSteer = usingPhoneGyro
-            ? this.steerInput // Gyro curve already applied ergonomically on phone
+            ? this.steerInput
             : Math.sign(this.steerInput) * (Math.abs(this.steerInput) * 0.72 + Math.pow(Math.abs(this.steerInput), 1.65) * 0.28);
           this.steerAngle = shapedSteer * maxLock;
 
-          // 3. Brake Pressure: Analog Trail-Braking (Phone Slide) or Progressive Hydraulic Curve (Tap/Keyboard)
+          // 3. Brake Pressure
           if (handbrake) {
             this.brakePressure = 1.0;
           } else if (usingAnalogBrake) {
@@ -4147,11 +4707,11 @@
           this.throttle = thr;
           this.handbrake = handbrake;
 
-          // Surface Grip & Rolling Resistance
+          // Surface Grip & Speed-Scaled Rolling Resistance (Never Traps Car at Low Speed!)
           const absLat = Math.abs(this.lateral);
           const fCurr = trackFrames[this.trackIdx];
           let gripMult = 1.0;
-          let offTrackDrag = 0;
+          let baseOffTrackDrag = 0;
           if (absLat <= ROAD_HALF_WIDTH + 0.2) {
             this.surfaceType = 'asphalt';
           } else if (absLat <= ROAD_HALF_WIDTH + KERB_WIDTH + 0.15) {
@@ -4159,16 +4719,16 @@
             gripMult = 0.92;
           } else if ((this.lateral < 0 && fCurr.gravelLeft) || (this.lateral > 0 && fCurr.gravelRight)) {
             this.surfaceType = 'gravel';
-            gripMult = 0.44;
-            offTrackDrag = 14.0;
+            gripMult = 0.54;
+            baseOffTrackDrag = 11.5;
           } else if ((this.lateral < 0 && fCurr.runoffLeft) || (this.lateral > 0 && fCurr.runoffRight)) {
             this.surfaceType = 'runoff';
-            gripMult = 0.84;
-            offTrackDrag = 2.4;
+            gripMult = 0.86;
+            baseOffTrackDrag = 2.0;
           } else {
             this.surfaceType = 'grass';
-            gripMult = 0.52;
-            offTrackDrag = 9.2;
+            gripMult = 0.62;
+            baseOffTrackDrag = 7.5;
           }
 
           // Brake Lockup Solver
@@ -4179,7 +4739,7 @@
           } else if (this.isPlayer && this.brakePressure > 0.72 && this.speed > 12) {
             const aeroProtection = THREE.MathUtils.clamp((this.speed - 38) / 55, 0, 1) * 0.18;
             const steerPenalty = Math.abs(this.steerInput) * 0.22;
-            const surfacePenalty = (1.0 - gripMult) * 0.45;
+            const surfacePenalty = (1.0 - gripMult) * 0.42;
             const threshold = 0.82 + aeroProtection - steerPenalty - surfacePenalty;
 
             if (this.brakePressure > threshold - 0.08 && this.brakePressure <= threshold) {
@@ -4227,9 +4787,9 @@
           }
 
           // 6. 7-Speed F1 Gearbox, RPM & Engine Braking
-          if (this.gear === 0 && thr > 0.1 && vFwd >= -0.5) {
+          if (this.gear === 0 && thr > 0.1 && vFwd >= -0.6) {
             this.gear = 1;
-          } else if (this.gear === 1 && rawBrk > 0.2 && vFwd < 0.3 && this.isPlayer) {
+          } else if (this.gear === 1 && rawBrk > 0.2 && vFwd < 0.4 && this.isPlayer) {
             this.gear = 0;
           }
 
@@ -4255,15 +4815,24 @@
             this.engineBrakingForce = rpmNorm * (1.5 + gRatio * 1.15) * ovrBonus;
           }
 
-          // 7. Longitudinal Forces
+          // 7. Longitudinal Forces (with Speed-Scaled Gravel Drag + Low-Speed Escape Torque)
+          const offTrackDrag = baseOffTrackDrag * THREE.MathUtils.clamp(Math.abs(vFwd) / 22.0, 0.05, 1.0);
           let longAccel = 0;
+
           if (this.gear === 0) {
-            if (rawBrk > 0.1) longAccel = -11.0 * rawBrk;
-            else if (thr > 0.1) longAccel = 14.0;
+            // Strong Reverse torque even in deep gravel so backing off a barrier takes < 1s
+            if (rawBrk > 0.1) longAccel = -13.5 * rawBrk;
+            else if (thr > 0.1) longAccel = 15.0;
+            else longAccel = -vFwd * 3.5;
           } else {
             const rpmEff = 0.72 + 0.28 * Math.sin(THREE.MathUtils.clamp((this.rpm - 3500) / 9000, 0, 1) * Math.PI);
             const ersBoost = this.ersActive ? 1.24 : 1.0;
-            const driveForce = thr * (6.2 + gRatio * 3.15) * rpmEff * ersBoost * gripMult;
+            let driveForce = thr * (6.2 + gRatio * 3.15) * rpmEff * ersBoost * gripMult;
+
+            // Extra 1st-gear low-speed escape torque in gravel / grass so you can always drive back onto tarmac in 1-2s
+            if ((this.surfaceType === 'gravel' || this.surfaceType === 'grass') && this.gear <= 2 && vFwd < 18) {
+              driveForce = Math.max(driveForce, thr * 13.5);
+            }
 
             const revLim = this.rpm > 12150 ? THREE.MathUtils.clamp(1 - (this.rpm - 12150) / 550, 0.08, 1) : 1.0;
             const aeroBrake = 2.95 * GRAVITY + 0.0023 * vFwd * vFwd;
@@ -4287,7 +4856,7 @@
           vFwd += longAccel * dt;
           const topCap = (this.drsActive ? 98.5 : 93.2) + this.slipstream * 6.2 + (this.ersActive ? 3.8 : 0);
           if (vFwd > topCap) vFwd = THREE.MathUtils.lerp(vFwd, topCap, dt * 4.0);
-          if (vFwd < -16) vFwd = -16;
+          if (vFwd < -18) vFwd = -18;
 
           // 8. Ground-Effect Lateral Grip & Contact Spin Oversteer
           const downforceG = 2.25 * GRAVITY + 0.0032 * vFwd * vFwd;
@@ -4295,7 +4864,7 @@
           const frontGrip = downforceG * gripMult * lockWashout;
 
           if (this.isPlayer && this.gear <= 2 && thr > 0.9 && Math.abs(this.steerInput) > 0.65 && this.surfaceType !== 'asphalt') {
-            this.spinImpulse += Math.sign(this.steerInput) * dt * 1.65;
+            this.spinImpulse += Math.sign(this.steerInput) * dt * 1.35;
           }
 
           if (Math.abs(this.spinImpulse) > 0.05) {
@@ -4315,7 +4884,8 @@
           }
 
           const desiredYaw = targetYaw + this.spinImpulse;
-          this.yawRate = THREE.MathUtils.lerp(this.yawRate, desiredYaw, Math.min(1, dt * 11.5));
+          const yawResponse = usingPhoneGyro ? 18.0 : 11.5;
+          this.yawRate = THREE.MathUtils.lerp(this.yawRate, desiredYaw, Math.min(1, dt * yawResponse));
           this.heading += this.yawRate * dt;
 
           const rearGrip = (handbrake || Math.abs(this.spinImpulse) > 0.7) ? 3.2 : 11.5 * gripMult;
@@ -4358,6 +4928,16 @@
           this.syncVisual(dt);
         }
 
+        triggerJumpStart() {
+          this.jumpedStart = true;
+          this.jumpStartPenalty = 5.0;
+          playStartTone(220, 0.35);
+          if (dom.startLightsMsg) {
+            dom.startLightsMsg.textContent = 'JUMP START DETECTED! +5.0s RACE PENALTY';
+            dom.startLightsMsg.className = 'start-lights-msg jump';
+          }
+        }
+
         updateTrackTracking(dt) {
           const sample = sampleRoadSurfaceAt(this.pos.x, this.pos.z, this.trackIdx);
           this.trackIdx = sample.idx;
@@ -4368,20 +4948,36 @@
           const maxLeft = f.gravelLeft ? ROAD_HALF_WIDTH + 18.2 : (f.runoffLeft ? ROAD_HALF_WIDTH + 9.0 : ROAD_HALF_WIDTH + 4.0);
           const maxRight = f.gravelRight ? ROAD_HALF_WIDTH + 18.2 : (f.runoffRight ? ROAD_HALF_WIDTH + 9.0 : ROAD_HALF_WIDTH + 4.0);
 
-          if (this.lateral < -maxLeft) {
-            const push = (-maxLeft) - this.lateral;
+          // Smooth Barrier Sliding Physics: only cancel inward normal velocity, keep tangential speed & gently deflect away!
+          if (this.lateral < -maxLeft || this.lateral > maxRight) {
+            const hitLeft = this.lateral < -maxLeft;
+            const targetLat = hitLeft ? (-maxLeft + 0.08) : (maxRight - 0.08);
+            const push = targetLat - this.lateral;
             this.pos.x += sample.right.x * push;
             this.pos.z += sample.right.z * push;
-            this.velX *= 0.72;
-            this.velZ *= 0.72;
-            this.lateral = -maxLeft;
-          } else if (this.lateral > maxRight) {
-            const push = maxRight - this.lateral;
-            this.pos.x += sample.right.x * push;
-            this.pos.z += sample.right.z * push;
-            this.velX *= 0.72;
-            this.velZ *= 0.72;
-            this.lateral = maxRight;
+            this.lateral = targetLat;
+
+            const vNorm = this.velX * sample.right.x + this.velZ * sample.right.z;
+            const vTan = this.velX * sample.tan.x + this.velZ * sample.tan.z;
+
+            let newVNorm = vNorm;
+            if (hitLeft && vNorm < 0) {
+              newVNorm = Math.min(3.2, Math.abs(vNorm) * 0.22 + 0.9);
+            } else if (!hitLeft && vNorm > 0) {
+              newVNorm = -Math.min(3.2, Math.abs(vNorm) * 0.22 + 0.9);
+            }
+
+            // Retain 93% of tangential momentum so car scrapes smoothly along the guardrail instead of sticking
+            const newVTan = vTan * 0.93;
+            this.velX = sample.tan.x * newVTan + sample.right.x * newVNorm;
+            this.velZ = sample.tan.z * newVTan + sample.right.z * newVNorm;
+
+            // Gently align nose slightly toward track tangent so car never wedges perpendicular to wall
+            const trackHeading = Math.atan2(-sample.tan.x, -sample.tan.z);
+            let hDiff = trackHeading - this.heading;
+            while (hDiff > Math.PI) hDiff -= Math.PI * 2;
+            while (hDiff < -Math.PI) hDiff += Math.PI * 2;
+            this.heading += hDiff * Math.min(0.28, dt * 6.5);
           }
 
           let ds = this.trackS - this.lastS;
@@ -4390,26 +4986,86 @@
           this.totalDistance += ds;
           this.lastS = this.trackS;
 
-          this.currentLapTime += dt;
-          const u = this.trackS / trackLength;
-          if (u > 0.30 && u < 0.45) this.sectorPassed[0] = true;
-          if (u > 0.62 && u < 0.78 && this.sectorPassed[0]) this.sectorPassed[1] = true;
+          if (startPhase === 'racing') {
+            this.currentLapTime += dt;
+            this.totalRaceTime += dt;
 
-          const sfS = trackFrames[18].s;
-          if (this.sectorPassed[0] && this.sectorPassed[1] && this.trackS >= sfS && this.trackS < sfS + 180) {
-            this.onLapCompleted();
+            // Record live Practice / Qualifying trace & real-time delta
+            if (this.isPlayer && gameMode === 'practice') {
+              playerCurrTimeAtIdx[this.trackIdx] = this.currentLapTime;
+              const refTime = hasPlayerBestTrace ? playerBestTimeAtIdx[this.trackIdx] : benchmarkTimeAtIdx[this.trackIdx];
+              if (refTime > 0.5 && this.currentLapTime > 1.0) {
+                lastDeltaSec = this.currentLapTime - refTime;
+              }
+            }
+
+            const u = this.trackS / trackLength;
+            if (!this.sectorPassed[0] && u > 0.333 && u < 0.50) {
+              this.sectorPassed[0] = true;
+              const s1Time = this.currentLapTime;
+              this.currSectors[0] = s1Time;
+              this.sectorSplitStart = this.currentLapTime;
+              if (this.isPlayer && s1Time > 8 && s1Time < playerBestSectors[0]) {
+                playerBestSectors[0] = s1Time;
+              }
+            }
+            if (!this.sectorPassed[1] && this.sectorPassed[0] && u > 0.666 && u < 0.85) {
+              this.sectorPassed[1] = true;
+              const s2Time = this.currentLapTime - this.sectorSplitStart;
+              this.currSectors[1] = s2Time;
+              this.sectorSplitStart = this.currentLapTime;
+              if (this.isPlayer && s2Time > 8 && s2Time < playerBestSectors[1]) {
+                playerBestSectors[1] = s2Time;
+              }
+            }
+
+            const sfS = trackFrames[START_FINISH_IDX].s;
+            if (this.sectorPassed[0] && this.sectorPassed[1] && this.trackS >= sfS && this.trackS < sfS + 180) {
+              this.onLapCompleted();
+            }
           }
         }
 
         onLapCompleted() {
-          if (this.currentLapTime > 30 && this.currentLapTime < this.bestLapTime) {
-            this.bestLapTime = this.currentLapTime;
+          const completedTime = this.currentLapTime;
+          const s3Time = completedTime - this.sectorSplitStart;
+          if (this.isPlayer && s3Time > 8 && s3Time < playerBestSectors[2]) {
+            playerBestSectors[2] = s3Time;
           }
+
+          let isNewPb = false;
+          if (completedTime > 30 && completedTime < this.bestLapTime) {
+            this.bestLapTime = completedTime;
+            isNewPb = true;
+            if (this.isPlayer && gameMode === 'practice') {
+              playerBestTimeAtIdx.set(playerCurrTimeAtIdx);
+              hasPlayerBestTrace = true;
+            }
+          }
+
+          if (this.isPlayer && gameMode === 'practice' && completedTime > 30) {
+            practiceLapLog.unshift({
+              lap: this.lap,
+              time: completedTime,
+              s1: this.currSectors[0],
+              s2: this.currSectors[1],
+              s3: s3Time,
+              isPb: isNewPb
+            });
+            if (practiceLapLog.length > 6) practiceLapLog.pop();
+          }
+
           this.currentLapTime = 0;
           this.sectorPassed = [false, false, false];
+          this.currSectors = [null, null, null];
+          this.sectorSplitStart = 0;
+          if (this.isPlayer && gameMode === 'practice') {
+            playerCurrTimeAtIdx.fill(0);
+            lastDeltaSec = null;
+          }
           this.lap++;
 
-          if (this.isPlayer && this.lap > TOTAL_LAPS && !raceFinished) {
+          if (this.isPlayer && gameMode === 'gp' && this.lap > TOTAL_LAPS && !raceFinished) {
             finishRace();
           }
         }
@@ -4444,7 +5100,6 @@
           this.visual.rearAxle.rotation.x = -this.wheelSpin;
           this.visual.drsFlap.rotation.x = -this.drsAngle;
 
-          // Authentic ±155° F1 Steering Rack Rotation + Dynamic Attached Forearms
           if (this.isPlayer && steeringWheelPivot) {
             steeringWheelPivot.rotation.z = THREE.MathUtils.clamp(
               this.steerInput * F1_MAX_WHEEL_RAD,
@@ -4457,16 +5112,20 @@
       }
 
       // =======================================================================
-      // 11. WHEEL-TO-WHEEL COLLISION & REALISTIC CONTACT SPIN SOLVER
+      // 11. WHEEL-TO-WHEEL COLLISION & SHADOWS
       // =======================================================================
       function resolveCarCollisions() {
+        if (gameMode === 'practice' || startPhase !== 'racing') return;
         const minLong = 4.65;
         const minLat = 1.98;
 
         for (let i = 0; i < cars.length; i++) {
+          const a = cars[i];
+          if (!a.visual.root.visible) continue;
           for (let j = i + 1; j < cars.length; j++) {
-            const a = cars[i];
             const b = cars[j];
+            if (!b.visual.root.visible) continue;
+
             const dx = b.pos.x - a.pos.x;
             const dz = b.pos.z - a.pos.z;
             if (dx * dx + dz * dz > 28) continue;
@@ -4534,14 +5193,83 @@
 
       function updateBlobShadows() {
         const dummy = new THREE.Object3D();
+        const zeroScale = new THREE.Vector3(0, 0, 0);
+        const oneScale = new THREE.Vector3(1, 1, 1);
         for (let i = 0; i < cars.length; i++) {
           const c = cars[i];
-          dummy.position.set(c.pos.x, c.pos.y + 0.03, c.pos.z);
-          dummy.quaternion.copy(c.visual.root.quaternion);
+          if (!c.visual.root.visible) {
+            dummy.scale.copy(zeroScale);
+          } else {
+            dummy.position.set(c.pos.x, c.pos.y + 0.03, c.pos.z);
+            dummy.quaternion.copy(c.visual.root.quaternion);
+            dummy.scale.copy(oneScale);
+          }
           dummy.updateMatrix();
           blobShadowMesh.setMatrixAt(i, dummy.matrix);
         }
         blobShadowMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // =======================================================================
+      // 11B. AUTHENTIC 5-RED-LIGHTS F1 START SEQUENCE CONTROLLER
+      // =======================================================================
+      function setStartLightsVisual(litCount, isGo) {
+        // Update 2D Broadcast Gantry HUD
+        for (let i = 0; i < 5; i++) {
+          const pod = dom.gantryPods[i];
+          if (pod) {
+            pod.className = 'light-pod' + (isGo ? ' go' : (i < litCount ? ' lit' : ''));
+          }
+          // Update 3D Start/Finish Gantry Bulbs
+          if (startLightMeshes[i]) {
+            if (isGo) {
+              startLightMeshes[i].material.color.setHex(0x22c55e);
+            } else if (i < litCount) {
+              startLightMeshes[i].material.color.setHex(0xff1e1e);
+            } else {
+              startLightMeshes[i].material.color.setHex(0x1e1b1b);
+            }
+          }
+        }
+      }
+
+      function updateStartSequence(dt) {
+        if (startPhase === 'countdown') {
+          countdownTimer += dt;
+
+          // Illuminate lights 1..5 at exact 1.0-second intervals
+          const targetLit = Math.min(5, Math.floor(countdownTimer));
+          if (targetLit > countdownLightsLit) {
+            countdownLightsLit = targetLit;
+            setStartLightsVisual(countdownLightsLit, false);
+            playStartTone(560, 0.14);
+          }
+
+          // After 5th light + randomized 0.4s–1.8s hold -> LIGHTS OUT!
+          if (countdownTimer >= 5.0 + countdownHoldDuration) {
+            startPhase = 'racing';
+            raceStarted = true;
+            countdownLightsLit = 0;
+            lightsOutFlashTimer = 1.6;
+            setStartLightsVisual(0, false); // Authentic F1: all 5 red lights extinguish simultaneously!
+            playStartTone(1040, 0.28);
+
+            if (dom.startLightsMsg) {
+              if (playerCar && playerCar.jumpedStart) {
+                dom.startLightsMsg.textContent = 'LIGHTS OUT — JUMP START (+5.0s PENALTY)';
+                dom.startLightsMsg.className = 'start-lights-msg jump';
+              } else {
+                dom.startLightsMsg.textContent = 'LIGHTS OUT AND AWAY WE GO!';
+                dom.startLightsMsg.className = 'start-lights-msg go';
+              }
+            }
+          }
+        } else if (lightsOutFlashTimer > 0) {
+          lightsOutFlashTimer -= dt;
+          if (lightsOutFlashTimer <= 0 && dom.startLightsHud) {
+            dom.startLightsHud.classList.remove('show');
+          }
+        }
       }
 
       // =======================================================================
@@ -4675,7 +5403,7 @@
       }
 
       // =======================================================================
-      // 13. WEB AUDIO SYNTHESIZER (F1 V6 HYBRID + DOWNSHIFT BLIP + TIRE SCREECH)
+      // 13. WEB AUDIO SYNTHESIZER (F1 V6 HYBRID + START BEEPS + TIRE SCREECH)
       // =======================================================================
       function initAudio() {
         if (audioCtx) return;
@@ -4727,10 +5455,27 @@
         }
       }
 
+      function playStartTone(freq, duration) {
+        if (!audioCtx || audioMuted) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      }
+
       function updateAudio(dt) {
         if (!audioCtx || !engineGain || !playerCar) return;
         const now = audioCtx.currentTime;
-        if (audioMuted || !raceStarted) {
+        if (audioMuted || startPhase === 'idle') {
           engineGain.gain.setTargetAtTime(0.0001, now, 0.06);
           screechGain.gain.setTargetAtTime(0.0001, now, 0.06);
           return;
@@ -4758,7 +5503,7 @@
       }
 
       // =======================================================================
-      // 14. LIVE 2D MINIMAP & F1 TV BROADCAST HUD UPDATES
+      // 14. LIVE 2D MINIMAP & F1 TV BROADCAST HUD UPDATES (GP + PRACTICE)
       // =======================================================================
       function initMinimap() {
         const canvas = document.getElementById('minimap-canvas');
@@ -4806,6 +5551,7 @@
         const oy = minimapPathPoints._offY;
 
         for (const c of cars) {
+          if (!c.visual.root.visible) continue;
           const cx = c.pos.x * sc + ox;
           const cy = c.pos.z * sc + oy;
           ctx.beginPath();
@@ -4842,42 +5588,110 @@
       function updateHUD() {
         if (!playerCar) return;
 
-        const sorted = [...cars].sort((a, b) => b.totalDistance - a.totalDistance);
-        sorted.forEach((c, idx) => { c.position = idx + 1; });
-
-        dom.hudPos.innerHTML = `P${playerCar.position}<span>/${cars.length}</span>`;
-        dom.hudLap.textContent = `LAP ${Math.min(playerCar.lap, TOTAL_LAPS)} / ${TOTAL_LAPS}`;
+        const u = playerCar.trackS / trackLength;
         dom.hudCurr.textContent = formatTime(playerCar.currentLapTime);
         dom.hudBest.textContent = formatTime(playerCar.bestLapTime);
 
-        const u = playerCar.trackS / trackLength;
-        dom.sec1.className = 'sector-pill' + (playerCar.sectorPassed[0] ? ' done' : (u < 0.333 ? ' active' : ''));
-        dom.sec2.className = 'sector-pill' + (playerCar.sectorPassed[1] ? ' done' : (u >= 0.333 && u < 0.666 ? ' active' : ''));
-        dom.sec3.className = 'sector-pill' + (u >= 0.666 ? ' active' : '');
+        if (gameMode === 'practice') {
+          dom.hudPos.className = 'pos-badge practice-tag';
+          dom.hudPos.textContent = 'PRACTICE';
+          dom.hudLap.textContent = `LAP ${playerCar.lap} • SOLO`;
 
-        const leadDist = sorted[0].totalDistance;
-        let html = '';
-        for (let i = 0; i < Math.min(6, sorted.length); i++) {
-          const c = sorted[i];
-          const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
-          const col = '#' + c.spec.primary.toString(16).padStart(6, '0');
-          html += `<div class="standings-row${c.isPlayer ? ' is-player' : ''}">` +
-            `<span class="st-pos">${c.position}</span>` +
-            `<span class="st-dot" style="background:${col}"></span>` +
-            `<span class="st-name">${c.spec.code}</span>` +
-            `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(1) + 's'}</span>` +
-            `</div>`;
+          dom.hudRow3Lbl.textContent = hasPlayerBestTrace ? 'DELTA PB' : 'DELTA TGT';
+          if (lastDeltaSec !== null) {
+            dom.hudTarget.textContent = `${lastDeltaSec <= 0 ? '' : '+'}${lastDeltaSec.toFixed(2)}s`;
+            dom.hudTarget.className = 'timer-val ' + (lastDeltaSec <= 0 ? 'delta-fast' : 'delta-slow');
+          } else {
+            dom.hudTarget.textContent = theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--:--.---';
+            dom.hudTarget.className = 'timer-val target';
+          }
+          dom.hudRow4Lbl.style.display = 'none';
+          dom.hudRow4Val.style.display = 'none';
+
+          // Sector Pills with Purple (Best) / Green / Yellow splits
+          const secEls = [dom.sec1, dom.sec2, dom.sec3];
+          for (let s = 0; s < 3; s++) {
+            const val = playerCar.currSectors[s];
+            const isCurr = (s === 0 && u < 0.333) || (s === 1 && u >= 0.333 && u < 0.666) || (s === 2 && u >= 0.666);
+            if (val !== null) {
+              const isPurple = Math.abs(val - playerBestSectors[s]) < 0.002;
+              secEls[s].className = 'sector-pill ' + (isPurple ? 'purple' : 'yellow');
+              secEls[s].textContent = `S${s + 1} ${val.toFixed(1)}`;
+            } else {
+              secEls[s].className = 'sector-pill' + (isCurr ? ' active' : '');
+              secEls[s].textContent = `S${s + 1}`;
+            }
+          }
+
+          // Practice Lap History Log
+          if (practiceLapLog.length === 0) {
+            dom.standingsList.innerHTML =
+              `<div class="standings-row is-player"><span class="st-name">CLEAN AIR • SOLO QUALIFYING</span></div>` +
+              `<div class="standings-row"><span class="st-name" style="color:#94a3b8;">TARGET: ${theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--'}</span></div>`;
+          } else {
+            let html = '';
+            for (const entry of practiceLapLog) {
+              html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
+                `<span class="st-pos">L${entry.lap}</span>` +
+                `<span class="st-name">${formatTime(entry.time)}</span>` +
+                `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - playerCar.bestLapTime).toFixed(2) + 's'}</span>` +
+                `</div>`;
+            }
+            dom.standingsList.innerHTML = html;
+          }
+        } else {
+          // Grand Prix 10-Car Leaderboard
+          const sorted = [...cars].sort((a, b) => b.totalDistance - a.totalDistance);
+          sorted.forEach((c, idx) => { c.position = idx + 1; });
+
+          dom.hudPos.className = 'pos-badge';
+          dom.hudPos.innerHTML = `P${playerCar.position}<span>/${cars.length}</span>`;
+          dom.hudLap.textContent = `LAP ${Math.min(playerCar.lap, TOTAL_LAPS)} / ${TOTAL_LAPS}`;
+
+          dom.hudRow3Lbl.textContent = 'TARGET';
+          dom.hudTarget.textContent = theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--:--.---';
+          dom.hudTarget.className = 'timer-val target';
+
+          if (playerCar.jumpStartPenalty > 0) {
+            dom.hudRow4Lbl.style.display = 'block';
+            dom.hudRow4Val.style.display = 'block';
+            dom.hudRow4Val.textContent = `+${playerCar.jumpStartPenalty.toFixed(1)}s`;
+          } else {
+            dom.hudRow4Lbl.style.display = 'none';
+            dom.hudRow4Val.style.display = 'none';
+          }
+
+          dom.sec1.className = 'sector-pill' + (playerCar.sectorPassed[0] ? ' done' : (u < 0.333 ? ' active' : ''));
+          dom.sec1.textContent = 'S1';
+          dom.sec2.className = 'sector-pill' + (playerCar.sectorPassed[1] ? ' done' : (u >= 0.333 && u < 0.666 ? ' active' : ''));
+          dom.sec2.textContent = 'S2';
+          dom.sec3.className = 'sector-pill' + (u >= 0.666 ? ' active' : '');
+          dom.sec3.textContent = 'S3';
+
+          const leadDist = sorted[0].totalDistance;
+          let html = '';
+          for (let i = 0; i < Math.min(6, sorted.length); i++) {
+            const c = sorted[i];
+            const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
+            const col = '#' + c.spec.primary.toString(16).padStart(6, '0');
+            html += `<div class="standings-row${c.isPlayer ? ' is-player' : ''}">` +
+              `<span class="st-pos">${c.position}</span>` +
+              `<span class="st-dot" style="background:${col}"></span>` +
+              `<span class="st-name">${c.spec.code}</span>` +
+              `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(1) + 's'}</span>` +
+              `</div>`;
+          }
+          if (playerCar.position > 6) {
+            const gapSec = (leadDist - playerCar.totalDistance) / Math.max(45, playerCar.speed + 25);
+            html += `<div class="standings-row is-player">` +
+              `<span class="st-pos">${playerCar.position}</span>` +
+              `<span class="st-dot" style="background:#0ea5e9"></span>` +
+              `<span class="st-name">YOU</span>` +
+              `<span class="st-gap">+${gapSec.toFixed(1)}s</span>` +
+              `</div>`;
+          }
+          dom.standingsList.innerHTML = html;
         }
-        if (playerCar.position > 6) {
-          const gapSec = (leadDist - playerCar.totalDistance) / Math.max(45, playerCar.speed + 25);
-          html += `<div class="standings-row is-player">` +
-            `<span class="st-pos">${playerCar.position}</span>` +
-            `<span class="st-dot" style="background:#0ea5e9"></span>` +
-            `<span class="st-name">YOU</span>` +
-            `<span class="st-gap">+${gapSec.toFixed(1)}s</span>` +
-            `</div>`;
-        }
-        dom.standingsList.innerHTML = html;
 
         let cornerName = cornerMarkers[0].name;
         for (const cm of cornerMarkers) {
@@ -4885,6 +5699,7 @@
         }
         dom.hudCorner.textContent = cornerName;
 
+        dom.pillJump.classList.toggle('show', gameMode === 'gp' && playerCar.jumpStartPenalty > 0);
         dom.pillDrs.classList.toggle('show', playerCar.drsActive);
         dom.pillErs.classList.toggle('show', playerCar.ersActive);
         dom.pillSlip.classList.toggle('show', playerCar.slipstream > 0.08);
@@ -4936,35 +5751,95 @@
       }
 
       // =======================================================================
-      // 15. RACE LIFECYCLE, EVENTS & MAIN 60 FPS ANIMATION LOOP
+      // 15. MODE SELECTION, RACE LIFECYCLE, EVENTS & MAIN 60 FPS LOOP
       // =======================================================================
       function spawnCars() {
         cars = F1_TEAMS.map((spec, idx) => new RaceCar(spec, idx));
         playerCar = cars.find(c => c.isPlayer);
       }
 
-      function resetAllCarsToGrid() {
-        cars.forEach(c => c.placeOnGrid());
+      function selectGameMode(mode) {
+        gameMode = mode;
+        if (dom.modeCardGp) dom.modeCardGp.className = 'mode-card' + (mode === 'gp' ? ' active-gp' : '');
+        if (dom.modeCardPractice) dom.modeCardPractice.className = 'mode-card' + (mode === 'practice' ? ' active-practice' : '');
+        if (dom.btnStart) {
+          dom.btnStart.textContent = mode === 'practice' ? 'START SOLO PRACTICE' : 'START GRAND PRIX';
+          dom.btnStart.classList.toggle('practice-btn', mode === 'practice');
+        }
+      }
+
+      function applyModeToGrid() {
+        const isPractice = gameMode === 'practice';
+        cars.forEach(c => {
+          c.visual.root.visible = isPractice ? c.isPlayer : true;
+          c.placeOnGrid();
+        });
+        practiceLapLog = [];
+        playerBestTimeAtIdx.fill(0);
+        playerCurrTimeAtIdx.fill(0);
+        hasPlayerBestTrace = false;
+        playerBestSectors = [Infinity, Infinity, Infinity];
+        lastDeltaSec = null;
+
+        // Auto-enable the braking-zone racing line in Practice mode; off by default in GP
+        setRacingLineVisible(isPractice);
         if (dom.finishSummary) dom.finishSummary.style.display = 'none';
       }
 
-      function startRace() {
+      function openMenu() {
+        startPhase = 'idle';
+        raceStarted = false;
+        if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
+        setStartLightsVisual(0, false);
+        dom.modalTitle.textContent = 'CIRCUIT DE SPA-FRANCORCHAMPS';
+        dom.modalDesc.textContent = 'Choose a 5-Lap Grand Prix with authentic 5-red-lights launch or Solo Qualifying Practice to master Spa\'s racing line and braking zones.';
+        selectGameMode(gameMode);
+        dom.overlayModal.classList.remove('hidden');
+      }
+
+      function startSession() {
         initAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
         }
         dom.overlayModal.classList.add('hidden');
-        if (raceFinished) {
-          resetAllCarsToGrid();
-        }
-        raceStarted = true;
+        applyModeToGrid();
         raceFinished = false;
         lastFrameTime = performance.now();
+
+        if (gameMode === 'practice') {
+          // Practice / Solo Qualifying: Immediate Green Flag!
+          startPhase = 'racing';
+          raceStarted = true;
+          lightsOutFlashTimer = 0;
+          if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
+          setStartLightsVisual(0, true);
+        } else {
+          // Grand Prix: Authentic 5-Red-Lights Standing Start Sequence
+          startPhase = 'countdown';
+          raceStarted = false;
+          countdownTimer = 0.0;
+          countdownLightsLit = 0;
+          countdownHoldDuration = 0.4 + Math.random() * 1.4; // Randomized 0.4s - 1.8s hold
+          lightsOutFlashTimer = 0;
+          gridBrakeEngaged = false;
+          gridStartPos.copy(playerCar.pos);
+
+          setStartLightsVisual(0, false);
+          if (dom.startLightsMsg) {
+            dom.startLightsMsg.textContent = 'HOLD BRAKE & REV THROTTLE — LAUNCH ON LIGHTS OUT';
+            dom.startLightsMsg.className = 'start-lights-msg';
+          }
+          if (dom.startLightsHud) dom.startLightsHud.classList.add('show');
+        }
       }
 
       function finishRace() {
         raceFinished = true;
         raceStarted = false;
+        startPhase = 'idle';
+        const finalTime = playerCar.totalRaceTime + playerCar.jumpStartPenalty;
+        const penStr = playerCar.jumpStartPenalty > 0 ? ` (incl. +${playerCar.jumpStartPenalty.toFixed(1)}s jump-start penalty)` : '';
         const deltaStr = (isFinite(playerCar.bestLapTime) && theoreticalBenchmark)
           ? ` (${(playerCar.bestLapTime - theoreticalBenchmark.totalT >= 0 ? '+' : '')}${(playerCar.bestLapTime - theoreticalBenchmark.totalT).toFixed(2)}s vs target)`
           : '';
@@ -4972,7 +5847,8 @@
         dom.modalDesc.textContent = `You completed the 5-Lap Belgian Grand Prix at Circuit de Spa-Francorchamps!`;
         dom.finishSummary.style.display = 'block';
         dom.finishSummary.innerHTML =
-          `<div style="font-family:'Chakra Petch',sans-serif;font-size:1rem;color:#38bdf8;font-weight:700;">` +
+          `<div style="font-family:'Chakra Petch',sans-serif;font-size:0.96rem;color:#38bdf8;font-weight:700;">` +
+          `TOTAL TIME: ${formatTime(finalTime)}${penStr}<br/>` +
           `BEST LAP: ${formatTime(playerCar.bestLapTime)}${deltaStr}` +
           `</div>`;
         dom.btnStart.textContent = 'RACE AGAIN';
@@ -4984,9 +5860,13 @@
         dom.modalTitle = document.getElementById('modal-title');
         dom.modalDesc = document.getElementById('modal-desc');
         dom.finishSummary = document.getElementById('finish-summary');
+        dom.modeCardGp = document.getElementById('mode-card-gp');
+        dom.modeCardPractice = document.getElementById('mode-card-practice');
         dom.benchLap = document.getElementById('bench-lap');
         dom.benchMeta = document.getElementById('bench-meta');
         dom.btnStart = document.getElementById('btn-start');
+        dom.btnMenu = document.getElementById('btn-menu');
+        dom.btnLine = document.getElementById('btn-line');
         dom.btnPhone = document.getElementById('btn-phone');
         dom.btnCam = document.getElementById('btn-cam');
         dom.btnGear = document.getElementById('btn-gear');
@@ -4994,6 +5874,17 @@
         dom.btnMute = document.getElementById('btn-mute');
         dom.visorOverlay = document.getElementById('visor-overlay');
         dom.f1Pod = document.getElementById('f1-pod');
+
+        // Start lights HUD
+        dom.startLightsHud = document.getElementById('start-lights-hud');
+        dom.startLightsMsg = document.getElementById('start-lights-msg');
+        dom.gantryPods = [
+          document.getElementById('gl-0'),
+          document.getElementById('gl-1'),
+          document.getElementById('gl-2'),
+          document.getElementById('gl-3'),
+          document.getElementById('gl-4')
+        ];
 
         // Phone pairing UI elements
         dom.qrModalBox = document.getElementById('qr-modal-box');
@@ -5011,13 +5902,17 @@
         dom.hudLap = document.getElementById('hud-lap');
         dom.hudCurr = document.getElementById('hud-curr');
         dom.hudBest = document.getElementById('hud-best');
+        dom.hudRow3Lbl = document.getElementById('hud-row3-lbl');
         dom.hudTarget = document.getElementById('hud-target');
+        dom.hudRow4Lbl = document.getElementById('hud-row4-lbl');
+        dom.hudRow4Val = document.getElementById('hud-row4-val');
         dom.sec1 = document.getElementById('sec-1');
         dom.sec2 = document.getElementById('sec-2');
         dom.sec3 = document.getElementById('sec-3');
         dom.standingsList = document.getElementById('standings-list');
         dom.hudCorner = document.getElementById('hud-corner');
 
+        dom.pillJump = document.getElementById('pill-jump');
         dom.pillDrs = document.getElementById('pill-drs');
         dom.pillErs = document.getElementById('pill-ers');
         dom.pillSlip = document.getElementById('pill-slip');
@@ -5059,20 +5954,22 @@
           if (code === 'ArrowRight' || code === 'KeyD') keys.right = true;
           if (code === 'Space') {
             keys.space = true;
-            if (raceStarted) e.preventDefault();
+            if (startPhase !== 'idle') e.preventDefault();
           }
           if (code === 'KeyF' || code === 'ShiftLeft' || code === 'ShiftRight') keys.ers = true;
 
           if (!e.repeat) {
             if (code === 'KeyC') cycleCamera();
-            if (code === 'KeyR' && playerCar) playerCar.resetToTrack();
+            if (code === 'KeyL') setRacingLineVisible(!showRacingLine);
+            if (code === 'KeyR' && playerCar && startPhase === 'racing') playerCar.resetToTrack();
             if (code === 'KeyM' && playerCar) {
               playerCar.autoShift = !playerCar.autoShift;
               dom.btnGear.textContent = playerCar.autoShift ? 'AUTO + Q OVR (M)' : 'MANUAL E/Q (M)';
             }
             if (code === 'KeyQ' && playerCar) playerCar.shiftDown(true);
             if (code === 'KeyE' && playerCar && !playerCar.autoShift) playerCar.shiftUp();
-            if (code === 'Enter' && !raceStarted) startRace();
+            if (code === 'Enter' && startPhase === 'idle') startSession();
+            if (code === 'Escape' && startPhase !== 'idle') openMenu();
           }
         });
 
@@ -5101,11 +5998,17 @@
           lastMouseY = e.clientY;
         });
 
+        if (dom.modeCardGp) dom.modeCardGp.addEventListener('click', () => selectGameMode('gp'));
+        if (dom.modeCardPractice) dom.modeCardPractice.addEventListener('click', () => selectGameMode('practice'));
+
         dom.btnStart.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          startRace();
+          startSession();
         });
+
+        if (dom.btnMenu) dom.btnMenu.addEventListener('click', openMenu);
+        if (dom.btnLine) dom.btnLine.addEventListener('click', () => setRacingLineVisible(!showRacingLine));
 
         if (dom.btnPhone && dom.qrPopover) {
           dom.btnPhone.addEventListener('click', () => {
@@ -5132,7 +6035,9 @@
           playerCar.autoShift = !playerCar.autoShift;
           dom.btnGear.textContent = playerCar.autoShift ? 'AUTO + Q OVR (M)' : 'MANUAL E/Q (M)';
         });
-        dom.btnReset.addEventListener('click', () => { if (playerCar) playerCar.resetToTrack(); });
+        dom.btnReset.addEventListener('click', () => {
+          if (playerCar && startPhase === 'racing') playerCar.resetToTrack();
+        });
         dom.btnMute.addEventListener('click', () => {
           audioMuted = !audioMuted;
           dom.btnMute.textContent = audioMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
@@ -5170,7 +6075,10 @@
           fpsAccum = 0;
         }
 
+        updateStartSequence(dt);
+
         for (const car of cars) {
+          if (!car.visual.root.visible) continue;
           car.stepPhysics(dt);
         }
         resolveCarCollisions();
@@ -5194,6 +6102,7 @@
         try {
           cacheDom();
           buildShiftLeds();
+          selectGameMode('gp');
           initPhoneHostPairing();
           initRendererAndScene();
           buildSpaTrackSpline();
