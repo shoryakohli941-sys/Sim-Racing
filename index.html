@@ -2403,7 +2403,7 @@
           const gx = g.x;
           const gy = g.y;
           const mag2d = Math.hypot(gx, gy);
-          if (mag2d < 1.8) return; // Phone held nearly flat; hold steady
+          if (mag2d < 3.8) return; // Phone held nearly flat horizontally; ignore sensor noise
 
           // Project 2D device-plane gravity vector into canonical screen frame (+sx right, +sy up)
           const sAngle = getScreenOrientationAngle() * (Math.PI / 180);
@@ -2664,6 +2664,7 @@
           window.addEventListener('devicemotion', onDeviceMotion, true);
           window.addEventListener('deviceorientation', onDeviceOrientation, true);
           needCalibrateOnNext = true;
+          setTimeout(() => { needCalibrateOnNext = true; }, 250);
 
           if (navigator.wakeLock && navigator.wakeLock.request) {
             navigator.wakeLock.request('screen').catch(() => {});
@@ -3810,12 +3811,12 @@
           Math.sin(x * 0.0038) * Math.cos(z * 0.0034) * 18 +
           Math.sin((x + z) * 0.0075) * 7;
 
-        if (dist < 32) {
-          return closestY - 1.45;
+        if (dist < 62) {
+          return closestY - 2.4;
         }
-        const blend = THREE.MathUtils.clamp((dist - 32) / 90, 0, 1);
+        const blend = THREE.MathUtils.clamp((dist - 62) / 90, 0, 1);
         const smooth = blend * blend * (3 - 2 * blend);
-        return (closestY - 1.45) * (1 - smooth) + (closestY + rollingHills * 0.85 + 3.5) * smooth;
+        return (closestY - 2.4) * (1 - smooth) + (closestY + rollingHills * 0.85 + 3.5) * smooth;
       }
 
       function buildTrackAndTerrainMeshes() {
@@ -3838,6 +3839,7 @@
         terrainGeo.computeVertexNormals();
         const grassTex = createGrassTexture();
         const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ map: grassTex }));
+        terrainMesh.renderOrder = 0;
         terrainMesh.matrixAutoUpdate = false;
         terrainMesh.updateMatrix();
         registerTvMaterial(terrainMesh, terrainMesh.material, new THREE.MeshBasicMaterial({ map: grassTex }));
@@ -3848,16 +3850,17 @@
         const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({
           map: asphaltTex,
           polygonOffset: true,
-          polygonOffsetFactor: -2,
-          polygonOffsetUnits: -2
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
         }));
+        roadMesh.renderOrder = 2;
         roadMesh.matrixAutoUpdate = false;
         roadMesh.updateMatrix();
         registerTvMaterial(roadMesh, roadMesh.material, new THREE.MeshBasicMaterial({
           map: asphaltTex,
           polygonOffset: true,
-          polygonOffsetFactor: -2,
-          polygonOffsetUnits: -2
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
         }));
         scene.add(roadMesh);
 
