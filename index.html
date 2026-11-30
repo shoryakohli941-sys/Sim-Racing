@@ -3338,44 +3338,64 @@
         applyTvMode(tvMode);
       }
 
-      let tvMode = 'auto'; // 'auto' | 'lite' | 'full'
-      let tvRenderScale = 1.0;
-      let tvLiteActive = false;
+      const isSmartTvBrowser = /Tizen|Web0S|webOS|SMART-TV|BRAVIA|AFT[A-Z0-9]|Android TV|Chromecast|HbbTV|NetCast/i.test(navigator.userAgent || '');
+      let tvMode = isSmartTvBrowser ? 'lite' : 'auto'; // 'auto' | 'lite' | 'full'
+      let tvLiteActive = isSmartTvBrowser;
       let tvLowFpsStreak = 0;
+      let tvTargetMaxW = isSmartTvBrowser ? 854 : 1280;
+      const tvMaterialPairs = []; // [{ mesh, lambertMat, basicMat }]
+
+      function registerTvMaterial(mesh, lambertMat, basicMat) {
+        tvMaterialPairs.push({ mesh, lambertMat, basicMat });
+        if (tvLiteActive && basicMat) mesh.material = basicMat;
+      }
+
+      function applyTvMaterials() {
+        for (let i = 0; i < tvMaterialPairs.length; i++) {
+          const p = tvMaterialPairs[i];
+          p.mesh.material = tvLiteActive ? p.basicMat : p.lambertMat;
+        }
+      }
 
       function applyTvMode(mode) {
         tvMode = mode;
         if (mode === 'lite') {
-          tvRenderScale = 0.65;
           tvLiteActive = true;
+          tvTargetMaxW = 854;
         } else if (mode === 'full') {
-          tvRenderScale = 1.0;
           tvLiteActive = false;
+          tvTargetMaxW = 1920;
         } else {
-          // AUTO starts at full quality (or 0.85 on >1080p screens) and steps down only if FPS < 48
-          const isHighRes = (window.innerWidth * window.innerHeight) > (1920 * 1080);
-          tvRenderScale = isHighRes ? 0.80 : 1.0;
           tvLiteActive = false;
+          tvTargetMaxW = 1280;
           tvLowFpsStreak = 0;
         }
+        applyTvMaterials();
         applyTvRenderScale();
       }
 
       function applyTvRenderScale() {
+        const winW = Math.max(320, window.innerWidth);
+        const winH = Math.max(240, window.innerHeight);
+        const scale = Math.min(1.0, tvTargetMaxW / winW);
+        const bufW = Math.max(320, Math.round(winW * scale));
+        const bufH = Math.max(200, Math.round(winH * scale));
+
         if (renderer) {
-          renderer.setPixelRatio(tvRenderScale);
-          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(1.0);
+          renderer.setSize(bufW, bufH, false);
         }
         if (camera) {
-          camera.far = tvLiteActive ? 650 : (tvMode === 'auto' ? 1050 : 1400);
+          camera.aspect = winW / winH;
+          camera.far = tvLiteActive ? 550 : (tvMode === 'auto' ? 950 : 1400);
           camera.updateProjectionMatrix();
         }
         if (scene && scene.fog) {
-          scene.fog.near = tvLiteActive ? 170 : 260;
-          scene.fog.far = tvLiteActive ? 620 : (tvMode === 'auto' ? 980 : 1250);
+          scene.fog.near = tvLiteActive ? 140 : 240;
+          scene.fog.far = tvLiteActive ? 520 : (tvMode === 'auto' ? 900 : 1250);
         }
         if (dom.hudDpr) {
-          dom.hudDpr.textContent = tvRenderScale.toFixed(2);
+          dom.hudDpr.textContent = `${bufW}×${bufH}`;
         }
         if (dom.btnTvMode) {
           const label = tvMode === 'auto'
@@ -3805,7 +3825,7 @@
         const cx = (trackBounds.minX + trackBounds.maxX) * 0.5;
         const cz = (trackBounds.minZ + trackBounds.maxZ) * 0.5;
 
-        const terrainGeo = new THREE.PlaneGeometry(width, depth, 110, 110);
+        const terrainGeo = new THREE.PlaneGeometry(width, depth, 64, 64);
         terrainGeo.rotateX(-Math.PI / 2);
         const tPos = terrainGeo.attributes.position;
         for (let i = 0; i < tPos.count; i++) {
@@ -3816,43 +3836,80 @@
           tPos.setY(i, sampleTerrainHeight(wx, wz));
         }
         terrainGeo.computeVertexNormals();
-        const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ map: createGrassTexture() }));
+        const grassTex = createGrassTexture();
+        const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshLambertMaterial({ map: grassTex }));
         terrainMesh.matrixAutoUpdate = false;
         terrainMesh.updateMatrix();
+        registerTvMaterial(terrainMesh, terrainMesh.material, new THREE.MeshBasicMaterial({ map: grassTex }));
         scene.add(terrainMesh);
 
         const roadGeo = buildRibbonGeometry(() => -ROAD_HALF_WIDTH, () => ROAD_HALF_WIDTH, 0.12, null, 1);
+        const asphaltTex = createAsphaltTexture();
         const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({
-          map: createAsphaltTexture(),
+          map: asphaltTex,
           polygonOffset: true,
           polygonOffsetFactor: -2,
           polygonOffsetUnits: -2
         }));
         roadMesh.matrixAutoUpdate = false;
         roadMesh.updateMatrix();
+        registerTvMaterial(roadMesh, roadMesh.material, new THREE.MeshBasicMaterial({
+          map: asphaltTex,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2
+        }));
         scene.add(roadMesh);
 
+        const kerbTex = createKerbTexture('#ef4444', '#facc15');
         const kerbYellowMat = new THREE.MeshLambertMaterial({
-          map: createKerbTexture('#ef4444', '#facc15'),
+          map: kerbTex,
           polygonOffset: true,
           polygonOffsetFactor: -3,
           polygonOffsetUnits: -3
         });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.02, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.02, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat));
+        const kerbBasicMat = new THREE.MeshBasicMaterial({
+          map: kerbTex,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3
+        });
+        const kL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.02, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat);
+        const kR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.02, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat);
+        registerTvMaterial(kL, kerbYellowMat, kerbBasicMat);
+        registerTvMaterial(kR, kerbYellowMat, kerbBasicMat);
+        scene.add(kL);
+        scene.add(kR);
 
+        const runoffTex = createRunoffTexture();
         const runoffMat = new THREE.MeshLambertMaterial({
-          map: createRunoffTexture(),
+          map: runoffTex,
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1
         });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 9.2), () => -(ROAD_HALF_WIDTH + 0.8), 0.05, f => f.runoffLeft, 1), runoffMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 0.8, () => ROAD_HALF_WIDTH + 9.2, 0.05, f => f.runoffRight, 1), runoffMat));
+        const runoffBasicMat = new THREE.MeshBasicMaterial({
+          map: runoffTex,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1
+        });
+        const rL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 9.2), () => -(ROAD_HALF_WIDTH + 0.8), 0.05, f => f.runoffLeft, 1), runoffMat);
+        const rR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 0.8, () => ROAD_HALF_WIDTH + 9.2, 0.05, f => f.runoffRight, 1), runoffMat);
+        registerTvMaterial(rL, runoffMat, runoffBasicMat);
+        registerTvMaterial(rR, runoffMat, runoffBasicMat);
+        scene.add(rL);
+        scene.add(rR);
 
-        const gravelMat = new THREE.MeshLambertMaterial({ map: createGravelTexture() });
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 19.0), () => -(ROAD_HALF_WIDTH + 8.8), 0.01, f => f.gravelLeft, 1), gravelMat));
-        scene.add(new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 8.8, () => ROAD_HALF_WIDTH + 19.0, 0.01, f => f.gravelRight, 1), gravelMat));
+        const gravelTex = createGravelTexture();
+        const gravelMat = new THREE.MeshLambertMaterial({ map: gravelTex });
+        const gravelBasicMat = new THREE.MeshBasicMaterial({ map: gravelTex });
+        const gL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 19.0), () => -(ROAD_HALF_WIDTH + 8.8), 0.01, f => f.gravelLeft, 1), gravelMat);
+        const gR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH + 8.8, () => ROAD_HALF_WIDTH + 19.0, 0.01, f => f.gravelRight, 1), gravelMat);
+        registerTvMaterial(gL, gravelMat, gravelBasicMat);
+        registerTvMaterial(gR, gravelMat, gravelBasicMat);
+        scene.add(gL);
+        scene.add(gR);
 
         // Start / Finish Checkered Strip
         const sfParts = [];
@@ -3897,14 +3954,14 @@
         const dummy = new THREE.Object3D();
 
         const railGeo = mergeColoredGeometries([
-          { geo: new THREE.BoxGeometry(0.18, 0.72, 11.2), color: 0xcbd5e1, matrix: new THREE.Matrix4().makeTranslation(0, 0.75, 0) },
-          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, -4.5) },
-          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, 4.5) }
+          { geo: new THREE.BoxGeometry(0.18, 0.72, 15.6), color: 0xcbd5e1, matrix: new THREE.Matrix4().makeTranslation(0, 0.75, 0) },
+          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, -6.0) },
+          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, 6.0) }
         ]);
         const railMat = new THREE.MeshLambertMaterial({ vertexColors: true });
         const railTransforms = [];
 
-        for (let i = 0; i < TRACK_SAMPLES; i += 2) {
+        for (let i = 0; i < TRACK_SAMPLES; i += 4) {
           const f = trackFrames[i];
           const leftDist = f.gravelLeft ? ROAD_HALF_WIDTH + 19.6 : (f.runoffLeft ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
           const rightDist = f.gravelRight ? ROAD_HALF_WIDTH + 19.6 : (f.runoffRight ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
@@ -3925,6 +3982,7 @@
         railInst.instanceMatrix.needsUpdate = true;
         railInst.matrixAutoUpdate = false;
         railInst.updateMatrix();
+        registerTvMaterial(railInst, railMat, new THREE.MeshBasicMaterial({ vertexColors: true }));
         scene.add(railInst);
 
         const brakingZones = [
@@ -4088,7 +4146,7 @@
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-        for (let i = 0; i < 650 && treeMatrices.length < 520; i++) {
+        for (let i = 0; i < 360 && treeMatrices.length < 180; i++) {
           const f = trackFrames[Math.floor(rand() * TRACK_SAMPLES)];
           const side = rand() > 0.5 ? 1 : -1;
           const dist = 34 + rand() * 145;
@@ -4121,6 +4179,7 @@
         treeInst.instanceMatrix.needsUpdate = true;
         treeInst.matrixAutoUpdate = false;
         treeInst.updateMatrix();
+        registerTvMaterial(treeInst, treeInst.material, new THREE.MeshBasicMaterial({ vertexColors: true }));
         scene.add(treeInst);
       }
 
@@ -6965,12 +7024,14 @@
           fpsAccum = 0;
 
           if (tvMode === 'auto' && startPhase === 'racing') {
-            if (currentFps < 48) {
+            if (currentFps < 50) {
               tvLowFpsStreak++;
-              if (tvLowFpsStreak >= 4 && (!tvLiteActive || tvRenderScale > 0.66)) {
-                tvRenderScale = tvRenderScale > 0.76 ? 0.75 : 0.65;
+              if (tvLowFpsStreak >= 3) {
+                if (tvTargetMaxW > 960) tvTargetMaxW = 960;
+                else if (tvTargetMaxW > 768) tvTargetMaxW = 768;
                 tvLiteActive = true;
                 tvLowFpsStreak = 0;
+                applyTvMaterials();
                 applyTvRenderScale();
               }
             } else {
