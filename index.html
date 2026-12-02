@@ -347,6 +347,23 @@
       gap: 2px;
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.72rem;
+      max-height: 155px;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    .fastest-lap-box {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      border-radius: 6px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #f3e8ff;
     }
 
     .standings-row {
@@ -425,6 +442,7 @@
     .pill-ers { background: rgba(234, 179, 8, 0.92); color: #422006; }
     .pill-engbrake { background: rgba(59, 130, 246, 0.92); color: #fff; }
     .pill-warn { background: rgba(245, 158, 11, 0.94); color: #1c1917; }
+    .pill-aqua { background: rgba(6, 182, 212, 0.95); color: #083344; border: 1px solid #a5f3fc; animation: pulseFast 0.35s infinite alternate; }
     .pill-danger { background: rgba(239, 68, 68, 0.95); color: #fff; animation: pulseFast 0.35s infinite alternate; }
     .pill-penalty { background: rgba(185, 28, 28, 0.96); border: 1px solid #fca5a5; color: #fff; }
 
@@ -1810,6 +1828,7 @@
           <div class="status-pill pill-slipstream" id="pill-slip">SLIPSTREAM 0%</div>
           <div class="status-pill pill-engbrake" id="pill-eng">ENG BRAKE</div>
           <div class="status-pill pill-warn" id="pill-warn">BRAKE LIMIT — FEATHER</div>
+          <div class="status-pill pill-aqua" id="pill-aqua">AQUAPLANING!</div>
           <div class="status-pill pill-danger" id="pill-lockup">LOCKUP! EASE BRK</div>
           <div class="status-pill pill-danger" id="pill-spin">SPIN — COUNTERSTEER!</div>
         </div>
@@ -1825,6 +1844,8 @@
         <div class="btn-bar">
           <button type="button" class="hud-btn" id="btn-pause">PAUSE / TEL (P)</button>
           <button type="button" class="hud-btn" id="btn-menu">MODE / MENU</button>
+          <button type="button" class="hud-btn" id="btn-weather">WEATHER: DRY</button>
+          <button type="button" class="hud-btn" id="btn-corner">CORNER: FULL LAP</button>
           <button type="button" class="hud-btn" id="btn-line">LINE: OFF (L)</button>
           <button type="button" class="hud-btn" id="btn-phone">PHONE: PAIR</button>
           <button type="button" class="hud-btn" id="btn-cam">CAM: CHASE (C)</button>
@@ -1946,6 +1967,28 @@
           <div class="mode-card-sub">
             Empty track in clean air, dynamic braking-zone racing line guide, live real-time delta to PB/target, sector splits &amp; lap log.
           </div>
+        </div>
+      </div>
+
+      <!-- Weather & Corner Practice Quick Setup -->
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:7px 12px; margin-bottom:10px; font-family:'Chakra Petch',sans-serif; font-size:0.74rem;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="color:#94a3b8;font-weight:700;">WEATHER:</span>
+          <button type="button" class="hud-btn active-toggle" id="btn-modal-dry">DRY</button>
+          <button type="button" class="hud-btn" id="btn-modal-wet">RAIN / WET</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="color:#94a3b8;font-weight:700;">PRACTICE TARGET:</span>
+          <select id="sel-corner-mode" style="background:#0f172a; color:#38bdf8; border:1px solid rgba(56,189,248,0.45); border-radius:6px; padding:4px 8px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:0.74rem; cursor:pointer;">
+            <option value="-1">FULL 7 KM LAP</option>
+            <option value="0">T1 LA SOURCE (HAIRPIN)</option>
+            <option value="1">EAU ROUGE / RAIDILLON</option>
+            <option value="2">T5-T7 LES COMBES</option>
+            <option value="3">T8 BRUXELLES (RIVAGE)</option>
+            <option value="4">T10-T11 POUHON</option>
+            <option value="5">T12-T15 FAGNES / STAVELOT</option>
+            <option value="6">T18-T19 BUS STOP CHICANE</option>
+          </select>
         </div>
       </div>
 
@@ -2702,8 +2745,8 @@
       const TOTAL_LAPS = 5;
       const TRACK_SAMPLES = 960;
       const START_FINISH_IDX = 2;
-      const ROAD_HALF_WIDTH = 7.4;
-      const KERB_WIDTH = 1.45;
+      const ROAD_HALF_WIDTH = 8.0;
+      const KERB_WIDTH = 1.9;
       const TARGET_LENGTH_METERS = 7004.0;
       const GRAVITY = 9.81;
       const F1_MAX_WHEEL_RAD = 155 * (Math.PI / 180);
@@ -2807,6 +2850,30 @@
       let ghostCurrFrames = [];       // [{ t, x, y, z, qx, qy, qz, qw, st }]
       let ghostBestFrames = [];
       let ghostRecordAccum = 0;
+
+      // Rain / Wet Weather Mode
+      let weatherMode = 'dry';        // 'dry' | 'wet'
+      let rainSystem = null;
+      let rainPosAttr = null;
+      let roadLambertMatRef = null;
+      let roadBasicMatRef = null;
+      let hemiLightRef = null;
+      let sunLightRef = null;
+
+      // Mini-Sector / Corner Practice Mode
+      const CORNER_DRILLS = [
+        { name: 'T1 LA SOURCE',    startU: 0.990, endU: 0.068, entrySpeed: 74 },
+        { name: 'EAU ROUGE',       startU: 0.095, endU: 0.185, entrySpeed: 82 },
+        { name: 'LES COMBES',      startU: 0.270, endU: 0.365, entrySpeed: 84 },
+        { name: 'BRUXELLES',       startU: 0.375, endU: 0.440, entrySpeed: 68 },
+        { name: 'POUHON',          startU: 0.495, endU: 0.585, entrySpeed: 76 },
+        { name: 'FAGNES / STAV',   startU: 0.590, endU: 0.720, entrySpeed: 72 },
+        { name: 'BUS STOP',        startU: 0.895, endU: 0.975, entrySpeed: 82 }
+      ];
+      let cornerDrillIdx = -1;        // -1 = Full Lap, 0..6 = Corner Drill
+      let cornerBestTime = Infinity;
+      let cornerBestFrames = [];
+      let cornerAttempts = [];        // [{ attempt, time, isPb }]
 
       // Camera State
       let cameraMode = 0;
@@ -3329,14 +3396,72 @@
 
         camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 1400);
 
-        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x2e4c2b, 0.82);
-        scene.add(hemi);
+        hemiLightRef = new THREE.HemisphereLight(0xdbeafe, 0x2e4c2b, 0.82);
+        scene.add(hemiLightRef);
 
-        const sun = new THREE.DirectionalLight(0xfff6e5, 1.05);
-        sun.position.set(280, 420, 180);
-        scene.add(sun);
+        sunLightRef = new THREE.DirectionalLight(0xfff6e5, 1.05);
+        sunLightRef.position.set(280, 420, 180);
+        scene.add(sunLightRef);
 
+        initRainSystem();
         applyTvMode(tvMode);
+        setWeatherMode(weatherMode);
+      }
+
+      function initRainSystem() {
+        const count = 420;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 90;
+          positions[i * 3 + 1] = Math.random() * 28;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 90;
+        }
+        const geo = new THREE.BufferGeometry();
+        rainPosAttr = new THREE.BufferAttribute(positions, 3);
+        geo.setAttribute('position', rainPosAttr);
+        const mat = new THREE.PointsMaterial({
+          color: 0xcbd5e1,
+          size: 0.26,
+          transparent: true,
+          opacity: 0.65,
+          depthWrite: false
+        });
+        rainSystem = new THREE.Points(geo, mat);
+        rainSystem.frustumCulled = false;
+        rainSystem.visible = false;
+        scene.add(rainSystem);
+      }
+
+      function updateRain(dt) {
+        if (!rainSystem || !rainSystem.visible || !playerCar) return;
+        rainSystem.position.set(playerCar.pos.x, playerCar.pos.y, playerCar.pos.z);
+        const arr = rainPosAttr.array;
+        const fall = dt * 34;
+        for (let i = 1; i < arr.length; i += 3) {
+          arr[i] -= fall;
+          if (arr[i] < -1) arr[i] = 27;
+        }
+        rainPosAttr.needsUpdate = true;
+      }
+
+      function setWeatherMode(mode) {
+        weatherMode = mode === 'wet' ? 'wet' : 'dry';
+        const isWet = weatherMode === 'wet';
+        if (scene) {
+          scene.background.setHex(isWet ? 0x475569 : 0x88b4dc);
+          if (scene.fog) scene.fog.color.setHex(isWet ? 0x526275 : 0x9fc2e0);
+        }
+        if (hemiLightRef) hemiLightRef.intensity = isWet ? 0.58 : 0.82;
+        if (sunLightRef) sunLightRef.intensity = isWet ? 0.42 : 1.05;
+        if (roadLambertMatRef) roadLambertMatRef.color.setHex(isWet ? 0x7a8899 : 0xffffff);
+        if (roadBasicMatRef) roadBasicMatRef.color.setHex(isWet ? 0x6b7787 : 0xffffff);
+        if (rainSystem) rainSystem.visible = isWet;
+        if (dom.btnWeather) {
+          dom.btnWeather.textContent = isWet ? 'WEATHER: WET' : 'WEATHER: DRY';
+          dom.btnWeather.classList.toggle('active-toggle', isWet);
+        }
+        if (dom.btnModalDry) dom.btnModalDry.classList.toggle('active-toggle', !isWet);
+        if (dom.btnModalWet) dom.btnModalWet.classList.toggle('active-toggle', isWet);
       }
 
       const isSmartTvBrowser = /Tizen|Web0S|webOS|SMART-TV|BRAVIA|AFT[A-Z0-9]|Android TV|Chromecast|HbbTV|NetCast/i.test(navigator.userAgent || '');
@@ -3847,21 +3972,23 @@
 
         const roadGeo = buildRibbonGeometry(() => -ROAD_HALF_WIDTH, () => ROAD_HALF_WIDTH, 0.12, null, 1);
         const asphaltTex = createAsphaltTexture();
-        const roadMesh = new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({
+        roadLambertMatRef = new THREE.MeshLambertMaterial({
           map: asphaltTex,
           polygonOffset: true,
           polygonOffsetFactor: -4,
           polygonOffsetUnits: -4
-        }));
+        });
+        roadBasicMatRef = new THREE.MeshBasicMaterial({
+          map: asphaltTex,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
+        });
+        const roadMesh = new THREE.Mesh(roadGeo, roadLambertMatRef);
         roadMesh.renderOrder = 2;
         roadMesh.matrixAutoUpdate = false;
         roadMesh.updateMatrix();
-        registerTvMaterial(roadMesh, roadMesh.material, new THREE.MeshBasicMaterial({
-          map: asphaltTex,
-          polygonOffset: true,
-          polygonOffsetFactor: -4,
-          polygonOffsetUnits: -4
-        }));
+        registerTvMaterial(roadMesh, roadLambertMatRef, roadBasicMatRef);
         scene.add(roadMesh);
 
         const kerbTex = createKerbTexture('#ef4444', '#facc15');
@@ -4754,6 +4881,7 @@
 
           this.lockupStress = 0;
           this.lockupAmount = 0;
+          this.aquaplaning = false;
           this.brakeLimitWarning = false;
           this.slipstream = 0;
           this.drsReady = false;
@@ -4862,6 +4990,40 @@
           this.lockupAmount = 0;
           this.gear = 1;
           this.rpm = IDLE_RPM;
+          this.syncVisual(0.016);
+        }
+
+        placeOnCornerDrill(drillIdx) {
+          const drill = CORNER_DRILLS[drillIdx];
+          if (!drill) return;
+          const fIdx = Math.floor(drill.startU * TRACK_SAMPLES) % TRACK_SAMPLES;
+          const f = trackFrames[fIdx];
+          const side = f.racingOffset * 0.65;
+          this.pos.copy(f.pos).addScaledVector(f.right, side);
+          this.pos.y = f.pos.y + 0.12;
+          this.heading = Math.atan2(-f.tan.x, -f.tan.z);
+          this.speed = drill.entrySpeed;
+          this.velX = f.tan.x * drill.entrySpeed;
+          this.velZ = f.tan.z * drill.entrySpeed;
+          this.latSpeed = 0;
+          this.yawRate = 0;
+          this.spinImpulse = 0;
+          this.steerInput = 0;
+          this.steerAngle = 0;
+          this.brakePressure = 0;
+          this.lockupStress = 0;
+          this.lockupAmount = 0;
+          this.aquaplaning = false;
+          this.gear = 6;
+          this.rpm = 10400;
+          this.trackIdx = fIdx;
+          this.trackS = f.s;
+          this.lastS = f.s;
+          this.lateral = side;
+          this.currentLapTime = 0;
+          this.sectorPassed = [false, false, false];
+          this.currSectors = [null, null, null];
+          this.surfaceNormal.copy(f.normal);
           this.syncVisual(0.016);
         }
 
@@ -5163,37 +5325,53 @@
           // Surface Grip & Speed-Scaled Rolling Resistance (Never Traps Car at Low Speed!)
           const absLat = Math.abs(this.lateral);
           const fCurr = trackFrames[this.trackIdx];
-          let gripMult = 1.0;
+          const isWet = weatherMode === 'wet';
+          let gripMult = isWet ? 0.74 : 1.0;
           let baseOffTrackDrag = 0;
           if (absLat <= ROAD_HALF_WIDTH + 0.2) {
             this.surfaceType = 'asphalt';
           } else if (absLat <= ROAD_HALF_WIDTH + KERB_WIDTH + 0.15) {
             this.surfaceType = 'kerb';
-            gripMult = 0.92;
+            gripMult = isWet ? 0.64 : 0.98;
           } else if ((this.lateral < 0 && fCurr.gravelLeft) || (this.lateral > 0 && fCurr.gravelRight)) {
             this.surfaceType = 'gravel';
-            gripMult = 0.54;
+            gripMult = isWet ? 0.45 : 0.54;
             baseOffTrackDrag = 11.5;
           } else if ((this.lateral < 0 && fCurr.runoffLeft) || (this.lateral > 0 && fCurr.runoffRight)) {
             this.surfaceType = 'runoff';
-            gripMult = 0.86;
-            baseOffTrackDrag = 2.0;
+            gripMult = isWet ? 0.68 : 0.90;
+            baseOffTrackDrag = 1.6;
           } else {
             this.surfaceType = 'grass';
-            gripMult = 0.62;
+            gripMult = isWet ? 0.48 : 0.62;
             baseOffTrackDrag = 7.5;
           }
 
-          // Brake Lockup Solver
+          // Aquaplaning in standing water puddles (Eau Rouge dip, Pouhon, Blanchimont)
+          this.aquaplaning = false;
+          if (isWet && this.speed > 52) {
+            const uNow = fCurr.u;
+            const inPuddle = (uNow > 0.110 && uNow < 0.138) || (uNow > 0.520 && uNow < 0.555) || (uNow > 0.830 && uNow < 0.862);
+            if (inPuddle) {
+              this.aquaplaning = true;
+              gripMult *= 0.66;
+              if (this.isPlayer && Math.abs(this.steerInput) > 0.12) {
+                this.spinImpulse += Math.sin(this.totalRaceTime * 9.0) * dt * 0.85;
+              }
+            }
+          }
+
+          // Brake Lockup Solver (Spacebar locks cleanly; normal brake is progressive)
           this.brakeLimitWarning = false;
           if (handbrake && this.speed > 7) {
             this.lockupStress = 1.0;
-            this.lockupAmount = Math.min(1, this.lockupAmount + dt * 7.5);
-          } else if (this.isPlayer && this.brakePressure > 0.72 && this.speed > 12) {
+            this.lockupAmount = Math.min(1, this.lockupAmount + dt * 5.2);
+          } else if (this.isPlayer && this.brakePressure > (isWet ? 0.58 : 0.72) && this.speed > 12) {
             const aeroProtection = THREE.MathUtils.clamp((this.speed - 38) / 55, 0, 1) * 0.18;
-            const steerPenalty = Math.abs(this.steerInput) * 0.22;
-            const surfacePenalty = (1.0 - gripMult) * 0.42;
-            const threshold = 0.82 + aeroProtection - steerPenalty - surfacePenalty;
+            const steerPenalty = Math.abs(this.steerInput) * 0.24;
+            const surfacePenalty = (1.0 - gripMult) * 0.36;
+            const wetPenalty = isWet ? 0.14 : 0.0;
+            const threshold = 0.82 + aeroProtection - steerPenalty - surfacePenalty - wetPenalty;
 
             if (this.brakePressure > threshold - 0.08 && this.brakePressure <= threshold) {
               this.brakeLimitWarning = true;
@@ -5311,13 +5489,16 @@
           if (vFwd > topCap) vFwd = THREE.MathUtils.lerp(vFwd, topCap, dt * 4.0);
           if (vFwd < -18) vFwd = -18;
 
-          // 8. Ground-Effect Lateral Grip & Contact Spin Oversteer
+          // 8. Ground-Effect Lateral Grip & Realistic Front Lockup Plough
           const downforceG = 2.25 * GRAVITY + 0.0032 * vFwd * vFwd;
-          const lockWashout = 1.0 - this.lockupAmount * 0.56;
+          const lockWashout = 1.0 - this.lockupAmount * 0.90;
           const frontGrip = downforceG * gripMult * lockWashout;
 
           if (this.isPlayer && this.gear <= 2 && thr > 0.9 && Math.abs(this.steerInput) > 0.65 && this.surfaceType !== 'asphalt') {
             this.spinImpulse += Math.sign(this.steerInput) * dt * 1.35;
+          }
+          if (isWet && this.isPlayer && this.gear <= 3 && thr > 0.85 && Math.abs(this.steerInput) > 0.35 && this.speed > 10) {
+            this.spinImpulse += Math.sign(this.steerInput) * dt * 1.15;
           }
 
           if (Math.abs(this.spinImpulse) > 0.05) {
@@ -5329,7 +5510,8 @@
           }
 
           const wheelbase = 3.38;
-          let targetYaw = (vFwd / wheelbase) * Math.tan(this.steerAngle);
+          const lockSteerAuthority = 1.0 - this.lockupAmount * 0.85;
+          let targetYaw = (vFwd / wheelbase) * Math.tan(this.steerAngle) * lockSteerAuthority;
           const maxGripYaw = frontGrip / Math.max(7.5, Math.abs(vFwd));
           if (Math.abs(targetYaw) > maxGripYaw) {
             const excess = Math.abs(targetYaw) - maxGripYaw;
@@ -5483,6 +5665,18 @@
             }
 
             const u = this.trackS / trackLength;
+            if (this.isPlayer && gameMode === 'practice' && cornerDrillIdx >= 0) {
+              const drill = CORNER_DRILLS[cornerDrillIdx];
+              const wrapped = drill.startU > drill.endU;
+              const pastExit = wrapped
+                ? (u >= drill.endU && u < drill.startU - 0.05)
+                : (u >= drill.endU || u < drill.startU - 0.05);
+              if (pastExit && this.currentLapTime > 1.2) {
+                this.onCornerDrillCompleted();
+              }
+              return;
+            }
+
             if (!this.sectorPassed[0] && u > 0.333 && u < 0.50) {
               this.sectorPassed[0] = true;
               const s1Time = this.currentLapTime;
@@ -5507,6 +5701,29 @@
               this.onLapCompleted();
             }
           }
+        }
+
+        onCornerDrillCompleted() {
+          const t = this.currentLapTime;
+          let isPb = false;
+          if (t > 1.2 && t < cornerBestTime) {
+            cornerBestTime = t;
+            isPb = true;
+            if (ghostCurrFrames.length > 4) {
+              cornerBestFrames = ghostCurrFrames.slice();
+              ghostBestFrames = cornerBestFrames;
+            }
+          }
+          cornerAttempts.unshift({
+            attempt: cornerAttempts.length + 1,
+            time: t,
+            isPb
+          });
+          this.lap++;
+          ghostCurrFrames = [];
+          ghostRecordAccum = 0;
+          lastDeltaSec = null;
+          this.placeOnCornerDrill(cornerDrillIdx);
         }
 
         onLapCompleted() {
@@ -5557,7 +5774,6 @@
               s3: s3Time,
               isPb: isNewPb
             });
-            if (practiceLapLog.length > 6) practiceLapLog.pop();
           }
 
           this.currentLapTime = 0;
@@ -6143,56 +6359,92 @@
         dom.hudBest.textContent = formatTime(playerCar.bestLapTime);
 
         if (gameMode === 'practice') {
-          dom.hudPos.className = 'pos-badge practice-tag';
-          dom.hudPos.textContent = 'PRACTICE';
-          dom.hudLap.textContent = `LAP ${playerCar.lap} • SOLO`;
+          if (cornerDrillIdx >= 0) {
+            const drill = CORNER_DRILLS[cornerDrillIdx];
+            dom.hudPos.className = 'pos-badge practice-tag';
+            dom.hudPos.textContent = drill.name;
+            dom.hudLap.textContent = `ATTEMPT ${cornerAttempts.length + 1} • DRILL`;
+            dom.hudBest.textContent = isFinite(cornerBestTime) ? formatTime(cornerBestTime) : '--:--.---';
 
-          dom.hudRow3Lbl.textContent = hasPlayerBestTrace ? 'DELTA PB' : 'DELTA TGT';
-          if (lastDeltaSec !== null) {
-            dom.hudTarget.textContent = `${lastDeltaSec <= 0 ? '' : '+'}${lastDeltaSec.toFixed(2)}s`;
-            dom.hudTarget.className = 'timer-val ' + (lastDeltaSec <= 0 ? 'delta-fast' : 'delta-slow');
-          } else {
-            dom.hudTarget.textContent = theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--:--.---';
-            dom.hudTarget.className = 'timer-val target';
-          }
-          dom.hudRow4Lbl.style.display = 'none';
-          dom.hudRow4Val.style.display = 'none';
+            dom.hudRow3Lbl.textContent = 'CORNER PB';
+            dom.hudTarget.textContent = isFinite(cornerBestTime) ? formatTime(cornerBestTime) : '--:--.---';
+            dom.hudTarget.className = 'timer-val best';
 
-          // Sector Pills with Purple (Best) / Green / Yellow splits
-          const secEls = [dom.sec1, dom.sec2, dom.sec3];
-          for (let s = 0; s < 3; s++) {
-            const val = playerCar.currSectors[s];
-            const isCurr = (s === 0 && u < 0.333) || (s === 1 && u >= 0.333 && u < 0.666) || (s === 2 && u >= 0.666);
-            if (val !== null) {
-              const isPurple = Math.abs(val - playerBestSectors[s]) < 0.002;
-              secEls[s].className = 'sector-pill ' + (isPurple ? 'purple' : 'yellow');
-              secEls[s].textContent = `S${s + 1} ${val.toFixed(1)}`;
-            } else {
-              secEls[s].className = 'sector-pill' + (isCurr ? ' active' : '');
-              secEls[s].textContent = `S${s + 1}`;
-            }
-          }
-
-          // Practice Lap History Log (only rebuild DOM when log changes)
-          const pKey = 'P:' + practiceLapLog.length + ':' + (theoreticalBenchmark ? theoreticalBenchmark.totalT.toFixed(2) : '');
-          if (pKey !== lastStandingsKey) {
-            lastStandingsKey = pKey;
-            if (practiceLapLog.length === 0) {
-              dom.standingsList.innerHTML =
-                `<div class="standings-row is-player"><span class="st-name">CLEAN AIR • SOLO QUALIFYING</span></div>` +
-                `<div class="standings-row"><span class="st-name" style="color:#94a3b8;">TARGET: ${theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--'}</span></div>`;
-            } else {
+            const cKey = 'C:' + cornerDrillIdx + ':' + cornerAttempts.length + ':' + (isFinite(cornerBestTime) ? cornerBestTime.toFixed(3) : '');
+            if (cKey !== lastStandingsKey) {
+              lastStandingsKey = cKey;
               let html = '';
-              for (const entry of practiceLapLog) {
-                html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
-                  `<span class="st-pos">L${entry.lap}</span>` +
-                  `<span class="st-name">${formatTime(entry.time)}</span>` +
-                  `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - playerCar.bestLapTime).toFixed(2) + 's'}</span>` +
-                  `</div>`;
+              if (isFinite(cornerBestTime)) {
+                html += `<div class="fastest-lap-box"><span>★ FASTEST ${drill.name}</span><span>${formatTime(cornerBestTime)}</span></div>`;
+              }
+              if (cornerAttempts.length === 0) {
+                html += `<div class="standings-row is-player"><span class="st-name">CORNER DRILL • AUTO-LOOPS AFTER EXIT</span></div>`;
+              } else {
+                for (const entry of cornerAttempts) {
+                  html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
+                    `<span class="st-pos">#${entry.attempt}</span>` +
+                    `<span class="st-name">${formatTime(entry.time)}</span>` +
+                    `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - cornerBestTime).toFixed(2) + 's'}</span>` +
+                    `</div>`;
+                }
+              }
+              dom.standingsList.innerHTML = html;
+            }
+          } else {
+            dom.hudPos.className = 'pos-badge practice-tag';
+            dom.hudPos.textContent = 'PRACTICE';
+            dom.hudLap.textContent = `LAP ${playerCar.lap} • SOLO`;
+
+            dom.hudRow3Lbl.textContent = hasPlayerBestTrace ? 'DELTA PB' : 'DELTA TGT';
+            if (lastDeltaSec !== null) {
+              dom.hudTarget.textContent = `${lastDeltaSec <= 0 ? '' : '+'}${lastDeltaSec.toFixed(2)}s`;
+              dom.hudTarget.className = 'timer-val ' + (lastDeltaSec <= 0 ? 'delta-fast' : 'delta-slow');
+            } else {
+              dom.hudTarget.textContent = theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--:--.---';
+              dom.hudTarget.className = 'timer-val target';
+            }
+
+            // Sector Pills with Purple (Best) / Green / Yellow splits
+            const secEls = [dom.sec1, dom.sec2, dom.sec3];
+            for (let s = 0; s < 3; s++) {
+              const val = playerCar.currSectors[s];
+              const isCurr = (s === 0 && u < 0.333) || (s === 1 && u >= 0.333 && u < 0.666) || (s === 2 && u >= 0.666);
+              if (val !== null) {
+                const isPurple = Math.abs(val - playerBestSectors[s]) < 0.002;
+                secEls[s].className = 'sector-pill ' + (isPurple ? 'purple' : 'yellow');
+                secEls[s].textContent = `S${s + 1} ${val.toFixed(1)}`;
+              } else {
+                secEls[s].className = 'sector-pill' + (isCurr ? ' active' : '');
+                secEls[s].textContent = `S${s + 1}`;
+              }
+            }
+
+            // Practice Lap History Log: Dedicated Fastest Lap Box + ALL completed laps
+            const pKey = 'P:' + practiceLapLog.length + ':' + (isFinite(playerCar.bestLapTime) ? playerCar.bestLapTime.toFixed(3) : '') + ':' + (theoreticalBenchmark ? theoreticalBenchmark.totalT.toFixed(2) : '');
+            if (pKey !== lastStandingsKey) {
+              lastStandingsKey = pKey;
+              let html = '';
+              if (isFinite(playerCar.bestLapTime)) {
+                html += `<div class="fastest-lap-box"><span>★ FASTEST LAP</span><span>${formatTime(playerCar.bestLapTime)}</span></div>`;
+              }
+              if (practiceLapLog.length === 0) {
+                html +=
+                  `<div class="standings-row is-player"><span class="st-name">CLEAN AIR • SOLO QUALIFYING</span></div>` +
+                  `<div class="standings-row"><span class="st-name" style="color:#94a3b8;">TARGET: ${theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--'}</span></div>`;
+              } else {
+                for (const entry of practiceLapLog) {
+                  html += `<div class="standings-row${entry.isPb ? ' is-pb' : ''}">` +
+                    `<span class="st-pos">L${entry.lap}</span>` +
+                    `<span class="st-name">${formatTime(entry.time)}</span>` +
+                    `<span class="st-gap">${entry.isPb ? 'PB' : '+' + (entry.time - playerCar.bestLapTime).toFixed(2) + 's'}</span>` +
+                    `</div>`;
+                }
               }
               dom.standingsList.innerHTML = html;
             }
           }
+          dom.hudRow4Lbl.style.display = 'none';
+          dom.hudRow4Val.style.display = 'none';
         } else {
           // Grand Prix 10-Car Leaderboard
           const sorted = [...cars].sort((a, b) => b.totalDistance - a.totalDistance);
@@ -6272,6 +6524,7 @@
         }
         dom.pillEng.classList.toggle('show', playerCar.engineBrakingForce > 2.2);
         dom.pillWarn.classList.toggle('show', playerCar.brakeLimitWarning && playerCar.lockupAmount <= 0.25);
+        if (dom.pillAqua) dom.pillAqua.classList.toggle('show', !!playerCar.aquaplaning);
         dom.pillLockup.classList.toggle('show', playerCar.lockupAmount > 0.25);
         dom.pillSpin.classList.toggle('show', Math.abs(playerCar.spinImpulse) > 0.75);
 
@@ -6657,13 +6910,48 @@
         }
       }
 
+      function setCornerDrill(idx) {
+        cornerDrillIdx = idx;
+        cornerBestTime = Infinity;
+        cornerBestFrames = [];
+        cornerAttempts = [];
+        ghostCurrFrames = [];
+        ghostBestFrames = [];
+        lastStandingsKey = '';
+        if (dom.selCornerMode) dom.selCornerMode.value = String(idx);
+        if (dom.btnCorner) {
+          dom.btnCorner.textContent = idx >= 0 ? `CORNER: ${CORNER_DRILLS[idx].name}` : 'CORNER: FULL LAP';
+          dom.btnCorner.classList.toggle('active-toggle', idx >= 0);
+        }
+        if (idx >= 0 && gameMode !== 'practice') {
+          selectGameMode('practice');
+        }
+        if (playerCar && startPhase === 'racing' && gameMode === 'practice') {
+          if (idx >= 0) playerCar.placeOnCornerDrill(idx);
+          else playerCar.placeOnGrid();
+        }
+      }
+
+      function cycleCornerDrill() {
+        const next = cornerDrillIdx >= CORNER_DRILLS.length - 1 ? -1 : cornerDrillIdx + 1;
+        setCornerDrill(next);
+      }
+
       function applyModeToGrid() {
         const isPractice = gameMode === 'practice';
         cars.forEach(c => {
           c.visual.root.visible = isPractice ? c.isPlayer : true;
-          c.placeOnGrid();
+          if (isPractice && c.isPlayer && cornerDrillIdx >= 0) {
+            c.placeOnCornerDrill(cornerDrillIdx);
+          } else {
+            c.placeOnGrid();
+          }
         });
         practiceLapLog = [];
+        cornerBestTime = Infinity;
+        cornerBestFrames = [];
+        cornerAttempts = [];
+        lastStandingsKey = '';
         playerBestTimeAtIdx.fill(0);
         playerCurrTimeAtIdx.fill(0);
         playerLastTimeAtIdx.fill(0);
@@ -6776,6 +7064,11 @@
         dom.btnOpenTel = document.getElementById('btn-open-tel');
         dom.btnPause = document.getElementById('btn-pause');
         dom.btnMenu = document.getElementById('btn-menu');
+        dom.btnWeather = document.getElementById('btn-weather');
+        dom.btnCorner = document.getElementById('btn-corner');
+        dom.btnModalDry = document.getElementById('btn-modal-dry');
+        dom.btnModalWet = document.getElementById('btn-modal-wet');
+        dom.selCornerMode = document.getElementById('sel-corner-mode');
         dom.btnLine = document.getElementById('btn-line');
         dom.btnPhone = document.getElementById('btn-phone');
         dom.btnCam = document.getElementById('btn-cam');
@@ -6847,6 +7140,7 @@
         dom.pillSlip = document.getElementById('pill-slip');
         dom.pillEng = document.getElementById('pill-eng');
         dom.pillWarn = document.getElementById('pill-warn');
+        dom.pillAqua = document.getElementById('pill-aqua');
         dom.pillLockup = document.getElementById('pill-lockup');
         dom.pillSpin = document.getElementById('pill-spin');
 
@@ -6942,6 +7236,15 @@
 
         if (dom.btnPause) dom.btnPause.addEventListener('click', () => togglePauseTelemetry());
         if (dom.btnMenu) dom.btnMenu.addEventListener('click', openMenu);
+        if (dom.btnWeather) dom.btnWeather.addEventListener('click', () => setWeatherMode(weatherMode === 'dry' ? 'wet' : 'dry'));
+        if (dom.btnCorner) dom.btnCorner.addEventListener('click', cycleCornerDrill);
+        if (dom.btnModalDry) dom.btnModalDry.addEventListener('click', () => setWeatherMode('dry'));
+        if (dom.btnModalWet) dom.btnModalWet.addEventListener('click', () => setWeatherMode('wet'));
+        if (dom.selCornerMode) {
+          dom.selCornerMode.addEventListener('change', (e) => {
+            setCornerDrill(parseInt(e.target.value, 10));
+          });
+        }
         if (dom.btnLine) dom.btnLine.addEventListener('click', () => setRacingLineVisible(!showRacingLine));
         if (dom.btnTelResume) dom.btnTelResume.addEventListener('click', () => togglePauseTelemetry(false));
         if (dom.btnTelMenu) dom.btnTelMenu.addEventListener('click', openMenu);
@@ -7054,6 +7357,7 @@
           updateGhostCar(dt);
           updateBlobShadows();
           updateSmoke(dt);
+          updateRain(dt);
           updateCamera(dt);
           updateAudio(dt);
         }
