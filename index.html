@@ -2745,8 +2745,8 @@
       const TOTAL_LAPS = 5;
       const TRACK_SAMPLES = 960;
       const START_FINISH_IDX = 2;
-      const ROAD_HALF_WIDTH = 8.0;
-      const KERB_WIDTH = 1.9;
+      const ROAD_HALF_WIDTH = 7.0;
+      const KERB_WIDTH = 1.5;
       const TARGET_LENGTH_METERS = 7004.0;
       const GRAVITY = 9.81;
       const F1_MAX_WHEEL_RAD = 155 * (Math.PI / 180);
@@ -4048,10 +4048,11 @@
           new THREE.Matrix4().makeBasis(sfFrame.right, sfFrame.normal, sfFrame.tan.clone().negate())
         );
 
+        const sfTileW = (ROAD_HALF_WIDTH * 2 - 1.0) / 10;
         for (let r = 0; r < 2; r++) {
           for (let col = 0; col < 10; col++) {
-            const tile = new THREE.BoxGeometry(1.4, 0.03, 1.0);
-            const localX = -ROAD_HALF_WIDTH + 0.9 + col * 1.44;
+            const tile = new THREE.BoxGeometry(sfTileW * 0.96, 0.03, 1.0);
+            const localX = -ROAD_HALF_WIDTH + 0.5 + (col + 0.5) * sfTileW;
             const localZ = (r - 0.5) * 1.05;
             const pos = sfFrame.pos.clone()
               .addScaledVector(sfFrame.right, localX)
@@ -4093,8 +4094,8 @@
 
         for (let i = 0; i < TRACK_SAMPLES; i += 4) {
           const f = trackFrames[i];
-          const leftDist = f.gravelLeft ? ROAD_HALF_WIDTH + 19.6 : (f.runoffLeft ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
-          const rightDist = f.gravelRight ? ROAD_HALF_WIDTH + 19.6 : (f.runoffRight ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
+          const leftDist = f.gravelLeft ? ROAD_HALF_WIDTH + 19.6 : (f.runoffLeft ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.5);
+          const rightDist = f.gravelRight ? ROAD_HALF_WIDTH + 19.6 : (f.runoffRight ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.5);
 
           for (const side of [-1, 1]) {
             const dist = side === -1 ? leftDist : rightDist;
