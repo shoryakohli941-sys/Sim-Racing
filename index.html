@@ -1939,39 +1939,17 @@
     </div>
   </div>
 
-  <!-- Start / Mode Select / Finish Modal -->
+  <!-- Start / Practice Setup Modal -->
   <div id="overlay-modal">
     <div class="modal-card">
-      <div class="modal-badge">BELGIAN GRAND PRIX • TV + GYRO PHONE SIM</div>
+      <div class="modal-badge">SPA-FRANCORCHAMPS • SOLO QUALIFYING &amp; CORNER PRACTICE</div>
       <div class="modal-title" id="modal-title">CIRCUIT DE SPA-FRANCORCHAMPS</div>
       <div class="modal-desc" id="modal-desc">
-        Choose a 5-Lap Grand Prix with authentic 5-red-lights launch or Solo Qualifying Practice to master Spa's racing line and braking zones.
-      </div>
-
-      <!-- Mode Selector: Grand Prix vs Solo Practice / Qualifying -->
-      <div class="mode-selector">
-        <div class="mode-card active-gp" id="mode-card-gp">
-          <div class="mode-card-title">
-            <span>GRAND PRIX RACE</span>
-            <span class="mode-tag gp">5 LAPS • 10 CARS</span>
-          </div>
-          <div class="mode-card-sub">
-            Full 10-car F1 grid, authentic 5-red-lights standing start (hold brake &amp; rev, +5s jump-start penalty), AI racecraft &amp; slipstream.
-          </div>
-        </div>
-        <div class="mode-card" id="mode-card-practice">
-          <div class="mode-card-title">
-            <span>PRACTICE / QUALIFYING</span>
-            <span class="mode-tag pr">SOLO • UNLIMITED</span>
-          </div>
-          <div class="mode-card-sub">
-            Empty track in clean air, dynamic braking-zone racing line guide, live real-time delta to PB/target, sector splits &amp; lap log.
-          </div>
-        </div>
+        Master all 7,004m of Spa-Francorchamps in clean air—chase your Lap 2+ Ghost Car, drill individual corners, or test wet-weather aquaplaning.
       </div>
 
       <!-- Weather & Corner Practice Quick Setup -->
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:7px 12px; margin-bottom:10px; font-family:'Chakra Petch',sans-serif; font-size:0.74rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:9px 12px; margin-bottom:10px; font-family:'Chakra Petch',sans-serif; font-size:0.76rem;">
         <div style="display:flex; align-items:center; gap:6px;">
           <span style="color:#94a3b8;font-weight:700;">WEATHER:</span>
           <button type="button" class="hud-btn active-toggle" id="btn-modal-dry">DRY</button>
@@ -2001,7 +1979,7 @@
             <span class="pair-pill" id="pair-status-pill">INITIALIZING...</span>
           </div>
           <div class="pair-sub">
-            Scan with your phone camera, hold horizontally, and tap <b>Connect &amp; Calibrate</b>. Features gimbal-free 1:1 ±50° wrist-to-F1-rack gyro steering, dedicated <b>AUTO / MAN</b> toggle, <b>RST</b> track reset, and shift paddles.
+            Scan with your phone camera, hold upright, and tap <b>Connect &amp; Calibrate</b>. Features 1:1 ±52° gyro steering, <b>ZERO / INV</b>, <b>AUTO / MAN</b> toggle, and shift paddles.
           </div>
           <div class="pair-actions">
             <span class="room-chip" id="pair-room-code">ROOM: ----</span>
@@ -2024,19 +2002,19 @@
       <div id="finish-summary" style="display:none; margin-bottom:10px;"></div>
 
       <div class="controls-grid">
-        <div class="ctrl-item"><span class="kbd">W / S</span> or <span class="kbd">↑ / ↓</span> Throttle &amp; Progressive Brake (Hold S on Grid!)</div>
+        <div class="ctrl-item"><span class="kbd">W / S</span> or <span class="kbd">↑ / ↓</span> Throttle &amp; Progressive Brake</div>
         <div class="ctrl-item"><span class="kbd">A / D</span> or <span class="kbd">← / →</span> Speed-Sensitive Steering</div>
         <div class="ctrl-item"><span class="kbd">Q</span> Manual Downshift + Engine Brake (works in Auto!)</div>
         <div class="ctrl-item"><span class="kbd">F</span> or <span class="kbd">SHIFT</span> ERS Overtake Boost</div>
         <div class="ctrl-item"><span class="kbd">C</span> Cam: Chase / T-Cam / Helmet POV / Nose</div>
         <div class="ctrl-item"><span class="kbd">M</span> Auto / Manual (<span class="kbd">E</span> Up / <span class="kbd">Q</span> Down) • <span class="kbd">L</span> Racing Line</div>
         <div class="ctrl-item"><span class="kbd">SPACE</span> Full Lock Brake • <span class="kbd">R</span> Reset on Racing Line</div>
-        <div class="ctrl-item"><span class="kbd">P</span> Pause &amp; Telemetry • <span class="kbd">ESC</span> Mode / Menu</div>
+        <div class="ctrl-item"><span class="kbd">P</span> Pause &amp; Telemetry • <span class="kbd">ESC</span> Menu</div>
       </div>
 
       <div style="display:flex; gap:10px;">
-        <button type="button" class="start-btn" id="btn-open-tel" style="display:none; background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 8px 24px rgba(56,189,248,0.3);" onclick="window.__spaOpenTelemetry && window.__spaOpenTelemetry()">RACE TELEMETRY</button>
-        <button type="button" class="start-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START GRAND PRIX</button>
+        <button type="button" class="start-btn" id="btn-open-tel" style="display:none; background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 8px 24px rgba(56,189,248,0.3);" onclick="window.__spaOpenTelemetry && window.__spaOpenTelemetry()">TELEMETRY</button>
+        <button type="button" class="start-btn practice-btn" id="btn-start" onclick="window.__spaStartRace && window.__spaStartRace()">START PRACTICE</button>
       </div>
     </div>
   </div>
@@ -3382,11 +3360,11 @@
         const canvas = document.getElementById('game-canvas');
         renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: false,
+          antialias: true,
           powerPreference: 'high-performance',
           stencil: false
         });
-        renderer.setPixelRatio(1.0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = false;
 
@@ -3396,10 +3374,10 @@
 
         camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 1400);
 
-        hemiLightRef = new THREE.HemisphereLight(0xdbeafe, 0x2e4c2b, 0.82);
+        hemiLightRef = new THREE.HemisphereLight(0xdbeafe, 0x2e4c2b, 0.86);
         scene.add(hemiLightRef);
 
-        sunLightRef = new THREE.DirectionalLight(0xfff6e5, 1.05);
+        sunLightRef = new THREE.DirectionalLight(0xfff6e5, 1.12);
         sunLightRef.position.set(280, 420, 180);
         scene.add(sunLightRef);
 
@@ -3451,9 +3429,15 @@
           scene.background.setHex(isWet ? 0x475569 : 0x88b4dc);
           if (scene.fog) scene.fog.color.setHex(isWet ? 0x526275 : 0x9fc2e0);
         }
-        if (hemiLightRef) hemiLightRef.intensity = isWet ? 0.58 : 0.82;
-        if (sunLightRef) sunLightRef.intensity = isWet ? 0.42 : 1.05;
-        if (roadLambertMatRef) roadLambertMatRef.color.setHex(isWet ? 0x7a8899 : 0xffffff);
+        if (hemiLightRef) hemiLightRef.intensity = isWet ? 0.62 : 0.86;
+        if (sunLightRef) sunLightRef.intensity = isWet ? 0.50 : 1.12;
+        if (roadLambertMatRef) {
+          roadLambertMatRef.color.setHex(isWet ? 0x7a8899 : 0xffffff);
+          if (roadLambertMatRef.shininess !== undefined) {
+            roadLambertMatRef.shininess = isWet ? 85 : 16;
+            roadLambertMatRef.specular.setHex(isWet ? 0x94a3b8 : 0x222833);
+          }
+        }
         if (roadBasicMatRef) roadBasicMatRef.color.setHex(isWet ? 0x6b7787 : 0xffffff);
         if (rainSystem) rainSystem.visible = isWet;
         if (dom.btnWeather) {
@@ -3465,10 +3449,10 @@
       }
 
       const isSmartTvBrowser = /Tizen|Web0S|webOS|SMART-TV|BRAVIA|AFT[A-Z0-9]|Android TV|Chromecast|HbbTV|NetCast/i.test(navigator.userAgent || '');
-      let tvMode = isSmartTvBrowser ? 'lite' : 'auto'; // 'auto' | 'lite' | 'full'
+      let tvMode = isSmartTvBrowser ? 'lite' : 'full'; // 'auto' | 'lite' | 'full'
       let tvLiteActive = isSmartTvBrowser;
       let tvLowFpsStreak = 0;
-      let tvTargetMaxW = isSmartTvBrowser ? 854 : 1280;
+      let tvTargetMaxW = isSmartTvBrowser ? 854 : 1920;
       const tvMaterialPairs = []; // [{ mesh, lambertMat, basicMat }]
 
       function registerTvMaterial(mesh, lambertMat, basicMat) {
@@ -3508,7 +3492,8 @@
         const bufH = Math.max(200, Math.round(winH * scale));
 
         if (renderer) {
-          renderer.setPixelRatio(1.0);
+          const dpr = tvMode === 'full' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1.0;
+          renderer.setPixelRatio(dpr);
           renderer.setSize(bufW, bufH, false);
         }
         if (camera) {
@@ -3951,7 +3936,7 @@
         const cx = (trackBounds.minX + trackBounds.maxX) * 0.5;
         const cz = (trackBounds.minZ + trackBounds.maxZ) * 0.5;
 
-        const terrainGeo = new THREE.PlaneGeometry(width, depth, 64, 64);
+        const terrainGeo = new THREE.PlaneGeometry(width, depth, 96, 96);
         terrainGeo.rotateX(-Math.PI / 2);
         const tPos = terrainGeo.attributes.position;
         for (let i = 0; i < tPos.count; i++) {
@@ -3972,8 +3957,11 @@
 
         const roadGeo = buildRibbonGeometry(() => -ROAD_HALF_WIDTH, () => ROAD_HALF_WIDTH, 0.12, null, 1);
         const asphaltTex = createAsphaltTexture();
-        roadLambertMatRef = new THREE.MeshLambertMaterial({
+        asphaltTex.anisotropy = 8;
+        roadLambertMatRef = new THREE.MeshPhongMaterial({
           map: asphaltTex,
+          shininess: 16,
+          specular: 0x222833,
           polygonOffset: true,
           polygonOffsetFactor: -4,
           polygonOffsetUnits: -4
@@ -4277,7 +4265,7 @@
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-        for (let i = 0; i < 360 && treeMatrices.length < 180; i++) {
+        for (let i = 0; i < 650 && treeMatrices.length < 340; i++) {
           const f = trackFrames[Math.floor(rand() * TRACK_SAMPLES)];
           const side = rand() > 0.5 ? 1 : -1;
           const dist = 34 + rand() * 145;
@@ -4414,14 +4402,17 @@
           { geo: new THREE.BoxGeometry(0.11, 0.22, 0.09), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 0.34, 2.32) }
         ];
 
-        root.add(new THREE.Mesh(mergeColoredGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true })));
+        root.add(new THREE.Mesh(
+          mergeColoredGeometries(parts),
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 68, specular: 0x475569 })
+        ));
 
         const helmetMesh = new THREE.Mesh(
           mergeColoredGeometries([
-            { geo: new THREE.SphereGeometry(0.18, 10, 8), color: spec.helmet },
+            { geo: new THREE.SphereGeometry(0.18, 12, 10), color: spec.helmet },
             { geo: new THREE.BoxGeometry(0.26, 0.09, 0.14), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 0.02, -0.11) }
           ]),
-          new THREE.MeshLambertMaterial({ vertexColors: true })
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 110, specular: 0x94a3b8 })
         );
         helmetMesh.position.set(0, 0.76, -0.02);
         root.add(helmetMesh);
@@ -6572,8 +6563,9 @@
       // 15. MODE SELECTION, RACE LIFECYCLE, EVENTS & MAIN 60 FPS LOOP
       // =======================================================================
       function spawnCars() {
-        cars = F1_TEAMS.map((spec, idx) => new RaceCar(spec, idx));
-        playerCar = cars.find(c => c.isPlayer);
+        const playerSpec = F1_TEAMS.find(spec => spec.isPlayer) || F1_TEAMS[F1_TEAMS.length - 1];
+        playerCar = new RaceCar(playerSpec, 0);
+        cars = [playerCar];
         initGhostCar();
       }
 
@@ -6986,8 +6978,8 @@
         if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
         setStartLightsVisual(0, false);
         dom.modalTitle.textContent = 'CIRCUIT DE SPA-FRANCORCHAMPS';
-        dom.modalDesc.textContent = 'Choose a 5-Lap Grand Prix with authentic 5-red-lights launch or Solo Qualifying Practice to master Spa\'s racing line and braking zones.';
-        selectGameMode(gameMode);
+        dom.modalDesc.textContent = 'Master all 7,004m of Spa-Francorchamps in clean air—chase your Lap 2+ Ghost Car, drill individual corners, or test wet-weather aquaplaning.';
+        selectGameMode('practice');
         dom.overlayModal.classList.remove('hidden');
       }
 
@@ -7383,7 +7375,7 @@
         try {
           cacheDom();
           buildShiftLeds();
-          selectGameMode('gp');
+          selectGameMode('practice');
           initPhoneHostPairing();
           initRendererAndScene();
           buildSpaTrackSpline();
@@ -7417,4 +7409,4 @@
     })();
   </script>
 </body>
-</html>
+</html>    
