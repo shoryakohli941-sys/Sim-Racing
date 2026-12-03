@@ -691,6 +691,16 @@
     .shift-led.on-green { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
     .shift-led.on-red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
     .shift-led.on-blue { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .lock-led {
+      width: 6px;
+      height: 7px;
+      border-radius: 2px;
+      background: rgba(51, 65, 85, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .lock-led.l1 { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; border-color: #fde68a; }
+    .lock-led.l2 { background: #f97316; box-shadow: 0 0 8px #f97316; border-color: #fed7aa; }
+    .lock-led.l3 { background: #ef4444; box-shadow: 0 0 11px #ef4444; border-color: #ffffff; }
 
     .tach-wrap {
       position: relative;
@@ -873,6 +883,13 @@
       margin-bottom: 10px;
     }
 
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
     .mode-card {
       background: rgba(9, 14, 26, 0.85);
       border: 2px solid rgba(148, 163, 184, 0.22);
@@ -899,6 +916,12 @@
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
     }
 
+    .mode-card.active-mp {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(9, 14, 26, 0.94));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.24);
+    }
+
     .mode-card-title {
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.92rem;
@@ -921,11 +944,45 @@
 
     .mode-tag.gp { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
     .mode-tag.pr { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+    .mode-tag.mp { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
 
     .mode-card-sub {
       font-size: 0.72rem;
       color: #94a3b8;
       line-height: 1.35;
+    }
+
+    #mp-setup-box {
+      display: none;
+      background: rgba(9, 14, 26, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.76rem;
+    }
+    #mp-setup-box.show { display: block; }
+    .mp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mp-input {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      width: 92px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-align: center;
     }
 
     /* TV + Phone Pairing Box */
@@ -1131,14 +1188,14 @@
     }
 
     .tel-card {
-      width: min(860px, 96vw);
-      max-height: 92vh;
+      width: min(980px, 97vw);
+      max-height: 94vh;
       overflow-y: auto;
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(7, 11, 22, 0.99) 100%);
       border: 1px solid rgba(56, 189, 248, 0.38);
       border-top: 3px solid #38bdf8;
       border-radius: 16px;
-      padding: 16px 20px;
+      padding: 15px 18px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
       font-family: 'Chakra Petch', sans-serif;
     }
@@ -1151,7 +1208,7 @@
       gap: 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.2);
       padding-bottom: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tel-title-wrap {
@@ -1168,7 +1225,7 @@
     }
 
     .tel-title {
-      font-size: 1.35rem;
+      font-size: 1.28rem;
       font-weight: 700;
       color: #f8fafc;
       letter-spacing: 0.8px;
@@ -1177,13 +1234,57 @@
     .tel-ref-toggle {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tel-laps-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 6px 8px;
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 9px;
+    }
+
+    .tel-laps-lbl {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 1px;
+      margin-right: 4px;
+    }
+
+    .tel-lap-pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tel-lap-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .tel-lap-pill.is-pb {
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #e9d5ff;
     }
 
     .tel-summary-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tel-stat-box {
@@ -1194,42 +1295,127 @@
     }
 
     .tel-stat-lbl {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: #94a3b8;
       letter-spacing: 0.8px;
       font-weight: 700;
     }
 
     .tel-stat-val {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: #f8fafc;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
 
-    .tel-zones-title {
+    .tel-sectors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tel-sector-card {
+      background: rgba(9, 14, 26, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .tel-sector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .tel-sector-name {
       font-size: 0.72rem;
       font-weight: 700;
       color: #94a3b8;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
+      letter-spacing: 0.8px;
+    }
+
+    .tel-sector-time {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-sector-delta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+    .tel-sector-delta.gain { color: #4ade80; }
+    .tel-sector-delta.loss { color: #f87171; }
+    .tel-sector-delta.purple { color: #c084fc; }
+
+    .tel-mini-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .tel-mini-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      padding: 4px 5px;
+      text-align: center;
+    }
+    .tel-mini-box.gain { border-color: rgba(74, 222, 128, 0.55); background: rgba(22, 163, 74, 0.14); }
+    .tel-mini-box.loss { border-color: rgba(248, 113, 113, 0.5); background: rgba(220, 38, 38, 0.14); }
+    .tel-mini-box.purple { border-color: rgba(192, 132, 252, 0.7); background: rgba(168, 85, 247, 0.18); }
+
+    .tel-mini-lbl {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tel-mini-val {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-mini-sub {
+      font-size: 0.56rem;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-zones-title {
+      font-size: 0.70rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.9px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .tel-zones-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .tel-zone-card {
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 8px;
-      padding: 6px 6px;
+      padding: 5px 5px;
       text-align: center;
     }
 
@@ -1244,7 +1430,7 @@
     }
 
     .tel-zone-name {
-      font-size: 0.62rem;
+      font-size: 0.60rem;
       font-weight: 700;
       color: #cbd5e1;
       white-space: nowrap;
@@ -1253,7 +1439,7 @@
     }
 
     .tel-zone-delta {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
@@ -1263,7 +1449,7 @@
     .tel-zone-card.loss .tel-zone-delta { color: #f87171; }
 
     .tel-zone-min {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       color: #94a3b8;
       margin-top: 1px;
     }
@@ -1273,23 +1459,65 @@
       border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 10px;
       padding: 8px 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     #tel-speed-canvas {
       width: 100%;
-      height: 165px;
+      height: 145px;
       display: block;
     }
+
+    #tel-input-canvas {
+      width: 100%;
+      height: 118px;
+      display: block;
+    }
+
+    .tel-table-wrap {
+      background: rgba(6, 10, 19, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .tel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.70rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-table th {
+      text-align: left;
+      color: #94a3b8;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      letter-spacing: 0.5px;
+    }
+
+    .tel-table td {
+      padding: 5px 6px;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .tel-table tr.clickable { cursor: pointer; }
+    .tel-table tr.clickable:hover { background: rgba(56, 189, 248, 0.1); }
+    .tel-table tr.selected { background: rgba(56, 189, 248, 0.18); }
 
     .tel-notes {
       background: rgba(14, 165, 233, 0.1);
       border-left: 3px solid #38bdf8;
       border-radius: 6px;
       padding: 7px 11px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: #e2e8f0;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       line-height: 1.4;
     }
 
@@ -1494,6 +1722,19 @@
     .ctrl-led.g { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
     .ctrl-led.r { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
     .ctrl-led.b { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+    .ctrl-lock-led {
+      flex: 1;
+      max-width: 11px;
+      height: 7px;
+      border-radius: 2px;
+      background: rgba(51, 65, 85, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: background 0.05s, box-shadow 0.05s;
+    }
+    .ctrl-lock-led.l1 { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; border-color: #fbbf24; }
+    .ctrl-lock-led.l2 { background: #f97316; box-shadow: 0 0 8px #f97316; border-color: #fb923c; }
+    .ctrl-lock-led.l3 { background: #ef4444; box-shadow: 0 0 11px #ef4444; border-color: #fca5a5; }
 
     .ctrl-gear-wrap {
       display: flex;
@@ -1942,10 +2183,55 @@
   <!-- Start / Practice Setup Modal -->
   <div id="overlay-modal">
     <div class="modal-card">
-      <div class="modal-badge">SPA-FRANCORCHAMPS • SOLO QUALIFYING &amp; CORNER PRACTICE</div>
+      <div class="modal-badge">SPA-FRANCORCHAMPS • SOLO PRACTICE &amp; 1v1 ONLINE DUEL</div>
       <div class="modal-title" id="modal-title">CIRCUIT DE SPA-FRANCORCHAMPS</div>
       <div class="modal-desc" id="modal-desc">
-        Master all 7,004m of Spa-Francorchamps in clean air—chase your Lap 2+ Ghost Car, drill individual corners, or test wet-weather aquaplaning.
+        Choose Solo Practice (Ghost Car &amp; corner drills) or 1v1 Online Duel to race a friend PC-to-PC with side-by-side P1 starts &amp; wheel-to-wheel collisions.
+      </div>
+
+      <!-- Mode Selector: Solo Practice vs 1v1 Online Duel -->
+      <div class="mode-grid">
+        <button type="button" class="mode-card active-practice" id="mode-card-practice">
+          <div class="mode-card-title">
+            <span>SOLO PRACTICE</span>
+            <span class="mode-tag pr">GHOST + DRILLS</span>
+          </div>
+          <div class="mode-card-sub">Clean air 7,004m qualifying, Lap 2+ PB Ghost Car &amp; corner practice.</div>
+        </button>
+        <button type="button" class="mode-card" id="mode-card-mp">
+          <div class="mode-card-title">
+            <span>1v1 ONLINE DUEL</span>
+            <span class="mode-tag mp">PC-TO-PC</span>
+          </div>
+          <div class="mode-card-sub">Race a friend live! Equal side-by-side P1 start, slipstream &amp; car-to-car collisions.</div>
+        </button>
+      </div>
+
+      <!-- 1v1 Online Lobby Panel -->
+      <div id="mp-setup-box">
+        <div class="mp-row" style="margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="color:#94a3b8;font-weight:700;">YOUR ROOM:</span>
+            <span class="room-chip" id="mp-host-code">----</span>
+            <button type="button" class="hud-btn" id="btn-mp-copy">COPY INVITE LINK</button>
+          </div>
+          <span class="pair-pill" id="mp-status-pill">READY TO HOST OR JOIN</span>
+        </div>
+        <div class="mp-row">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="color:#94a3b8;font-weight:700;">JOIN FRIEND:</span>
+            <input type="text" id="mp-join-input" class="mp-input" maxlength="6" placeholder="CODE" />
+            <button type="button" class="hud-btn active-toggle" id="btn-mp-join">JOIN</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="color:#94a3b8;font-weight:700;">LAPS:</span>
+            <select id="sel-mp-laps" style="background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:6px;padding:4px 8px;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:0.74rem;cursor:pointer;">
+              <option value="3">3 LAPS</option>
+              <option value="5" selected>5 LAPS</option>
+              <option value="10">10 LAPS</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <!-- Weather & Corner Practice Quick Setup -->
@@ -1955,7 +2241,7 @@
           <button type="button" class="hud-btn active-toggle" id="btn-modal-dry">DRY</button>
           <button type="button" class="hud-btn" id="btn-modal-wet">RAIN / WET</button>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px;" id="practice-target-wrap">
           <span style="color:#94a3b8;font-weight:700;">PRACTICE TARGET:</span>
           <select id="sel-corner-mode" style="background:#0f172a; color:#38bdf8; border:1px solid rgba(56,189,248,0.45); border-radius:6px; padding:4px 8px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:0.74rem; cursor:pointer;">
             <option value="-1">FULL 7 KM LAP</option>
@@ -2024,26 +2310,30 @@
     <div class="tel-card">
       <div class="tel-header">
         <div class="tel-title-wrap">
-          <div class="tel-badge" id="tel-sub-badge">SPA-FRANCORCHAMPS • F1 RACE ENGINEER TELEMETRY</div>
-          <div class="tel-title" id="tel-main-title">SESSION PAUSED — LAP ANALYSIS</div>
+          <div class="tel-badge" id="tel-sub-badge">SPA-FRANCORCHAMPS • ADVANCED F1 TELEMETRY &amp; LAP ANALYSIS</div>
+          <div class="tel-title" id="tel-main-title">SESSION PAUSED — PREVIOUS VS FASTEST LAP</div>
         </div>
         <div class="tel-ref-toggle">
-          <button type="button" class="hud-btn active-toggle" id="btn-tel-ref-ai">VS AI / BENCHMARK</button>
-          <button type="button" class="hud-btn" id="btn-tel-ref-pb">VS PERSONAL BEST</button>
+          <button type="button" class="hud-btn active-toggle" id="btn-tel-ref-pb">VS FASTEST LAP</button>
+          <button type="button" class="hud-btn" id="btn-tel-ref-ai">VS AI BENCHMARK</button>
         </div>
+      </div>
+
+      <div class="tel-laps-bar" id="tel-laps-bar">
+        <span class="tel-laps-lbl">SELECT LAP:</span>
       </div>
 
       <div class="tel-summary-grid">
         <div class="tel-stat-box">
-          <div class="tel-stat-lbl" id="tel-lbl-lap">ANALYZED LAP</div>
+          <div class="tel-stat-lbl" id="tel-lbl-lap">PREVIOUS LAP</div>
           <div class="tel-stat-val" id="tel-val-lap">--:--.---</div>
         </div>
         <div class="tel-stat-box">
-          <div class="tel-stat-lbl" id="tel-lbl-ref">REFERENCE LAP</div>
+          <div class="tel-stat-lbl" id="tel-lbl-ref">FASTEST LAP (PB)</div>
           <div class="tel-stat-val" id="tel-val-ref" style="color:#c084fc;">--:--.---</div>
         </div>
         <div class="tel-stat-box">
-          <div class="tel-stat-lbl">KEMMEL SPEED TRAP</div>
+          <div class="tel-stat-lbl">SPEED TRAP / AVG THR</div>
           <div class="tel-stat-val" id="tel-val-trap" style="color:#38bdf8;">--- km/h</div>
         </div>
         <div class="tel-stat-box">
@@ -2053,21 +2343,60 @@
       </div>
 
       <div class="tel-zones-title">
-        <span>CORNER-BY-CORNER TIME DELTA (GREEN = GAINED • RED = LOST)</span>
+        <span>SECTORS &amp; MINI-SECTORS (TIME • DELTA VS FASTEST • GEAR RANGE • AVG THR / BRK)</span>
+        <span>PURPLE = BEST MINI-SECTOR • GREEN = GAIN • RED = LOSS</span>
+      </div>
+      <div class="tel-sectors-grid" id="tel-sectors-grid"></div>
+
+      <div class="tel-zones-title">
+        <span>CORNER-BY-CORNER TIME DELTA</span>
         <span id="tel-zones-hint">APEX MIN SPEED IN KM/H</span>
       </div>
       <div class="tel-zones-grid" id="tel-zones-grid"></div>
 
       <div class="tel-chart-wrap">
         <div class="tel-zones-title" style="margin-bottom:4px;">
-          <span>SPEED TRACE COMPARISON (0% → 100% LAP DISTANCE)</span>
-          <span><b style="color:#38bdf8;">━ YOUR LAP</b> &nbsp; <b style="color:#c084fc;">┅ REFERENCE</b></span>
+          <span>SPEED (KM/H) &amp; GEAR (G1–G7) TRACE (0% → 100% LAP)</span>
+          <span><b style="color:#38bdf8;">━ ANALYZED SPEED</b> &nbsp; <b style="color:#c084fc;">┅ REF SPEED</b> &nbsp; <b style="color:#fbbf24;">━ GEAR</b></span>
         </div>
-        <canvas id="tel-speed-canvas" width="800" height="165"></canvas>
+        <canvas id="tel-speed-canvas" width="920" height="145"></canvas>
+      </div>
+
+      <div class="tel-chart-wrap">
+        <div class="tel-zones-title" style="margin-bottom:4px;">
+          <span>ACCELERATOR, BRAKE &amp; STEERING TRACE</span>
+          <span><b style="color:#22c55e;">━ THROTTLE %</b> &nbsp; <b style="color:#ef4444;">━ BRAKE %</b> &nbsp; <b style="color:#f59e0b;">━ STEER</b> &nbsp; <b style="color:#94a3b8;">┅ REF THR/BRK</b></span>
+        </div>
+        <canvas id="tel-input-canvas" width="920" height="118"></canvas>
+      </div>
+
+      <div class="tel-table-wrap">
+        <div class="tel-zones-title" style="margin-bottom:4px;">
+          <span>ALL LAPS DATA LOG (CLICK ANY LAP TO INSPECT FULL TELEMETRY)</span>
+          <span id="tel-all-laps-count">0 COMPLETED LAPS</span>
+        </div>
+        <table class="tel-table">
+          <thead>
+            <tr>
+              <th>LAP</th>
+              <th>TIME</th>
+              <th>Δ BEST</th>
+              <th>S1</th>
+              <th>S2</th>
+              <th>S3</th>
+              <th>TRAP</th>
+              <th>THR %</th>
+              <th>BRK %</th>
+              <th>GEARS</th>
+              <th>LOCKUPS</th>
+            </tr>
+          </thead>
+          <tbody id="tel-all-laps-body"></tbody>
+        </table>
       </div>
 
       <div class="tel-notes" id="tel-engineer-notes">
-        Drive a lap or progress through sectors to unlock corner-by-corner speed trace &amp; braking point analysis.
+        Drive a lap or progress through sectors to unlock corner-by-corner speed trace, pedal/gear traces &amp; mini-sector analysis.
       </div>
 
       <div class="tel-actions">
@@ -2133,6 +2462,7 @@
           <div class="steer-center-mark"></div>
           <div class="steer-thumb" id="ctrl-steer-thumb"></div>
         </div>
+        <div id="ctrl-gyro-diag" style="font-size:0.56rem;color:#64748b;text-align:center;margin-top:2px;font-family:monospace;letter-spacing:0.3px;">SENSOR: WAITING...</div>
       </div>
 
       <div class="ctrl-footer">
@@ -2224,6 +2554,7 @@
           speed: document.getElementById('ctrl-speed'),
           drs: document.getElementById('ctrl-drs'),
           steerDeg: document.getElementById('ctrl-steer-deg'),
+          gyroDiag: document.getElementById('ctrl-gyro-diag'),
           steerTrack: document.getElementById('ctrl-steer-track'),
           steerThumb: document.getElementById('ctrl-steer-thumb'),
           connDot: document.getElementById('ctrl-conn-dot'),
@@ -2236,13 +2567,27 @@
         ui.roomInput.value = roomCode;
         ui.setupStatus.textContent = roomCode ? `Target TV Room: ${roomCode}` : 'Enter the 4-character Room Code from the TV screen';
 
-        // Build 15 RPM / Start-Light LEDs
+        // Build 3 outer Lockup LEDs (L) + 15 RPM LEDs + 3 outer Lockup LEDs (R)
         const ledEls = [];
+        const phoneLockLeft = [];
+        const phoneLockRight = [];
+        for (let i = 0; i < 3; i++) {
+          const l = document.createElement('div');
+          l.className = 'ctrl-lock-led';
+          ui.leds.appendChild(l);
+          phoneLockLeft.push(l);
+        }
         for (let i = 0; i < 15; i++) {
           const d = document.createElement('div');
           d.className = 'ctrl-led';
           ui.leds.appendChild(d);
           ledEls.push(d);
+        }
+        for (let i = 0; i < 3; i++) {
+          const r = document.createElement('div');
+          r.className = 'ctrl-lock-led';
+          ui.leds.appendChild(r);
+          phoneLockRight.push(r);
         }
 
         // Crisp 1:1 Linear F1 Gyro Rack Constants
@@ -2259,14 +2604,17 @@
           invertSteer = localStorage.getItem('spa_f1_inv_steer') === '1';
         } catch (_) {}
         if (ui.btnInv) ui.btnInv.classList.toggle('active', invertSteer);
-        let refSx = 0;
-        let refSy = 1;
-        let latestSx = 0;
-        let latestSy = 1;
-        let hasOrientationSample = false;
-        let needCalibrateOnNext = true;
-        let lastRawDeg = 0;
-        let lastSampleTs = 0;
+        let filtGx = 1;
+        let filtGy = 0;
+        let filtGz = 0;
+        let hasGravitySample = false;
+        let hasRefVector = false;
+        let refX = 1;                // Unit reference vector for 0° steering
+        let refY = 0;
+        let latestUx = 1;
+        let latestUy = 0;
+        let latestPlaneMag = 0;
+        let activeSensorSrc = 'WAIT';
         let steerNorm = 0;           // +1 = Left, -1 = Right
         let hitLockHaptic = false;
         let lastRumbleAt = 0;
@@ -2295,65 +2643,15 @@
           ui.connTxt.textContent = label;
         }
 
-        function getScreenOrientationAngle() {
-          if (screen.orientation && typeof screen.orientation.angle === 'number') {
-            return screen.orientation.angle;
-          }
-          if (typeof window.orientation === 'number') {
-            return window.orientation;
-          }
-          return 90;
-        }
-
-        // Full 3D W3C Z-X'-Y'' rotation matrix + screen.orientation.angle projection.
-        // Computes Earth-Up vector in canonical screen frame (+sx right, +sy up).
-        // Completely immune to gamma = ±90° gimbal flips when tilting phone past vertical.
-        function computeCanonicalScreenUp(alphaDeg, betaDeg, gammaDeg) {
-          const rad = Math.PI / 180;
-          const a = (alphaDeg || 0) * rad;
-          const b = (betaDeg || 0) * rad;
-          const g = (gammaDeg || 0) * rad;
-          const sAngle = getScreenOrientationAngle() * rad;
-
-          const ca = Math.cos(a), sa = Math.sin(a);
-          const cb = Math.cos(b), sb = Math.sin(b);
-          const cg = Math.cos(g), sg = Math.sin(g);
-
-          // Full 3x3 rotation matrix R = Rz(a) * Rx(b) * Ry(g)
-          // (row 2 extracts Earth-Up axis in device body coordinates, compass-drift free)
-          const r00 = ca * cg - sa * sb * sg;
-          const r10 = sa * cg + ca * sb * sg;
-          const r20 = -cb * sg;
-          const r21 = sb;
-          const r22 = cb * cg;
-          void r00; void r10; // kept explicit for full 3x3 matrix traceability
-
-          // Rotate device-plane gravity projection by screen.orientation.angle
-          const cs = Math.cos(sAngle);
-          const ss = Math.sin(sAngle);
-          const sx = cs * r20 - ss * r21;
-          const sy = ss * r20 + cs * r21;
-
-          return { sx, sy, sz: r22 };
-        }
-
         function calibrateZero() {
-          if (hasOrientationSample) {
-            const len = Math.hypot(latestSx, latestSy);
-            if (len > 0.15) {
-              refSx = latestSx / len;
-              refSy = latestSy / len;
-            } else {
-              refSx = 0;
-              refSy = 1;
-            }
-            needCalibrateOnNext = false;
+          // Immediately lock the user's current upright hold as exact 0° (or re-auto-detect if flat)
+          if (hasGravitySample && latestPlaneMag > 0.30) {
+            refX = latestUx;
+            refY = latestUy;
+            hasRefVector = true;
           } else {
-            refSx = 0;
-            refSy = 1;
-            needCalibrateOnNext = true;
+            hasRefVector = false;
           }
-          lastRawDeg = 0;
           steerNorm = 0;
           ctrlState.steer = 0;
           updateSteerVisual(0, false);
@@ -2368,42 +2666,74 @@
           ui.steerDeg.textContent = `${f1Deg > 0 ? '+' : ''}${f1Deg}° F1 RACK`;
         }
 
-        function processScreenUpVector(sx, sy) {
-          const mag = Math.hypot(sx, sy);
-          if (mag < 0.18) return; // Phone held nearly flat horizontally; hold steady
+        // Universal gravity steering: works on Android (+g), iOS (-g), device-frame OR screen-frame
+        // browsers, landscape-left OR landscape-right, and auto-rotate ON or OFF.
+        function processBodyGravity(nx, ny, nz, srcTag) {
+          activeSensorSrc = srcTag;
+          if (!hasGravitySample) {
+            filtGx = nx;
+            filtGy = ny;
+            filtGz = nz;
+            hasGravitySample = true;
+          } else {
+            const alpha = 0.35;
+            filtGx += (nx - filtGx) * alpha;
+            filtGy += (ny - filtGy) * alpha;
+            filtGz += (nz - filtGz) * alpha;
+          }
 
-          const ux = sx / mag;
-          const uy = sy / mag;
-          latestSx = ux;
-          latestSy = uy;
-          hasOrientationSample = true;
+          const norm = Math.hypot(filtGx, filtGy, filtGz);
+          if (norm < 0.1) return;
+          const fx = filtGx / norm;
+          const fy = filtGy / norm;
+          const fz = filtGz / norm;
+          const planeMag = Math.hypot(fx, fy);
+          latestPlaneMag = planeMag;
           gyroReady = true;
 
-          if (needCalibrateOnNext) {
-            refSx = ux;
-            refSy = uy;
-            needCalibrateOnNext = false;
-            lastRawDeg = 0;
-            lastSampleTs = performance.now();
-          }
-
-          // Signed clockwise wheel turn (+ = Right, - = Left) relative to calibrated center
-          const cross = refSx * uy - refSy * ux;
-          const dot = refSx * ux + refSy * uy;
-          const rawDeg = Math.atan2(cross, dot) * (180 / Math.PI);
-
-          // Single-frame hardware glitch rejection (cannot physically rotate >65° in <75ms)
-          const now = performance.now();
-          if (lastSampleTs > 0 && (now - lastSampleTs) < 75 && Math.abs(rawDeg - lastRawDeg) > 65) {
+          // Smoothly fade steering to exact 0° as phone is laid flat on a surface
+          const uprightBlend = Math.min(1, Math.max(0, (planeMag - 0.25) / 0.20));
+          if (uprightBlend <= 0.001) {
+            steerNorm = 0;
+            ctrlState.steer = 0;
+            hitLockHaptic = false;
+            updateSteerVisual(0, false);
+            if (ui.gyroDiag) {
+              ui.gyroDiag.textContent = `${activeSensorSrc} FLAT x:${fx.toFixed(2)} y:${fy.toFixed(2)} z:${fz.toFixed(2)} → 0.0°`;
+            }
             return;
           }
-          lastSampleTs = now;
-          lastRawDeg = rawDeg;
+
+          const ux = fx / planeMag;
+          const uy = fy / planeMag;
+          latestUx = ux;
+          latestUy = uy;
+
+          // Auto-snap reference to nearest true cardinal gravity axis on first upright sample
+          if (!hasRefVector && planeMag > 0.42) {
+            if (Math.abs(fx) >= Math.abs(fy)) {
+              refX = fx >= 0 ? 1 : -1;
+              refY = 0;
+            } else {
+              refX = 0;
+              refY = fy >= 0 ? 1 : -1;
+            }
+            hasRefVector = true;
+          }
+
+          // Signed clockwise wheel turn (+ = Right, - = Left) relative to reference axis
+          const cross = refX * uy - refY * ux;
+          const dot = refX * ux + refY * uy;
+          const rawWheelDeg = Math.atan2(cross, dot) * (180 / Math.PI);
+
+          if (ui.gyroDiag) {
+            ui.gyroDiag.textContent = `${activeSensorSrc} x:${fx.toFixed(2)} y:${fy.toFixed(2)} z:${fz.toFixed(2)} ref:(${refX.toFixed(1)},${refY.toFixed(1)}) → ${rawWheelDeg.toFixed(1)}°`;
+          }
 
           // Zero-lag 1:1 linear mapping over ±52° physical wrist turn with 2° center deadzone
-          const sign = Math.sign(rawDeg);
-          const abs = Math.abs(rawDeg);
-          const linear = Math.min(1, Math.max(0, abs - DEADZONE_DEG) / (MAX_PHONE_DEG - DEADZONE_DEG));
+          const sign = Math.sign(rawWheelDeg);
+          const abs = Math.abs(rawWheelDeg);
+          const linear = Math.min(1, Math.max(0, abs - DEADZONE_DEG) / (MAX_PHONE_DEG - DEADZONE_DEG)) * uprightBlend;
           const invMult = invertSteer ? -1 : 1;
           steerNorm = -sign * linear * invMult; // +1 = Left, -1 = Right
           ctrlState.steer = Number(steerNorm.toFixed(4));
@@ -2420,37 +2750,33 @@
 
         function onDeviceMotion(e) {
           const g = e.accelerationIncludingGravity;
-          if (!g || g.x === null || g.y === null) return;
-          const gx = g.x;
-          const gy = g.y;
-          const mag2d = Math.hypot(gx, gy);
-          if (mag2d < 3.8) return; // Phone held nearly flat horizontally; ignore sensor noise
-
-          // Project 2D device-plane gravity vector into canonical screen frame (+sx right, +sy up)
-          const sAngle = getScreenOrientationAngle() * (Math.PI / 180);
-          const cs = Math.cos(sAngle);
-          const ss = Math.sin(sAngle);
-          const sx = cs * gx - ss * gy;
-          const sy = ss * gx + cs * gy;
+          if (!g || g.x === null || g.y === null || g.z === null) return;
+          const totalG = Math.hypot(g.x, g.y, g.z);
+          if (totalG < 2.0) return;
 
           motionReady = true;
-          processScreenUpVector(sx, sy);
+          processBodyGravity(g.x / totalG, g.y / totalG, g.z / totalG, 'ACC');
         }
 
         function onDeviceOrientation(e) {
-          if (motionReady) return; // Silent fallback only when devicemotion is unavailable
+          if (motionReady) return; // Fallback only when devicemotion is unavailable
           if (e.beta === null || e.gamma === null) return;
-          const { sx, sy } = computeCanonicalScreenUp(e.alpha, e.beta, e.gamma);
-          processScreenUpVector(sx, sy);
+          const rad = Math.PI / 180;
+          const b = e.beta * rad;
+          const g = e.gamma * rad;
+          const nx = -Math.cos(b) * Math.sin(g);
+          const ny = Math.sin(b);
+          const nz = Math.cos(b) * Math.cos(g);
+          processBodyGravity(nx, ny, nz, 'ORI');
         }
 
-        // Re-center automatically if user flips between landscape-left and landscape-right
+        // Re-detect cardinal axis cleanly if user flips screen orientation
         window.addEventListener('orientationchange', () => {
-          needCalibrateOnNext = true;
+          hasRefVector = false;
         });
         if (screen.orientation && screen.orientation.addEventListener) {
           screen.orientation.addEventListener('change', () => {
-            needCalibrateOnNext = true;
+            hasRefVector = false;
           });
         }
 
@@ -2641,6 +2967,19 @@
                 }
               }
 
+              const lp = (msg.lp || 0) / 100;
+              const isLock = !!msg.lock;
+              const flashOn = (performance.now() % 130) < 65;
+              const stage = isLock ? 3 : (lp >= 0.88 ? 2 : (lp >= 0.62 ? 1 : 0));
+              for (let i = 0; i < 3; i++) {
+                // Outer-to-inner on left (2,1,0) and inner-to-outer on right (0,1,2)
+                const activeL = (2 - i) < stage;
+                const activeR = i < stage;
+                const lvl = stage === 3 && !flashOn ? 'l2' : `l${stage}`;
+                phoneLockLeft[i].className = 'ctrl-lock-led' + (activeL ? ' ' + lvl : '');
+                phoneLockRight[i].className = 'ctrl-lock-led' + (activeR ? ' ' + lvl : '');
+              }
+
               const now = performance.now();
               if (now - lastRumbleAt > 110) {
                 if (msg.lock) {
@@ -2684,8 +3023,7 @@
 
           window.addEventListener('devicemotion', onDeviceMotion, true);
           window.addEventListener('deviceorientation', onDeviceOrientation, true);
-          needCalibrateOnNext = true;
-          setTimeout(() => { needCalibrateOnNext = true; }, 250);
+          hasRefVector = false;
 
           if (navigator.wakeLock && navigator.wakeLock.request) {
             navigator.wakeLock.request('screen').catch(() => {});
@@ -2799,18 +3137,32 @@
       let gridStartPos = new THREE.Vector3();
       let gridBrakeEngaged = false;
 
-      // Practice / Qualifying Session Telemetry + Ghost Car + Race Engineer Telemetry
+      // Practice / Qualifying Session Telemetry + Ghost Car + Advanced Multi-Channel Telemetry
       let practiceLapLog = [];        // [{ lap, time, s1, s2, s3, isPb }]
+      let lapTelemetryArchive = [];   // Full per-lap telemetry archive
       let playerBestTimeAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerCurrTimeAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerLastTimeAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerBestSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerCurrSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
       let playerLastSpeedAtIdx = new Float32Array(TRACK_SAMPLES);
+
+      let playerCurrGearAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerCurrThrAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerCurrBrkAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerCurrSteerAtIdx = new Int8Array(TRACK_SAMPLES);
+      let playerCurrErsAtIdx = new Uint8Array(TRACK_SAMPLES);
+
+      let playerBestGearAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerBestThrAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerBestBrkAtIdx = new Uint8Array(TRACK_SAMPLES);
+      let playerBestSteerAtIdx = new Int8Array(TRACK_SAMPLES);
+
       let hasPlayerBestTrace = false;
       let hasPlayerLastTrace = false;
       let playerLastLapTime = 0;
       let playerBestSectors = [Infinity, Infinity, Infinity];
+      let playerBestMiniSectors = new Float32Array(9).fill(Infinity);
       let lastDeltaSec = null;
 
       let currLapSpeedTrap = 0;
@@ -2819,7 +3171,8 @@
       let currLapOffTrackSec = 0;
       let lastLapStats = { speedTrap: 0, lockups: 0, offTrackSec: 0 };
       let bestLapStats = { speedTrap: 0, lockups: 0, offTrackSec: 0 };
-      let telRefMode = 'ai';          // 'ai' | 'pb'
+      let telRefMode = 'pb';          // 'pb' (Fastest Lap) | 'ai' (AI Benchmark)
+      let telSelectedLapIdx = -1;     // -1 = Previous / Latest Completed Lap, 'live' = Current, 0..N = Archive index
       let isGamePaused = false;
 
       // Practice Mode PB Ghost Car (12 Hz pose buffer)
@@ -3018,6 +3371,196 @@
         }
       }
 
+      // =======================================================================
+      // 1v1 ONLINE DUEL (PC-TO-PC WEBRTC VIA PEERJS)
+      // =======================================================================
+      const MP_PEER_PREFIX = 'spa-f1-mp-v1-';
+      let mpRoomCode = '';
+      let mpPeer = null;
+      let mpConn = null;
+      let mpRole = 'host';       // 'host' | 'guest'
+      let mpConnected = false;
+      let mpTotalLaps = 5;
+      let mpSendAccum = 0;
+      let mpLastBumpSentAt = 0;
+      let remoteCar = null;
+
+      const mpRemoteState = {
+        active: false,
+        x: 0, y: 0, z: 0, h: 0,
+        vx: 0, vz: 0, spd: 0, st: 0, drs: 0, lock: 0,
+        lap: 1, td: -12, s: 0, lat: 2.8, p: 0, r: 0,
+        finished: false, totalTime: 0, bestLap: Infinity,
+        lastAt: 0
+      };
+
+      function updateMpStatus(connected, text) {
+        mpConnected = connected;
+        if (dom.mpStatusPill) {
+          dom.mpStatusPill.textContent = text;
+          dom.mpStatusPill.classList.toggle('connected', connected);
+        }
+        if (dom.btnStart && gameMode === 'mp') {
+          if (!connected) {
+            dom.btnStart.textContent = 'WAITING FOR FRIEND...';
+          } else {
+            dom.btnStart.textContent = mpRole === 'host' ? 'START 1v1 DUEL' : 'CONNECTED — WAIT FOR HOST OR START';
+          }
+        }
+      }
+
+      function bindMpConnection(conn, role) {
+        if (mpConn && mpConn !== conn && mpConn.open) {
+          try { mpConn.close(); } catch (_) {}
+        }
+        mpConn = conn;
+        mpRole = role;
+
+        conn.on('open', () => {
+          mpRemoteState.active = true;
+          mpRemoteState.lastAt = performance.now();
+          updateMpStatus(true, role === 'host' ? 'FRIEND JOINED • READY!' : 'CONNECTED TO HOST!');
+          if (role === 'host' && dom.selMpLaps) {
+            mpTotalLaps = parseInt(dom.selMpLaps.value, 10) || 5;
+          }
+        });
+
+        conn.on('data', handleMpPacket);
+
+        conn.on('close', () => {
+          mpRemoteState.active = false;
+          updateMpStatus(false, 'FRIEND DISCONNECTED');
+        });
+      }
+
+      function initMultiplayerHost() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        mpRoomCode = '';
+        for (let i = 0; i < 4; i++) mpRoomCode += chars[Math.floor(Math.random() * chars.length)];
+        if (dom.mpHostCode) dom.mpHostCode.textContent = 'ROOM: ' + mpRoomCode;
+
+        if (typeof Peer === 'undefined') {
+          updateMpStatus(false, 'OFFLINE (NO PEERJS)');
+          return;
+        }
+        try {
+          mpPeer = new Peer(MP_PEER_PREFIX + mpRoomCode);
+          mpPeer.on('open', () => {
+            updateMpStatus(false, 'HOSTING ' + mpRoomCode + ' • WAITING...');
+          });
+          mpPeer.on('connection', (conn) => {
+            bindMpConnection(conn, 'host');
+          });
+          mpPeer.on('error', (err) => {
+            console.warn('MP Peer error:', err);
+            updateMpStatus(false, 'CONNECTION ERROR — RETRY');
+          });
+        } catch (err) {
+          console.warn('MP Peer init error:', err);
+        }
+
+        // Auto-join if ?join=CODE is in URL
+        const joinParam = (new URLSearchParams(window.location.search).get('join') || '').trim().toUpperCase();
+        if (joinParam && joinParam.length >= 4) {
+          selectGameMode('mp');
+          if (dom.mpJoinInput) dom.mpJoinInput.value = joinParam;
+          setTimeout(() => joinMultiplayerRoom(joinParam), 650);
+        }
+      }
+
+      function joinMultiplayerRoom(rawCode) {
+        const code = (rawCode || '').trim().toUpperCase();
+        if (!code || code.length < 4 || !mpPeer) return;
+        updateMpStatus(false, 'CONNECTING TO ' + code + '...');
+        try {
+          const conn = mpPeer.connect(MP_PEER_PREFIX + code, { reliable: false, serialization: 'json' });
+          bindMpConnection(conn, 'guest');
+        } catch (err) {
+          updateMpStatus(false, 'JOIN FAILED');
+        }
+      }
+
+      function handleMpPacket(msg) {
+        if (!msg) return;
+        if (msg.t === 'mp') {
+          mpRemoteState.active = true;
+          mpRemoteState.lastAt = performance.now();
+          mpRemoteState.x = Number(msg.x) || 0;
+          mpRemoteState.y = Number(msg.y) || 0;
+          mpRemoteState.z = Number(msg.z) || 0;
+          mpRemoteState.h = Number(msg.h) || 0;
+          mpRemoteState.vx = Number(msg.vx) || 0;
+          mpRemoteState.vz = Number(msg.vz) || 0;
+          mpRemoteState.spd = Number(msg.spd) || 0;
+          mpRemoteState.st = Number(msg.st) || 0;
+          mpRemoteState.drs = Number(msg.drs) || 0;
+          mpRemoteState.lock = Number(msg.lock) || 0;
+          mpRemoteState.lap = Number(msg.lap) || 1;
+          mpRemoteState.td = Number(msg.td) || 0;
+          mpRemoteState.s = Number(msg.s) || 0;
+          mpRemoteState.lat = Number(msg.lat) || 0;
+          mpRemoteState.p = Number(msg.p) || 0;
+          mpRemoteState.r = Number(msg.r) || 0;
+        } else if (msg.t === 'start') {
+          if (msg.weather) setWeatherMode(msg.weather);
+          if (msg.laps) mpTotalLaps = Number(msg.laps) || 5;
+          if (dom.selMpLaps) dom.selMpLaps.value = String(mpTotalLaps);
+          selectGameMode('mp');
+          startOnlineRaceLocal(Number(msg.hold) || 1.0);
+        } else if (msg.t === 'bump' && playerCar && startPhase === 'racing') {
+          playerCar.velX += Number(msg.ix) || 0;
+          playerCar.velZ += Number(msg.iz) || 0;
+          playerCar.spinImpulse += Number(msg.sp) || 0;
+        } else if (msg.t === 'finish') {
+          mpRemoteState.finished = true;
+          mpRemoteState.totalTime = Number(msg.totalTime) || 0;
+          mpRemoteState.bestLap = Number(msg.bestLap) || Infinity;
+        }
+      }
+
+      function sendMpState(dt) {
+        if (gameMode !== 'mp' || !mpConn || !mpConn.open || !playerCar) return;
+        mpSendAccum += dt;
+        if (mpSendAccum < 0.032) return; // ~30 Hz sync
+        mpSendAccum = 0;
+        try {
+          mpConn.send({
+            t: 'mp',
+            x: Number(playerCar.pos.x.toFixed(2)),
+            y: Number(playerCar.pos.y.toFixed(2)),
+            z: Number(playerCar.pos.z.toFixed(2)),
+            h: Number(playerCar.heading.toFixed(4)),
+            vx: Number(playerCar.velX.toFixed(2)),
+            vz: Number(playerCar.velZ.toFixed(2)),
+            spd: Number(playerCar.speed.toFixed(2)),
+            st: Number(playerCar.steerAngle.toFixed(3)),
+            drs: Number(playerCar.drsAngle.toFixed(2)),
+            lock: Number(playerCar.lockupAmount.toFixed(2)),
+            lap: playerCar.lap,
+            td: Number(playerCar.totalDistance.toFixed(2)),
+            s: Number(playerCar.trackS.toFixed(2)),
+            lat: Number(playerCar.lateral.toFixed(2)),
+            p: Number(playerCar.pitchOffset.toFixed(3)),
+            r: Number(playerCar.rollOffset.toFixed(3))
+          });
+        } catch (_) {}
+      }
+
+      function sendMpBump(ix, iz, sp) {
+        if (gameMode !== 'mp' || !mpConn || !mpConn.open) return;
+        const now = performance.now();
+        if (now - mpLastBumpSentAt < 80) return;
+        mpLastBumpSentAt = now;
+        try {
+          mpConn.send({
+            t: 'bump',
+            ix: Number(ix.toFixed(2)),
+            iz: Number(iz.toFixed(2)),
+            sp: Number(sp.toFixed(3))
+          });
+        } catch (_) {}
+      }
+
       function handleRemotePacket(msg) {
         if (!msg) return;
         remoteInput.lastPacketAt = performance.now();
@@ -3062,7 +3605,8 @@
             rpm: Math.round(playerCar.rpm),
             drs: playerCar.drsActive ? 2 : (playerCar.drsReady ? 1 : 0),
             auto: playerCar.autoShift ? 1 : 0,
-            lock: playerCar.lockupAmount > 0.3 ? 1 : 0,
+            lock: playerCar.lockupAmount > 0.15 ? 1 : 0,
+            lp: Math.round((playerCar.lockupProximity || 0) * 100),
             kerb: (playerCar.surfaceType === 'kerb' || playerCar.surfaceType === 'gravel') && playerCar.speed > 18 ? 1 : 0,
             run: startPhase !== 'idle' ? 1 : 0,
             lt: startPhase === 'countdown' ? countdownLightsLit : 0,
@@ -3080,29 +3624,39 @@
         c.height = 512;
         const ctx = c.getContext('2d');
 
-        ctx.fillStyle = '#252930';
+        ctx.fillStyle = '#22262d';
         ctx.fillRect(0, 0, 512, 512);
 
+        // Subtle rubbered-in racing groove & outer marbles
         const g1 = ctx.createLinearGradient(0, 0, 512, 0);
-        g1.addColorStop(0.0, 'rgba(0,0,0,0.08)');
-        g1.addColorStop(0.18, 'rgba(15,18,24,0.28)');
-        g1.addColorStop(0.5, 'rgba(30,35,44,0.05)');
-        g1.addColorStop(0.82, 'rgba(15,18,24,0.28)');
-        g1.addColorStop(1.0, 'rgba(0,0,0,0.08)');
+        g1.addColorStop(0.0, 'rgba(10,12,16,0.22)');
+        g1.addColorStop(0.14, 'rgba(15,18,24,0.34)');
+        g1.addColorStop(0.32, 'rgba(28,33,42,0.08)');
+        g1.addColorStop(0.5, 'rgba(12,15,20,0.30)');
+        g1.addColorStop(0.68, 'rgba(28,33,42,0.08)');
+        g1.addColorStop(0.86, 'rgba(15,18,24,0.34)');
+        g1.addColorStop(1.0, 'rgba(10,12,16,0.22)');
         ctx.fillStyle = g1;
         ctx.fillRect(0, 0, 512, 512);
 
-        for (let i = 0; i < 16000; i++) {
+        // Fine asphalt aggregate & mineral flecks
+        for (let i = 0; i < 24000; i++) {
           const x = Math.random() * 512;
           const y = Math.random() * 512;
-          const v = 28 + Math.floor(Math.random() * 34);
+          const v = 24 + Math.floor(Math.random() * 42);
           ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-          ctx.fillRect(x, y, 2, 2);
+          ctx.fillRect(x, y, i % 5 === 0 ? 1 : 2, i % 7 === 0 ? 1 : 2);
         }
 
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillRect(14, 0, 10, 512);
-        ctx.fillRect(488, 0, 10, 512);
+        // Subtle longitudinal paving seams
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.25)';
+        ctx.fillRect(170, 0, 2, 512);
+        ctx.fillRect(340, 0, 2, 512);
+
+        // Crisp FIA white track-limit lines
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(14, 0, 11, 512);
+        ctx.fillRect(487, 0, 11, 512);
 
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = THREE.RepeatWrapping;
@@ -3121,10 +3675,26 @@
         ctx.fillRect(0, 0, 128, 128);
         ctx.fillStyle = colorB;
         ctx.fillRect(0, 128, 128, 128);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
-        for (let i = 0; i < 400; i++) {
+
+        // Concrete block seams & tire scuff marks
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+        ctx.fillRect(0, 0, 128, 4);
+        ctx.fillRect(0, 126, 128, 4);
+        ctx.fillRect(0, 62, 128, 2);
+        ctx.fillRect(0, 190, 128, 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+        for (let i = 0; i < 650; i++) {
           ctx.fillRect(Math.random() * 128, Math.random() * 256, 3, 2);
         }
+        // Subtle dark rubber edge on track-facing side
+        const scuff = ctx.createLinearGradient(0, 0, 128, 0);
+        scuff.addColorStop(0.0, 'rgba(15, 23, 42, 0.26)');
+        scuff.addColorStop(0.35, 'rgba(15, 23, 42, 0.0)');
+        scuff.addColorStop(0.65, 'rgba(15, 23, 42, 0.0)');
+        scuff.addColorStop(1.0, 'rgba(15, 23, 42, 0.26)');
+        ctx.fillStyle = scuff;
+        ctx.fillRect(0, 0, 128, 256);
+
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
@@ -3992,12 +4562,22 @@
           polygonOffsetFactor: -3,
           polygonOffsetUnits: -3
         });
-        const kL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.02, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat);
-        const kR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.02, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.15, f => f.curvature > 0.0022, 1), kerbYellowMat);
+        const kL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + KERB_WIDTH), () => -ROAD_HALF_WIDTH + 0.02, 0.15, f => f.curvature > 0.00075, 1), kerbYellowMat);
+        const kR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.02, () => ROAD_HALF_WIDTH + KERB_WIDTH, 0.15, f => f.curvature > 0.00075, 1), kerbYellowMat);
         registerTvMaterial(kL, kerbYellowMat, kerbBasicMat);
         registerTvMaterial(kR, kerbYellowMat, kerbBasicMat);
         scene.add(kL);
         scene.add(kR);
+
+        // Continuous FIA trackside concrete/tarmac verge along entire circuit
+        const vergeMat = new THREE.MeshLambertMaterial({ color: 0x333942, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        const vergeBasicMat = new THREE.MeshBasicMaterial({ color: 0x333942, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        const vL = new THREE.Mesh(buildRibbonGeometry(() => -(ROAD_HALF_WIDTH + 2.6), () => -ROAD_HALF_WIDTH + 0.01, 0.06, null, 2), vergeMat);
+        const vR = new THREE.Mesh(buildRibbonGeometry(() => ROAD_HALF_WIDTH - 0.01, () => ROAD_HALF_WIDTH + 2.6, 0.06, null, 2), vergeMat);
+        registerTvMaterial(vL, vergeMat, vergeBasicMat);
+        registerTvMaterial(vR, vergeMat, vergeBasicMat);
+        scene.add(vL);
+        scene.add(vR);
 
         const runoffTex = createRunoffTexture();
         const runoffMat = new THREE.MeshLambertMaterial({
@@ -4073,17 +4653,21 @@
         const dummy = new THREE.Object3D();
 
         const railGeo = mergeColoredGeometries([
-          { geo: new THREE.BoxGeometry(0.18, 0.72, 15.6), color: 0xcbd5e1, matrix: new THREE.Matrix4().makeTranslation(0, 0.75, 0) },
-          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, -6.0) },
-          { geo: new THREE.BoxGeometry(0.24, 0.95, 0.24), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(0, 0.45, 6.0) }
+          { geo: new THREE.BoxGeometry(0.20, 0.34, 15.6), color: 0xdbe2ea, matrix: new THREE.Matrix4().makeTranslation(0, 0.84, 0) },
+          { geo: new THREE.BoxGeometry(0.20, 0.28, 15.6), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(0, 0.48, 0) },
+          { geo: new THREE.BoxGeometry(0.22, 0.14, 7.8), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 1.06, -3.9) },
+          { geo: new THREE.BoxGeometry(0.22, 0.14, 7.8), color: 0xf8fafc, matrix: new THREE.Matrix4().makeTranslation(0, 1.06, 3.9) },
+          { geo: new THREE.BoxGeometry(0.24, 1.02, 0.24), color: 0x475569, matrix: new THREE.Matrix4().makeTranslation(0, 0.48, -6.0) },
+          { geo: new THREE.BoxGeometry(0.24, 1.02, 0.24), color: 0x475569, matrix: new THREE.Matrix4().makeTranslation(0, 0.48, 0.0) },
+          { geo: new THREE.BoxGeometry(0.24, 1.02, 0.24), color: 0x475569, matrix: new THREE.Matrix4().makeTranslation(0, 0.48, 6.0) }
         ]);
         const railMat = new THREE.MeshLambertMaterial({ vertexColors: true });
         const railTransforms = [];
 
-        for (let i = 0; i < TRACK_SAMPLES; i += 4) {
+        for (let i = 0; i < TRACK_SAMPLES; i += 2) {
           const f = trackFrames[i];
-          const leftDist = f.gravelLeft ? ROAD_HALF_WIDTH + 19.6 : (f.runoffLeft ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.5);
-          const rightDist = f.gravelRight ? ROAD_HALF_WIDTH + 19.6 : (f.runoffRight ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.5);
+          const leftDist = f.gravelLeft ? ROAD_HALF_WIDTH + 19.6 : (f.runoffLeft ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
+          const rightDist = f.gravelRight ? ROAD_HALF_WIDTH + 19.6 : (f.runoffRight ? ROAD_HALF_WIDTH + 10.2 : ROAD_HALF_WIDTH + 5.2);
 
           for (const side of [-1, 1]) {
             const dist = side === -1 ? leftDist : rightDist;
@@ -4328,11 +4912,13 @@
 
       function createWheelMesh(radius, width, compoundColor) {
         const parts = [
-          { geo: new THREE.CylinderGeometry(radius, radius, width, 12).rotateZ(Math.PI / 2), color: 0x161920 },
-          { geo: new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, width + 0.02, 12).rotateZ(Math.PI / 2), color: compoundColor },
-          { geo: new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, width + 0.03, 10).rotateZ(Math.PI / 2), color: 0x1e293b }
+          { geo: new THREE.CylinderGeometry(radius, radius, width, 20).rotateZ(Math.PI / 2), color: 0x13161c },
+          { geo: new THREE.CylinderGeometry(radius * 0.96, radius * 0.96, width * 0.88, 20).rotateZ(Math.PI / 2), color: 0x1b2029 },
+          { geo: new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, width + 0.015, 20).rotateZ(Math.PI / 2), color: compoundColor },
+          { geo: new THREE.CylinderGeometry(radius * 0.63, radius * 0.63, width + 0.024, 18).rotateZ(Math.PI / 2), color: 0x111827 },
+          { geo: new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, width + 0.036, 12).rotateZ(Math.PI / 2), color: 0x94a3b8 }
         ];
-        return new THREE.Mesh(mergeColoredGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
+        return new THREE.Mesh(mergeColoredGeometries(parts), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 28, specular: 0x334155 }));
       }
 
       function createF1DecalMesh(spec) {
@@ -4375,44 +4961,70 @@
         const accent = spec.accent;
 
         const parts = [
-          { geo: new THREE.BoxGeometry(1.76, 0.09, 4.15), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.16, 0.18) },
-          { geo: new THREE.BoxGeometry(0.68, 0.44, 2.45), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.42, -0.08) },
-          { geo: new THREE.BoxGeometry(0.42, 0.24, 1.65), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.36, -1.85) },
-          { geo: new THREE.BoxGeometry(0.28, 0.16, 0.65), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.31, -2.62) },
-          { geo: new THREE.BoxGeometry(2.02, 0.08, 0.48), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.19, -2.72) },
-          { geo: new THREE.BoxGeometry(1.96, 0.06, 0.24), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.25, -2.56) },
-          { geo: new THREE.BoxGeometry(0.06, 0.34, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(-1.01, 0.30, -2.68) },
-          { geo: new THREE.BoxGeometry(0.06, 0.34, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(1.01, 0.30, -2.68) },
-          { geo: new THREE.BoxGeometry(0.54, 0.40, 1.95), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.43, 0.18) },
-          { geo: new THREE.BoxGeometry(0.54, 0.40, 1.95), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.43, 0.18) },
-          { geo: new THREE.BoxGeometry(0.42, 0.24, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.44, -0.80) },
-          { geo: new THREE.BoxGeometry(0.42, 0.24, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.44, -0.80) },
-          { geo: new THREE.BoxGeometry(0.44, 0.52, 1.75), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.72, 0.92) },
-          { geo: new THREE.BoxGeometry(0.08, 0.36, 1.25), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.96, 1.28) },
-          { geo: new THREE.BoxGeometry(0.36, 0.08, 0.16), color: 0xfacc15, matrix: new THREE.Matrix4().makeTranslation(0, 1.14, 0.38) },
+          // Carbon floor & sculpted edge bargeboard / diffuser
+          { geo: new THREE.BoxGeometry(1.80, 0.06, 4.22), color: 0x0b0f17, matrix: new THREE.Matrix4().makeTranslation(0, 0.14, 0.18) },
+          { geo: new THREE.BoxGeometry(1.84, 0.04, 2.25), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0, 0.16, 0.28) },
+          { geo: new THREE.BoxGeometry(1.12, 0.16, 0.44), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 0.22, 2.12) },
+
+          // Main monocoque tub & tapered nose cone
+          { geo: new THREE.BoxGeometry(0.66, 0.44, 2.40), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.42, -0.06) },
+          { geo: new THREE.BoxGeometry(0.42, 0.26, 0.95), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.37, -1.52) },
+          { geo: new THREE.CylinderGeometry(0.11, 0.22, 1.15, 8).rotateX(Math.PI / 2), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.31, -2.35) },
+          { geo: new THREE.BoxGeometry(0.24, 0.11, 0.42), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.28, -2.76) },
+
+          // Multi-element front wing + sculpted endplates
+          { geo: new THREE.BoxGeometry(2.04, 0.05, 0.46), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.17, -2.72) },
+          { geo: new THREE.BoxGeometry(1.98, 0.04, 0.22), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.22, -2.56) },
+          { geo: new THREE.BoxGeometry(1.90, 0.04, 0.16), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.26, -2.42) },
+          { geo: new THREE.BoxGeometry(0.05, 0.34, 0.58), color: primary, matrix: new THREE.Matrix4().makeTranslation(-1.02, 0.30, -2.68) },
+          { geo: new THREE.BoxGeometry(0.05, 0.34, 0.58), color: primary, matrix: new THREE.Matrix4().makeTranslation(1.02, 0.30, -2.68) },
+          { geo: new THREE.BoxGeometry(0.09, 0.04, 0.32), color: accent, matrix: new THREE.Matrix4().makeTranslation(-1.04, 0.34, -2.64) },
+          { geo: new THREE.BoxGeometry(0.09, 0.04, 0.32), color: accent, matrix: new THREE.Matrix4().makeTranslation(1.04, 0.34, -2.64) },
+
+          // Sculpted sidepods with undercut shadow & cooling gills
+          { geo: new THREE.BoxGeometry(0.54, 0.32, 1.92), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.47, 0.18) },
+          { geo: new THREE.BoxGeometry(0.54, 0.32, 1.92), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.47, 0.18) },
+          { geo: new THREE.BoxGeometry(0.40, 0.15, 1.72), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-0.46, 0.25, 0.24) },
+          { geo: new THREE.BoxGeometry(0.40, 0.15, 1.72), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0.46, 0.25, 0.24) },
+          { geo: new THREE.BoxGeometry(0.42, 0.22, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.47, -0.78) },
+          { geo: new THREE.BoxGeometry(0.42, 0.22, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.47, -0.78) },
+          { geo: new THREE.BoxGeometry(0.04, 0.04, 0.56), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-0.52, 0.64, 0.15) },
+          { geo: new THREE.BoxGeometry(0.04, 0.04, 0.56), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0.52, 0.64, 0.15) },
+
+          // Engine cover, shark fin & T-cam
+          { geo: new THREE.BoxGeometry(0.42, 0.50, 1.75), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.72, 0.92) },
+          { geo: new THREE.BoxGeometry(0.05, 0.38, 1.30), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.97, 1.28) },
+          { geo: new THREE.BoxGeometry(0.38, 0.06, 0.14), color: 0xfacc15, matrix: new THREE.Matrix4().makeTranslation(0, 1.14, 0.38) },
           ...buildHaloParts(spec.halo),
+
+          // Side mirrors & wishbone suspension arms
+          { geo: new THREE.BoxGeometry(0.14, 0.07, 0.09), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.58, 0.70, -0.42) },
+          { geo: new THREE.BoxGeometry(0.14, 0.07, 0.09), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.58, 0.70, -0.42) },
           { geo: new THREE.BoxGeometry(0.06, 0.09, 1.0), color: 0x0b0f1a, matrix: new THREE.Matrix4().makeTranslation(-0.33, 0.67, -0.12) },
           { geo: new THREE.BoxGeometry(0.06, 0.09, 1.0), color: 0x0b0f1a, matrix: new THREE.Matrix4().makeTranslation(0.33, 0.67, -0.12) },
-          { geo: new THREE.BoxGeometry(1.66, 0.05, 0.09), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, -1.78) },
-          { geo: new THREE.BoxGeometry(1.66, 0.05, 0.09), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.28, -1.58) },
-          { geo: new THREE.BoxGeometry(1.68, 0.06, 0.11), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, 1.65) },
-          { geo: new THREE.BoxGeometry(1.52, 0.08, 0.38), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.82, 2.18) },
-          { geo: new THREE.BoxGeometry(0.07, 0.62, 0.55), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.77, 0.78, 2.18) },
-          { geo: new THREE.BoxGeometry(0.07, 0.62, 0.55), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.77, 0.78, 2.18) },
+          { geo: new THREE.BoxGeometry(1.66, 0.045, 0.08), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, -1.78) },
+          { geo: new THREE.BoxGeometry(1.66, 0.045, 0.08), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.28, -1.58) },
+          { geo: new THREE.BoxGeometry(1.68, 0.055, 0.10), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, 1.65) },
+
+          // Rear beam wing, mainplane, endplates & FIA rain light
+          { geo: new THREE.BoxGeometry(1.36, 0.05, 0.24), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.56, 2.08) },
+          { geo: new THREE.BoxGeometry(1.52, 0.07, 0.38), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.82, 2.18) },
+          { geo: new THREE.BoxGeometry(0.06, 0.64, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.77, 0.78, 2.18) },
+          { geo: new THREE.BoxGeometry(0.06, 0.64, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.77, 0.78, 2.18) },
           { geo: new THREE.BoxGeometry(0.11, 0.22, 0.09), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 0.34, 2.32) }
         ];
 
         root.add(new THREE.Mesh(
           mergeColoredGeometries(parts),
-          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 68, specular: 0x475569 })
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 76, specular: 0x64748b })
         ));
 
         const helmetMesh = new THREE.Mesh(
           mergeColoredGeometries([
-            { geo: new THREE.SphereGeometry(0.18, 12, 10), color: spec.helmet },
-            { geo: new THREE.BoxGeometry(0.26, 0.09, 0.14), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 0.02, -0.11) }
+            { geo: new THREE.SphereGeometry(0.18, 16, 14), color: spec.helmet },
+            { geo: new THREE.BoxGeometry(0.27, 0.085, 0.15), color: 0x020617, matrix: new THREE.Matrix4().makeTranslation(0, 0.02, -0.11) }
           ]),
-          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 110, specular: 0x94a3b8 })
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0xcbd5e1 })
         );
         helmetMesh.position.set(0, 0.76, -0.02);
         root.add(helmetMesh);
@@ -4918,14 +5530,21 @@
 
         placeOnGrid() {
           const isPracticeSolo = (gameMode === 'practice' && this.isPlayer);
+          const isMp = (gameMode === 'mp');
           const gridSpacing = 9.5;
           const startS = isPracticeSolo
             ? (trackFrames[START_FINISH_IDX].s - 18 + trackLength) % trackLength
-            : (trackFrames[START_FINISH_IDX].s - 10 - this.gridIndex * gridSpacing + trackLength) % trackLength;
+            : (isMp
+              ? (trackFrames[START_FINISH_IDX].s - 12 + trackLength) % trackLength
+              : (trackFrames[START_FINISH_IDX].s - 10 - this.gridIndex * gridSpacing + trackLength) % trackLength);
           const u = startS / trackLength;
           const fIdx = Math.floor(u * TRACK_SAMPLES) % TRACK_SAMPLES;
           const f = trackFrames[fIdx];
-          const side = isPracticeSolo ? 0 : ((this.gridIndex % 2 === 0) ? -2.9 : 2.9);
+          const side = isPracticeSolo
+            ? 0
+            : (isMp
+              ? (this.isPlayer ? (mpRole === 'host' ? -2.8 : 2.8) : (mpRole === 'host' ? 2.8 : -2.8))
+              : ((this.gridIndex % 2 === 0) ? -2.9 : 2.9));
 
           this.pos.copy(f.pos).addScaledVector(f.right, side);
           this.pos.y = f.pos.y + 0.10;
@@ -4953,7 +5572,7 @@
           this.aiLaneOffset = side;
           this.aiTargetOffset = side;
           this.lap = 1;
-          this.totalDistance = isPracticeSolo ? -18 : -(this.gridIndex * gridSpacing + 10);
+          this.totalDistance = isPracticeSolo ? -18 : (isMp ? -12 : -(this.gridIndex * gridSpacing + 10));
           this.currentLapTime = 0;
           this.totalRaceTime = 0;
           this.bestLapTime = Infinity;
@@ -5339,45 +5958,55 @@
             baseOffTrackDrag = 7.5;
           }
 
-          // Aquaplaning in standing water puddles (Eau Rouge dip, Pouhon, Blanchimont)
+          // Aquaplaning in standing water puddles or high-speed wet weaving
           this.aquaplaning = false;
-          if (isWet && this.speed > 52) {
+          if (isWet && this.speed > 46) {
             const uNow = fCurr.u;
             const inPuddle = (uNow > 0.110 && uNow < 0.138) || (uNow > 0.520 && uNow < 0.555) || (uNow > 0.830 && uNow < 0.862);
-            if (inPuddle) {
+            const highSpeedWetWeave = this.speed > 68 && Math.abs(this.steerInput) > 0.34;
+            if (inPuddle || highSpeedWetWeave) {
               this.aquaplaning = true;
-              gripMult *= 0.66;
-              if (this.isPlayer && Math.abs(this.steerInput) > 0.12) {
-                this.spinImpulse += Math.sin(this.totalRaceTime * 9.0) * dt * 0.85;
+              gripMult *= 0.36;
+              if (this.isPlayer) {
+                const wobble = Math.sin(this.totalRaceTime * 11.5) * 0.55 + this.steerInput * 1.45;
+                this.spinImpulse += wobble * dt * 1.45;
               }
             }
           }
 
-          // Brake Lockup Solver (Spacebar locks cleanly; normal brake is progressive)
+          // Brake Lockup Solver + Continuous 0..1 Lockup Proximity for 3-stage LEDs
           this.brakeLimitWarning = false;
+          this.lockupProximity = 0;
           if (handbrake && this.speed > 7) {
             this.lockupStress = 1.0;
             this.lockupAmount = Math.min(1, this.lockupAmount + dt * 5.2);
-          } else if (this.isPlayer && this.brakePressure > (isWet ? 0.58 : 0.72) && this.speed > 12) {
+            this.lockupProximity = 1.0;
+          } else if (this.isPlayer && this.brakePressure > 0.05 && this.speed > 8) {
             const aeroProtection = THREE.MathUtils.clamp((this.speed - 38) / 55, 0, 1) * 0.18;
             const steerPenalty = Math.abs(this.steerInput) * 0.24;
             const surfacePenalty = (1.0 - gripMult) * 0.36;
             const wetPenalty = isWet ? 0.14 : 0.0;
             const threshold = 0.82 + aeroProtection - steerPenalty - surfacePenalty - wetPenalty;
+            this.lockupProximity = THREE.MathUtils.clamp(this.brakePressure / Math.max(0.28, threshold), 0, 1);
 
-            if (this.brakePressure > threshold - 0.08 && this.brakePressure <= threshold) {
-              this.brakeLimitWarning = true;
-            }
-            if (this.brakePressure > threshold) {
-              this.brakeLimitWarning = true;
-              const excess = (this.brakePressure - threshold) * 4.2;
-              this.lockupStress = Math.min(1.0, this.lockupStress + excess * dt);
+            if (this.brakePressure > (isWet ? 0.58 : 0.72) && this.speed > 12) {
+              if (this.brakePressure > threshold - 0.08 && this.brakePressure <= threshold) {
+                this.brakeLimitWarning = true;
+              }
+              if (this.brakePressure > threshold) {
+                this.brakeLimitWarning = true;
+                const excess = (this.brakePressure - threshold) * 4.2;
+                this.lockupStress = Math.min(1.0, this.lockupStress + excess * dt);
+              } else {
+                this.lockupStress = Math.max(0, this.lockupStress - dt * 2.4);
+              }
+              this.lockupAmount = this.lockupStress > 0.42
+                ? THREE.MathUtils.clamp((this.lockupStress - 0.42) / 0.58, 0, 1)
+                : Math.max(0, this.lockupAmount - dt * 5.0);
             } else {
-              this.lockupStress = Math.max(0, this.lockupStress - dt * 2.4);
+              this.lockupStress = Math.max(0, this.lockupStress - dt * 3.5);
+              this.lockupAmount = Math.max(0, this.lockupAmount - dt * 5.5);
             }
-            this.lockupAmount = this.lockupStress > 0.42
-              ? THREE.MathUtils.clamp((this.lockupStress - 0.42) / 0.58, 0, 1)
-              : Math.max(0, this.lockupAmount - dt * 5.0);
           } else {
             this.lockupStress = Math.max(0, this.lockupStress - dt * 4.2);
             this.lockupAmount = Math.max(0, this.lockupAmount - dt * 6.0);
@@ -5460,7 +6089,8 @@
             const revLim = this.rpm > 12150 ? THREE.MathUtils.clamp(1 - (this.rpm - 12150) / 550, 0.08, 1) : 1.0;
             const aeroBrake = 2.95 * GRAVITY + 0.0023 * vFwd * vFwd;
             const lockPenalty = 1.0 - this.lockupAmount * 0.34;
-            const brakeForce = this.brakePressure * aeroBrake * gripMult * lockPenalty;
+            const aquaBrakePenalty = this.aquaplaning ? 0.38 : 1.0;
+            const brakeForce = this.brakePressure * aeroBrake * gripMult * lockPenalty * aquaBrakePenalty;
 
             const dragCoeff = 0.00072 * (1.0 - this.slipstream * 0.38) * (this.drsActive ? 0.76 : 1.0);
             const aeroDrag = dragCoeff * vFwd * Math.abs(vFwd);
@@ -5489,20 +6119,25 @@
           if (this.isPlayer && this.gear <= 2 && thr > 0.9 && Math.abs(this.steerInput) > 0.65 && this.surfaceType !== 'asphalt') {
             this.spinImpulse += Math.sign(this.steerInput) * dt * 1.35;
           }
-          if (isWet && this.isPlayer && this.gear <= 3 && thr > 0.85 && Math.abs(this.steerInput) > 0.35 && this.speed > 10) {
-            this.spinImpulse += Math.sign(this.steerInput) * dt * 1.15;
+          if (isWet && this.isPlayer && this.speed > 36 && Math.abs(this.steerInput) > 0.22) {
+            const speedFactor = THREE.MathUtils.clamp((this.speed - 36) / 48, 0.2, 1.45);
+            const throttleFactor = 0.6 + thr * 0.8;
+            this.spinImpulse += Math.sign(this.steerInput) * Math.abs(this.steerInput) * speedFactor * throttleFactor * dt * 1.65;
+          } else if (isWet && this.isPlayer && this.gear <= 3 && thr > 0.85 && Math.abs(this.steerInput) > 0.35 && this.speed > 10) {
+            this.spinImpulse += Math.sign(this.steerInput) * dt * 1.25;
           }
 
           if (Math.abs(this.spinImpulse) > 0.05) {
             const isCounterSteering = Math.sign(this.steerInput) === -Math.sign(this.spinImpulse) && Math.abs(this.steerInput) > 0.2;
-            const decay = isCounterSteering ? 4.4 : 1.85;
+            const decay = isCounterSteering ? 4.4 : 1.7;
             this.spinImpulse = THREE.MathUtils.lerp(this.spinImpulse, 0, Math.min(1, dt * decay));
           } else {
             this.spinImpulse = 0;
           }
 
           const wheelbase = 3.38;
-          const lockSteerAuthority = 1.0 - this.lockupAmount * 0.85;
+          const aquaSteerAuthority = this.aquaplaning ? 0.18 : 1.0;
+          const lockSteerAuthority = (1.0 - this.lockupAmount * 0.85) * aquaSteerAuthority;
           let targetYaw = (vFwd / wheelbase) * Math.tan(this.steerAngle) * lockSteerAuthority;
           const maxGripYaw = frontGrip / Math.max(7.5, Math.abs(vFwd));
           if (Math.abs(targetYaw) > maxGripYaw) {
@@ -5515,7 +6150,7 @@
           this.yawRate = THREE.MathUtils.lerp(this.yawRate, desiredYaw, Math.min(1, dt * yawResponse));
           this.heading += this.yawRate * dt;
 
-          const rearGrip = (handbrake || Math.abs(this.spinImpulse) > 0.7) ? 3.2 : 11.5 * gripMult;
+          const rearGrip = (handbrake || Math.abs(this.spinImpulse) > 0.7) ? 2.8 : (isWet ? 5.2 : 11.5) * gripMult;
           vLat += (-this.yawRate * vFwd * 0.12) * dt;
           vLat = THREE.MathUtils.lerp(vLat, 0, Math.min(1, dt * rearGrip));
 
@@ -5617,11 +6252,16 @@
             this.currentLapTime += dt;
             this.totalRaceTime += dt;
 
-            // Record live speed/time trace, mistakes & Ghost poses for player
+            // Record live multi-channel trace (speed, time, gear, throttle, brake, steer, ERS) for player
             if (this.isPlayer) {
               const kmhNow = Math.abs(this.speed) * 3.6;
               playerCurrTimeAtIdx[this.trackIdx] = this.currentLapTime;
               playerCurrSpeedAtIdx[this.trackIdx] = kmhNow;
+              playerCurrGearAtIdx[this.trackIdx] = this.gear;
+              playerCurrThrAtIdx[this.trackIdx] = Math.round(this.throttle * 100);
+              playerCurrBrkAtIdx[this.trackIdx] = Math.round(this.brakePressure * 100);
+              playerCurrSteerAtIdx[this.trackIdx] = Math.round(THREE.MathUtils.clamp(this.steerInput, -1, 1) * 100);
+              playerCurrErsAtIdx[this.trackIdx] = this.ersActive ? 1 : 0;
               if (kmhNow > currLapSpeedTrap) currLapSpeedTrap = kmhNow;
               if (this.surfaceType !== 'asphalt' && this.surfaceType !== 'kerb') {
                 currLapOffTrackSec += dt;
@@ -5726,7 +6366,7 @@
           }
 
           if (this.isPlayer && completedTime > 30) {
-            fillMissingTraceSamples(playerCurrSpeedAtIdx, playerCurrTimeAtIdx);
+            fillMissingTraceSamples(playerCurrSpeedAtIdx, playerCurrTimeAtIdx, playerCurrGearAtIdx, playerCurrThrAtIdx, playerCurrBrkAtIdx, playerCurrSteerAtIdx, playerCurrErsAtIdx);
             playerLastTimeAtIdx.set(playerCurrTimeAtIdx);
             playerLastSpeedAtIdx.set(playerCurrSpeedAtIdx);
             playerLastLapTime = completedTime;
@@ -5745,6 +6385,10 @@
             if (this.isPlayer) {
               playerBestTimeAtIdx.set(playerCurrTimeAtIdx);
               playerBestSpeedAtIdx.set(playerCurrSpeedAtIdx);
+              playerBestGearAtIdx.set(playerCurrGearAtIdx);
+              playerBestThrAtIdx.set(playerCurrThrAtIdx);
+              playerBestBrkAtIdx.set(playerCurrBrkAtIdx);
+              playerBestSteerAtIdx.set(playerCurrSteerAtIdx);
               hasPlayerBestTrace = true;
               bestLapStats = {
                 speedTrap: currLapSpeedTrap,
@@ -5757,15 +6401,50 @@
             }
           }
 
-          if (this.isPlayer && gameMode === 'practice' && completedTime > 30) {
-            practiceLapLog.unshift({
+          if (this.isPlayer && completedTime > 30) {
+            const miniStats = computeMiniSectorsForTrace(
+              playerCurrTimeAtIdx, playerCurrSpeedAtIdx, playerCurrGearAtIdx, playerCurrThrAtIdx, playerCurrBrkAtIdx
+            );
+            for (let m = 0; m < 9; m++) {
+              if (miniStats[m].time > 0.5 && miniStats[m].time < playerBestMiniSectors[m]) {
+                playerBestMiniSectors[m] = miniStats[m].time;
+              }
+            }
+            const agg = computeLapAggregateStats(playerCurrGearAtIdx, playerCurrThrAtIdx, playerCurrBrkAtIdx);
+            lapTelemetryArchive.push({
               lap: this.lap,
               time: completedTime,
               s1: this.currSectors[0],
               s2: this.currSectors[1],
               s3: s3Time,
-              isPb: isNewPb
+              isPb: isNewPb,
+              speedTrap: currLapSpeedTrap,
+              lockups: currLapLockups,
+              offTrackSec: currLapOffTrackSec,
+              avgThr: agg.avgThr,
+              avgBrk: agg.avgBrk,
+              minGear: agg.minGear,
+              maxGear: agg.maxGear,
+              timeArr: new Float32Array(playerCurrTimeAtIdx),
+              speedArr: new Float32Array(playerCurrSpeedAtIdx),
+              gearArr: new Uint8Array(playerCurrGearAtIdx),
+              thrArr: new Uint8Array(playerCurrThrAtIdx),
+              brkArr: new Uint8Array(playerCurrBrkAtIdx),
+              steerArr: new Int8Array(playerCurrSteerAtIdx),
+              ersArr: new Uint8Array(playerCurrErsAtIdx),
+              miniSectors: miniStats
             });
+            telSelectedLapIdx = -1; // Always default to Previous (latest completed) lap
+            if (gameMode === 'practice') {
+              practiceLapLog.unshift({
+                lap: this.lap,
+                time: completedTime,
+                s1: this.currSectors[0],
+                s2: this.currSectors[1],
+                s3: s3Time,
+                isPb: isNewPb
+              });
+            }
           }
 
           this.currentLapTime = 0;
@@ -5775,6 +6454,11 @@
           if (this.isPlayer) {
             playerCurrTimeAtIdx.fill(0);
             playerCurrSpeedAtIdx.fill(0);
+            playerCurrGearAtIdx.fill(0);
+            playerCurrThrAtIdx.fill(0);
+            playerCurrBrkAtIdx.fill(0);
+            playerCurrSteerAtIdx.fill(0);
+            playerCurrErsAtIdx.fill(0);
             currLapSpeedTrap = 0;
             currLapLockups = 0;
             currLapOffTrackSec = 0;
@@ -5786,9 +6470,64 @@
           }
           this.lap++;
 
-          if (this.isPlayer && gameMode === 'gp' && this.lap > TOTAL_LAPS && !raceFinished) {
+          const targetLaps = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
+          if (this.isPlayer && (gameMode === 'gp' || gameMode === 'mp') && this.lap > targetLaps && !raceFinished) {
+            if (gameMode === 'mp' && mpConn && mpConn.open) {
+              try {
+                mpConn.send({
+                  t: 'finish',
+                  totalTime: this.totalRaceTime + this.jumpStartPenalty,
+                  bestLap: this.bestLapTime
+                });
+              } catch (_) {}
+            }
             finishRace();
           }
+        }
+
+        stepRemoteInterpolate(dt) {
+          if (!mpRemoteState.active) {
+            this.syncVisual(dt);
+            return;
+          }
+          const age = (performance.now() - mpRemoteState.lastAt) / 1000;
+          const predDt = age < 0.22 ? Math.min(age, 0.12) : 0;
+          const tx = mpRemoteState.x + mpRemoteState.vx * predDt;
+          const tz = mpRemoteState.z + mpRemoteState.vz * predDt;
+
+          const lerpK = Math.min(1, dt * 16);
+          const distJump = Math.hypot(tx - this.pos.x, tz - this.pos.z);
+          if (distJump > 35) {
+            this.pos.x = tx;
+            this.pos.z = tz;
+          } else {
+            this.pos.x = THREE.MathUtils.lerp(this.pos.x, tx, lerpK);
+            this.pos.z = THREE.MathUtils.lerp(this.pos.z, tz, lerpK);
+          }
+
+          let dh = mpRemoteState.h - this.heading;
+          while (dh > Math.PI) dh -= Math.PI * 2;
+          while (dh < -Math.PI) dh += Math.PI * 2;
+          this.heading += dh * lerpK;
+
+          this.velX = mpRemoteState.vx;
+          this.velZ = mpRemoteState.vz;
+          this.speed = mpRemoteState.spd;
+          this.steerAngle = THREE.MathUtils.lerp(this.steerAngle, mpRemoteState.st, lerpK);
+          this.drsAngle = THREE.MathUtils.lerp(this.drsAngle, mpRemoteState.drs, lerpK);
+          this.lockupAmount = mpRemoteState.lock;
+          this.lap = mpRemoteState.lap;
+          this.totalDistance = mpRemoteState.td;
+          this.trackS = mpRemoteState.s;
+          this.lateral = mpRemoteState.lat;
+          this.pitchOffset = THREE.MathUtils.lerp(this.pitchOffset, mpRemoteState.p, lerpK);
+          this.rollOffset = THREE.MathUtils.lerp(this.rollOffset, mpRemoteState.r, lerpK);
+          this.trackIdx = Math.floor((this.trackS / trackLength) * TRACK_SAMPLES) % TRACK_SAMPLES;
+
+          this.wheelSpin += (this.speed / WHEEL_RADIUS) * dt;
+          this.frontWheelSpin += (this.speed / WHEEL_RADIUS) * dt * (1.0 - this.lockupAmount * 0.96);
+
+          this.syncVisual(dt);
         }
 
         syncVisual(dt) {
@@ -5896,10 +6635,22 @@
                 pen = penLong;
               }
 
-              a.pos.x -= nx * pen * 0.52;
-              a.pos.z -= nz * pen * 0.52;
-              b.pos.x += nx * pen * 0.52;
-              b.pos.z += nz * pen * 0.52;
+              if (a.isRemote && !b.isRemote) {
+                b.pos.x += nx * pen * 0.72;
+                b.pos.z += nz * pen * 0.72;
+                a.pos.x -= nx * pen * 0.28;
+                a.pos.z -= nz * pen * 0.28;
+              } else if (b.isRemote && !a.isRemote) {
+                a.pos.x -= nx * pen * 0.72;
+                a.pos.z -= nz * pen * 0.72;
+                b.pos.x += nx * pen * 0.28;
+                b.pos.z += nz * pen * 0.28;
+              } else {
+                a.pos.x -= nx * pen * 0.52;
+                a.pos.z -= nz * pen * 0.52;
+                b.pos.x += nx * pen * 0.52;
+                b.pos.z += nz * pen * 0.52;
+              }
 
               const rvx = b.velX - a.velX;
               const rvz = b.velZ - a.velZ;
@@ -5908,22 +6659,34 @@
               if (velAlong < 0) {
                 const restitution = involvesPlayer ? 0.35 : 0.16;
                 const imp = -(1 + restitution) * velAlong * 0.5;
-                a.velX -= nx * imp;
-                a.velZ -= nz * imp;
-                b.velX += nx * imp;
-                b.velZ += nz * imp;
+                if (!a.isRemote) {
+                  a.velX -= nx * imp;
+                  a.velZ -= nz * imp;
+                }
+                if (!b.isRemote) {
+                  b.velX += nx * imp;
+                  b.velZ += nz * imp;
+                }
 
                 const impactMag = Math.abs(velAlong);
+                let spinA = 0, spinB = 0;
                 if (impactMag > 3.2 && involvesPlayer) {
                   const spinTorque = THREE.MathUtils.clamp((impactMag - 2.5) * 0.24, 0, 2.3);
                   if (locLong < -1.1) {
-                    a.spinImpulse += Math.sign(locLat || 1) * spinTorque;
+                    spinA = Math.sign(locLat || 1) * spinTorque;
                   } else if (locLong > 1.1) {
-                    b.spinImpulse -= Math.sign(locLat || 1) * spinTorque;
+                    spinB = -Math.sign(locLat || 1) * spinTorque;
                   } else {
-                    a.spinImpulse += Math.sign(locLat || 1) * spinTorque * 0.55;
-                    b.spinImpulse -= Math.sign(locLat || 1) * spinTorque * 0.55;
+                    spinA = Math.sign(locLat || 1) * spinTorque * 0.55;
+                    spinB = -Math.sign(locLat || 1) * spinTorque * 0.55;
                   }
+                  if (!a.isRemote) a.spinImpulse += spinA;
+                  if (!b.isRemote) b.spinImpulse += spinB;
+                }
+
+                if (gameMode === 'mp') {
+                  if (b.isRemote) sendMpBump(nx * imp * 0.85, nz * imp * 0.85, spinB);
+                  else if (a.isRemote) sendMpBump(-nx * imp * 0.85, -nz * imp * 0.85, spinA);
                 }
               }
             }
@@ -6149,6 +6912,12 @@
           camera.up.copy(up);
           camera.lookAt(_camTargetLook);
         }
+
+        if (playerCar.aquaplaning || playerCar.lockupAmount > 0.35) {
+          const shakeAmp = playerCar.aquaplaning ? 0.038 : 0.014 * playerCar.lockupAmount;
+          camera.position.x += (Math.random() - 0.5) * shakeAmp;
+          camera.position.y += (Math.random() - 0.5) * shakeAmp * 0.7;
+        }
       }
 
       // =======================================================================
@@ -6333,11 +7102,34 @@
       function buildShiftLeds() {
         dom.shiftLeds.innerHTML = '';
         dom.ledEls = [];
+        dom.lockLeft = [];
+        dom.lockRight = [];
+
+        for (let i = 0; i < 3; i++) {
+          const d = document.createElement('div');
+          d.className = 'lock-led';
+          dom.shiftLeds.appendChild(d);
+          dom.lockLeft.push(d);
+        }
+        const sepL = document.createElement('div');
+        sepL.style.cssText = 'width:4px;flex-shrink:0;';
+        dom.shiftLeds.appendChild(sepL);
+
         for (let i = 0; i < 15; i++) {
           const d = document.createElement('div');
           d.className = 'shift-led';
           dom.shiftLeds.appendChild(d);
           dom.ledEls.push(d);
+        }
+
+        const sepR = document.createElement('div');
+        sepR.style.cssText = 'width:4px;flex-shrink:0;';
+        dom.shiftLeds.appendChild(sepR);
+        for (let i = 0; i < 3; i++) {
+          const d = document.createElement('div');
+          d.className = 'lock-led';
+          dom.shiftLeds.appendChild(d);
+          dom.lockRight.push(d);
         }
       }
 
@@ -6438,13 +7230,15 @@
           dom.hudRow4Lbl.style.display = 'none';
           dom.hudRow4Val.style.display = 'none';
         } else {
-          // Grand Prix 10-Car Leaderboard
-          const sorted = [...cars].sort((a, b) => b.totalDistance - a.totalDistance);
+          // 1v1 Online Duel / Race Leaderboard
+          const activeCars = cars.filter(c => c.visual.root.visible);
+          const sorted = [...activeCars].sort((a, b) => b.totalDistance - a.totalDistance);
           sorted.forEach((c, idx) => { c.position = idx + 1; });
 
+          const lapCap = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
           dom.hudPos.className = 'pos-badge';
-          dom.hudPos.innerHTML = `P${playerCar.position}<span>/${cars.length}</span>`;
-          dom.hudLap.textContent = `LAP ${Math.min(playerCar.lap, TOTAL_LAPS)} / ${TOTAL_LAPS}`;
+          dom.hudPos.innerHTML = `P${playerCar.position}<span>/${sorted.length}</span>`;
+          dom.hudLap.textContent = `LAP ${Math.min(playerCar.lap, lapCap)} / ${lapCap}`;
 
           dom.hudRow3Lbl.textContent = 'TARGET';
           dom.hudTarget.textContent = theoreticalBenchmark ? formatTime(theoreticalBenchmark.totalT) : '--:--.---';
@@ -6466,14 +7260,13 @@
           dom.sec3.className = 'sector-pill' + (u >= 0.666 ? ' active' : '');
           dom.sec3.textContent = 'S3';
 
-          const leadDist = sorted[0].totalDistance;
-          let sKey = 'GP:';
+          const leadDist = sorted[0] ? sorted[0].totalDistance : 0;
+          let sKey = 'MP:';
           for (let i = 0; i < Math.min(6, sorted.length); i++) {
             const c = sorted[i];
             const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
-            sKey += c.spec.code + ':' + (i === 0 ? 'L' : gapSec.toFixed(1)) + '|';
+            sKey += c.spec.code + ':' + (i === 0 ? 'L' : gapSec.toFixed(2)) + '|';
           }
-          if (playerCar.position > 6) sKey += 'P' + playerCar.position;
           if (sKey !== lastStandingsKey) {
             lastStandingsKey = sKey;
             let html = '';
@@ -6481,20 +7274,12 @@
               const c = sorted[i];
               const gapSec = (leadDist - c.totalDistance) / Math.max(45, c.speed + 25);
               const col = '#' + c.spec.primary.toString(16).padStart(6, '0');
+              const label = c.isPlayer ? 'YOU' : (gameMode === 'mp' ? 'FRIEND' : c.spec.code);
               html += `<div class="standings-row${c.isPlayer ? ' is-player' : ''}">` +
                 `<span class="st-pos">${c.position}</span>` +
                 `<span class="st-dot" style="background:${col}"></span>` +
-                `<span class="st-name">${c.spec.code}</span>` +
-                `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(1) + 's'}</span>` +
-                `</div>`;
-            }
-            if (playerCar.position > 6) {
-              const gapSec = (leadDist - playerCar.totalDistance) / Math.max(45, playerCar.speed + 25);
-              html += `<div class="standings-row is-player">` +
-                `<span class="st-pos">${playerCar.position}</span>` +
-                `<span class="st-dot" style="background:#0ea5e9"></span>` +
-                `<span class="st-name">YOU</span>` +
-                `<span class="st-gap">+${gapSec.toFixed(1) + 's'}</span>` +
+                `<span class="st-name">${label}</span>` +
+                `<span class="st-gap">${i === 0 ? 'LEADER' : '+' + gapSec.toFixed(2) + 's'}</span>` +
                 `</div>`;
             }
             dom.standingsList.innerHTML = html;
@@ -6538,6 +7323,21 @@
           dom.ledEls[i].className = cls;
         }
 
+        if (dom.lockLeft && dom.lockRight) {
+          const lp = playerCar.lockupProximity || 0;
+          const isLocked = playerCar.lockupAmount > 0.15;
+          const lBlink = (performance.now() % 110) < 60;
+          const s1 = lp >= 0.42 || isLocked;
+          const s2 = lp >= 0.72 || isLocked;
+          const s3 = (lp >= 0.94 || isLocked) && (!isLocked || lBlink);
+          dom.lockLeft[2].className = 'lock-led' + (s1 ? ' l1' : '');
+          dom.lockLeft[1].className = 'lock-led' + (s2 ? ' l2' : '');
+          dom.lockLeft[0].className = 'lock-led' + (s3 ? ' l3' : '');
+          dom.lockRight[0].className = 'lock-led' + (s1 ? ' l1' : '');
+          dom.lockRight[1].className = 'lock-led' + (s2 ? ' l2' : '');
+          dom.lockRight[2].className = 'lock-led' + (s3 ? ' l3' : '');
+        }
+
         const thrPct = Math.round(playerCar.throttle * 100);
         const brkPct = Math.round(playerCar.brakePressure * 100);
         const ersPct = Math.round(playerCar.ersCharge * 100);
@@ -6565,7 +7365,15 @@
       function spawnCars() {
         const playerSpec = F1_TEAMS.find(spec => spec.isPlayer) || F1_TEAMS[F1_TEAMS.length - 1];
         playerCar = new RaceCar(playerSpec, 0);
-        cars = [playerCar];
+        const rivalSpec = {
+          code: 'RIV', team: 'SCUDERIA', wing: 'FRIEND', num: '16',
+          primary: 0xdc2626, accent: 0xfacc15, halo: 0x991b1b, helmet: 0xef4444,
+          pace: 1.0, isPlayer: false
+        };
+        remoteCar = new RaceCar(rivalSpec, 1);
+        remoteCar.isRemote = true;
+        remoteCar.visual.root.visible = false;
+        cars = [playerCar, remoteCar];
         initGhostCar();
       }
 
@@ -6646,13 +7454,27 @@
         ghostVisual.root.visible = true;
       }
 
-      function fillMissingTraceSamples(speedArr, timeArr) {
+      function fillMissingTraceSamples(speedArr, timeArr, gearArr, thrArr, brkArr, steerArr, ersArr) {
         const N = TRACK_SAMPLES;
         let lastSpd = 0;
+        let lastG = 1, lastThr = 0, lastBrk = 0, lastSt = 0, lastErs = 0;
         for (let i = 0; i < N * 2; i++) {
           const idx = (START_FINISH_IDX + i) % N;
-          if (speedArr[idx] > 1) lastSpd = speedArr[idx];
-          else if (lastSpd > 1) speedArr[idx] = lastSpd;
+          if (speedArr[idx] > 1) {
+            lastSpd = speedArr[idx];
+            if (gearArr) lastG = gearArr[idx];
+            if (thrArr) lastThr = thrArr[idx];
+            if (brkArr) lastBrk = brkArr[idx];
+            if (steerArr) lastSt = steerArr[idx];
+            if (ersArr) lastErs = ersArr[idx];
+          } else if (lastSpd > 1) {
+            speedArr[idx] = lastSpd;
+            if (gearArr) gearArr[idx] = lastG;
+            if (thrArr) thrArr[idx] = lastThr;
+            if (brkArr) brkArr[idx] = lastBrk;
+            if (steerArr) steerArr[idx] = lastSt;
+            if (ersArr) ersArr[idx] = lastErs;
+          }
         }
         let prevT = 0;
         for (let step = 0; step < N; step++) {
@@ -6668,6 +7490,82 @@
         }
       }
 
+      const MINI_SECTORS = [
+        { id: 'M1', sec: 0, name: 'LA SOURCE',    u0: 0.000, u1: 0.111 },
+        { id: 'M2', sec: 0, name: 'EAU ROUGE',    u0: 0.111, u1: 0.222 },
+        { id: 'M3', sec: 0, name: 'KEMMEL',       u0: 0.222, u1: 0.333 },
+        { id: 'M4', sec: 1, name: 'LES COMBES',   u0: 0.333, u1: 0.444 },
+        { id: 'M5', sec: 1, name: 'POUHON',       u0: 0.444, u1: 0.555 },
+        { id: 'M6', sec: 1, name: 'FAGNES',       u0: 0.555, u1: 0.666 },
+        { id: 'M7', sec: 2, name: 'STAVELOT',     u0: 0.666, u1: 0.777 },
+        { id: 'M8', sec: 2, name: 'BLANCHIMONT',  u0: 0.777, u1: 0.888 },
+        { id: 'M9', sec: 2, name: 'BUS STOP',     u0: 0.888, u1: 1.000 }
+      ];
+
+      function computeMiniSectorsForTrace(timeArr, speedArr, gearArr, thrArr, brkArr) {
+        const N = TRACK_SAMPLES;
+        return MINI_SECTORS.map(ms => {
+          let idx0 = -1, idx1 = -1;
+          let minSpd = Infinity, maxSpd = 0;
+          let minG = 7, maxG = 1;
+          let sumThr = 0, sumBrk = 0, cnt = 0;
+          for (let step = 0; step < N; step++) {
+            const idx = (START_FINISH_IDX + step) % N;
+            const u = trackFrames[idx].u;
+            if (u >= ms.u0 && u <= ms.u1) {
+              if (idx0 === -1) idx0 = idx;
+              idx1 = idx;
+              const spd = speedArr[idx] || 0;
+              if (spd > 2) {
+                cnt++;
+                if (spd < minSpd) minSpd = spd;
+                if (spd > maxSpd) maxSpd = spd;
+                if (gearArr && gearArr[idx] > 0) {
+                  if (gearArr[idx] < minG) minG = gearArr[idx];
+                  if (gearArr[idx] > maxG) maxG = gearArr[idx];
+                }
+                if (thrArr) sumThr += thrArr[idx];
+                if (brkArr) sumBrk += brkArr[idx];
+              }
+            }
+          }
+          const t0 = idx0 !== -1 ? timeArr[idx0] : 0;
+          const t1 = idx1 !== -1 ? timeArr[idx1] : 0;
+          const dt = (idx0 !== -1 && idx1 !== -1 && t1 > t0) ? (t1 - t0) : 0;
+          return {
+            id: ms.id,
+            sec: ms.sec,
+            name: ms.name,
+            time: dt,
+            minSpd: isFinite(minSpd) ? Math.round(minSpd) : 0,
+            maxSpd: Math.round(maxSpd),
+            minGear: cnt > 0 ? minG : 0,
+            maxGear: cnt > 0 ? maxG : 0,
+            avgThr: cnt > 0 ? Math.round(sumThr / cnt) : 0,
+            avgBrk: cnt > 0 ? Math.round(sumBrk / cnt) : 0
+          };
+        });
+      }
+
+      function computeLapAggregateStats(gearArr, thrArr, brkArr) {
+        let sumThr = 0, sumBrk = 0, cnt = 0, minG = 7, maxG = 1;
+        for (let i = 0; i < TRACK_SAMPLES; i++) {
+          if (gearArr[i] > 0) {
+            cnt++;
+            if (gearArr[i] < minG) minG = gearArr[i];
+            if (gearArr[i] > maxG) maxG = gearArr[i];
+            sumThr += thrArr[i];
+            sumBrk += brkArr[i];
+          }
+        }
+        return {
+          avgThr: cnt > 0 ? Math.round(sumThr / cnt) : 0,
+          avgBrk: cnt > 0 ? Math.round(sumBrk / cnt) : 0,
+          minGear: cnt > 0 ? minG : 1,
+          maxGear: cnt > 0 ? maxG : 7
+        };
+      }
+
       const TELEMETRY_ZONES = [
         { code: 'T1 LA SOURCE',   u0: 0.04, u1: 0.11 },
         { code: 'EAU ROUGE',      u0: 0.13, u1: 0.21 },
@@ -6681,37 +7579,49 @@
       function renderTelemetryView() {
         if (!playerCar || !dom.telModal) return;
 
-        // Decide which player trace to analyze: Best Lap > Last Completed Lap > Current In-Progress Lap
-        let subjSpeed = playerCurrSpeedAtIdx;
-        let subjTime = playerCurrTimeAtIdx;
-        let subjLapSec = playerCar.currentLapTime;
-        let subjStats = { speedTrap: currLapSpeedTrap, lockups: currLapLockups, offTrackSec: currLapOffTrackSec };
-        let subjLabel = 'CURRENT LAP (LIVE)';
-
-        if (telRefMode === 'ai' && hasPlayerBestTrace) {
-          subjSpeed = playerBestSpeedAtIdx;
-          subjTime = playerBestTimeAtIdx;
-          subjLapSec = playerCar.bestLapTime;
-          subjStats = bestLapStats;
-          subjLabel = 'YOUR BEST LAP (PB)';
-        } else if (hasPlayerLastTrace) {
-          subjSpeed = playerLastSpeedAtIdx;
-          subjTime = playerLastTimeAtIdx;
-          subjLapSec = playerLastLapTime;
-          subjStats = lastLapStats;
-          subjLabel = 'LAST COMPLETED LAP';
-        } else if (hasPlayerBestTrace) {
-          subjSpeed = playerBestSpeedAtIdx;
-          subjTime = playerBestTimeAtIdx;
-          subjLapSec = playerCar.bestLapTime;
-          subjStats = bestLapStats;
-          subjLabel = 'YOUR BEST LAP (PB)';
+        // 1. Resolve which lap is analyzed (default: Previous / Latest Completed Lap)
+        let selectedEntry = null;
+        if (telSelectedLapIdx === 'live') {
+          selectedEntry = null;
+        } else if (typeof telSelectedLapIdx === 'number' && telSelectedLapIdx >= 0 && telSelectedLapIdx < lapTelemetryArchive.length) {
+          selectedEntry = lapTelemetryArchive[telSelectedLapIdx];
+        } else if (lapTelemetryArchive.length > 0) {
+          selectedEntry = lapTelemetryArchive[lapTelemetryArchive.length - 1];
         }
 
-        // Reference trace: AI / Theoretical Benchmark vs Personal Best
+        let subjSpeed, subjTime, subjGear, subjThr, subjBrk, subjSteer, subjLapSec, subjStats, subjLabel, subjSectors, subjMinis;
+        if (selectedEntry) {
+          subjSpeed = selectedEntry.speedArr;
+          subjTime = selectedEntry.timeArr;
+          subjGear = selectedEntry.gearArr;
+          subjThr = selectedEntry.thrArr;
+          subjBrk = selectedEntry.brkArr;
+          subjSteer = selectedEntry.steerArr;
+          subjLapSec = selectedEntry.time;
+          subjStats = { speedTrap: selectedEntry.speedTrap, lockups: selectedEntry.lockups, offTrackSec: selectedEntry.offTrackSec, avgThr: selectedEntry.avgThr };
+          const isLatest = selectedEntry === lapTelemetryArchive[lapTelemetryArchive.length - 1];
+          subjLabel = isLatest ? `PREVIOUS LAP (LAP ${selectedEntry.lap})` : `LAP ${selectedEntry.lap}${selectedEntry.isPb ? ' ★ FASTEST' : ''}`;
+          subjSectors = [selectedEntry.s1, selectedEntry.s2, selectedEntry.s3];
+          subjMinis = selectedEntry.miniSectors;
+        } else {
+          subjSpeed = playerCurrSpeedAtIdx;
+          subjTime = playerCurrTimeAtIdx;
+          subjGear = playerCurrGearAtIdx;
+          subjThr = playerCurrThrAtIdx;
+          subjBrk = playerCurrBrkAtIdx;
+          subjSteer = playerCurrSteerAtIdx;
+          subjLapSec = playerCar.currentLapTime;
+          const liveAgg = computeLapAggregateStats(playerCurrGearAtIdx, playerCurrThrAtIdx, playerCurrBrkAtIdx);
+          subjStats = { speedTrap: currLapSpeedTrap, lockups: currLapLockups, offTrackSec: currLapOffTrackSec, avgThr: liveAgg.avgThr };
+          subjLabel = `CURRENT LAP (LIVE L${playerCar.lap})`;
+          subjSectors = playerCar.currSectors.slice();
+          subjMinis = computeMiniSectorsForTrace(subjTime, subjSpeed, subjGear, subjThr, subjBrk);
+        }
+
+        // 2. Reference trace: Fastest Lap (PB) by default when available, else AI Benchmark
         const usePbRef = (telRefMode === 'pb' && hasPlayerBestTrace);
-        if (dom.btnTelRefAi) dom.btnTelRefAi.classList.toggle('active-toggle', !usePbRef);
-        if (dom.btnTelRefPb) dom.btnTelRefPb.classList.toggle('active-toggle', usePbRef);
+        if (dom.btnTelRefPb) dom.btnTelRefPb.classList.toggle('active-toggle', telRefMode === 'pb');
+        if (dom.btnTelRefAi) dom.btnTelRefAi.classList.toggle('active-toggle', telRefMode === 'ai');
 
         const N = TRACK_SAMPLES;
         const refSpeed = new Float32Array(N);
@@ -6720,17 +7630,105 @@
           refSpeed[i] = usePbRef ? playerBestSpeedAtIdx[i] : (trackFrames[i].targetSpeed * 3.6);
         }
         const refLapSec = usePbRef ? playerCar.bestLapTime : (theoreticalBenchmark ? theoreticalBenchmark.totalT : 0);
+        const refMinis = usePbRef
+          ? computeMiniSectorsForTrace(playerBestTimeAtIdx, playerBestSpeedAtIdx, playerBestGearAtIdx, playerBestThrAtIdx, playerBestBrkAtIdx)
+          : computeMiniSectorsForTrace(benchmarkTimeAtIdx, refSpeed, null, null, null);
 
+        // 3. Render Lap Selector Bar
+        if (dom.telLapsBar) {
+          let barHtml = `<span class="tel-laps-lbl">SELECT LAP:</span>`;
+          for (let i = 0; i < lapTelemetryArchive.length; i++) {
+            const e = lapTelemetryArchive[i];
+            const isSel = selectedEntry === e;
+            const cls = `tel-lap-pill${isSel ? ' active' : ''}${e.isPb ? ' is-pb' : ''}`;
+            barHtml += `<button type="button" class="${cls}" data-tel-lap="${i}">L${e.lap} ${formatTime(e.time)}${e.isPb ? ' ★' : ''}</button>`;
+          }
+          const liveSel = !selectedEntry;
+          barHtml += `<button type="button" class="tel-lap-pill${liveSel ? ' active' : ''}" data-tel-lap="live">LIVE L${playerCar.lap}</button>`;
+          dom.telLapsBar.innerHTML = barHtml;
+          dom.telLapsBar.querySelectorAll('[data-tel-lap]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const v = btn.getAttribute('data-tel-lap');
+              telSelectedLapIdx = v === 'live' ? 'live' : parseInt(v, 10);
+              renderTelemetryView();
+            });
+          });
+        }
+
+        // 4. Summary Strip
         if (dom.telLblLap) dom.telLblLap.textContent = subjLabel;
-        if (dom.telValLap) dom.telValLap.textContent = subjLapSec > 5 ? formatTime(subjLapSec) : 'IN PROGRESS';
-        if (dom.telLblRef) dom.telLblRef.textContent = usePbRef ? 'REFERENCE (PERSONAL BEST)' : 'REFERENCE (AI BENCHMARK)';
+        if (dom.telValLap) {
+          let lapTxt = subjLapSec > 5 ? formatTime(subjLapSec) : 'IN PROGRESS';
+          if (selectedEntry && refLapSec > 5) {
+            const d = selectedEntry.time - refLapSec;
+            const dCol = d <= 0.005 ? '#4ade80' : '#f87171';
+            lapTxt += ` <span style="font-size:0.78rem;color:${dCol};">(${d >= 0 ? '+' : ''}${d.toFixed(3)}s)</span>`;
+          }
+          dom.telValLap.innerHTML = lapTxt;
+        }
+        if (dom.telLblRef) dom.telLblRef.textContent = usePbRef ? 'FASTEST LAP (PB)' : 'AI BENCHMARK';
         if (dom.telValRef) dom.telValRef.textContent = refLapSec > 5 ? formatTime(refLapSec) : '--:--.---';
-        if (dom.telValTrap) dom.telValTrap.textContent = subjStats.speedTrap > 10 ? `${Math.round(subjStats.speedTrap)} km/h` : '--- km/h';
+        if (dom.telValTrap) {
+          dom.telValTrap.textContent = subjStats.speedTrap > 10
+            ? `${Math.round(subjStats.speedTrap)} km/h • ${subjStats.avgThr || 0}% THR`
+            : '--- km/h';
+        }
         if (dom.telValMistakes) {
           dom.telValMistakes.textContent = `${subjStats.lockups} lockup${subjStats.lockups === 1 ? '' : 's'} • ${subjStats.offTrackSec.toFixed(1)}s off`;
         }
 
-        // Compute 7-zone corner deltas & apex minimum speeds
+        // 5. Sector & Mini-Sector Cards (S1, S2, S3 -> M1..M9)
+        if (dom.telSectorsGrid) {
+          let secHtml = '';
+          const refEntry = usePbRef ? lapTelemetryArchive.find(l => l.isPb || Math.abs(l.time - playerCar.bestLapTime) < 0.002) : null;
+          const refSectors = refEntry ? [refEntry.s1, refEntry.s2, refEntry.s3] : [null, null, null];
+          for (let s = 0; s < 3; s++) {
+            const sVal = subjSectors[s];
+            const sRef = refSectors[s];
+            let sDeltaHtml = '';
+            if (sVal && sRef) {
+              const sd = sVal - sRef;
+              const sCls = Math.abs(sd) < 0.003 && selectedEntry && selectedEntry.isPb ? 'purple' : (sd <= 0.005 ? 'gain' : 'loss');
+              sDeltaHtml = `<span class="tel-sector-delta ${sCls}">${sd >= 0 ? '+' : ''}${sd.toFixed(2)}s</span>`;
+            } else if (sVal && playerBestSectors[s] < Infinity && Math.abs(sVal - playerBestSectors[s]) < 0.003) {
+              sDeltaHtml = `<span class="tel-sector-delta purple">BEST</span>`;
+            }
+
+            let miniHtml = '';
+            for (let m = s * 3; m < s * 3 + 3; m++) {
+              const mm = subjMinis[m];
+              const rm = refMinis[m];
+              let mCls = 'tel-mini-box';
+              let dStr = '--';
+              if (mm.time > 0.3 && rm && rm.time > 0.3) {
+                const md = mm.time - rm.time;
+                dStr = `${md >= 0 ? '+' : ''}${md.toFixed(2)}s`;
+                if (playerBestMiniSectors[m] < Infinity && mm.time <= playerBestMiniSectors[m] + 0.004) mCls += ' purple';
+                else mCls += md <= 0.005 ? ' gain' : ' loss';
+              } else if (mm.time > 0.3) {
+                dStr = `${mm.time.toFixed(2)}s`;
+              }
+              const gearTxt = mm.maxGear > 0 ? `G${mm.minGear}-${mm.maxGear}` : '--';
+              miniHtml += `<div class="${mCls}">` +
+                `<div class="tel-mini-lbl">${mm.id} ${mm.name}</div>` +
+                `<div class="tel-mini-val">${mm.time > 0.3 ? mm.time.toFixed(2) + 's' : '--'}</div>` +
+                `<div class="tel-mini-sub">${dStr} • ${gearTxt}</div>` +
+                `<div class="tel-mini-sub">T${mm.avgThr}% B${mm.avgBrk}%</div>` +
+                `</div>`;
+            }
+
+            secHtml += `<div class="tel-sector-card">` +
+              `<div class="tel-sector-head">` +
+              `<span class="tel-sector-name">SECTOR ${s + 1}</span>` +
+              `<span class="tel-sector-time">${sVal ? sVal.toFixed(3) + 's' : '--.---'}${sDeltaHtml}</span>` +
+              `</div>` +
+              `<div class="tel-mini-row">${miniHtml}</div>` +
+              `</div>`;
+          }
+          dom.telSectorsGrid.innerHTML = secHtml;
+        }
+
+        // 6. Compute 7-zone corner deltas & apex minimum speeds
         let zonesHtml = '';
         let worstZone = null;
         let worstLoss = 0.03;
@@ -6779,7 +7777,7 @@
         }
         if (dom.telZonesGrid) dom.telZonesGrid.innerHTML = zonesHtml;
 
-        // Draw 2D Speed Trace Comparison Canvas
+        // 7. Draw Speed + Gear Trace Canvas
         const canvas = dom.telSpeedCanvas;
         if (canvas) {
           const ctx = canvas.getContext('2d');
@@ -6787,12 +7785,11 @@
           const H = canvas.height;
           ctx.clearRect(0, 0, W, H);
 
-          const padL = 36, padR = 12, padT = 14, padB = 22;
+          const padL = 38, padR = 26, padT = 12, padB = 20;
           const plotW = W - padL - padR;
           const plotH = H - padT - padB;
           const maxKmh = 360;
 
-          // Horizontal speed gridlines
           ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
           ctx.lineWidth = 1;
           ctx.fillStyle = '#64748b';
@@ -6807,19 +7804,31 @@
             ctx.fillText(String(kmh), padL - 5, y + 3);
           }
 
-          // Vertical zone dividers & labels
+          // Sector dividers (S1/S2/S3)
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          for (const su of [0.333, 0.666]) {
+            const sx = padL + su * plotW;
+            ctx.beginPath();
+            ctx.moveTo(sx, padT);
+            ctx.lineTo(sx, padT + plotH);
+            ctx.stroke();
+          }
+          ctx.restore();
+
           ctx.textAlign = 'center';
           for (const z of TELEMETRY_ZONES) {
             const x = padL + ((z.u0 + z.u1) * 0.5) * plotW;
             ctx.fillStyle = '#94a3b8';
-            ctx.fillText(z.code, x, H - 5);
+            ctx.fillText(z.code, x, H - 4);
           }
 
-          // Plot Reference Speed (dashed purple)
+          // Reference Speed (dashed purple)
           ctx.save();
           ctx.setLineDash([5, 4]);
           ctx.strokeStyle = '#c084fc';
-          ctx.lineWidth = 2.0;
+          ctx.lineWidth = 1.9;
           ctx.beginPath();
           for (let step = 0; step < N; step++) {
             const idx = (START_FINISH_IDX + step) % N;
@@ -6831,9 +7840,27 @@
           ctx.stroke();
           ctx.restore();
 
-          // Plot Player Speed (solid cyan)
+          // Gear step trace (amber, mapped 1..7 on right axis)
+          if (subjGear) {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            let gStarted = false;
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const g = subjGear[idx];
+              if (g <= 0) continue;
+              const x = padL + (step / (N - 1)) * plotW;
+              const y = padT + plotH * (1 - THREE.MathUtils.clamp(g / 7.5, 0, 1));
+              if (!gStarted) { ctx.moveTo(x, y); gStarted = true; }
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+
+          // Player Speed (solid cyan)
           ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2.4;
+          ctx.lineWidth = 2.3;
           ctx.beginPath();
           let started = false;
           for (let step = 0; step < N; step++) {
@@ -6841,17 +7868,154 @@
             if (subjSpeed[idx] <= 2) continue;
             const x = padL + (step / (N - 1)) * plotW;
             const y = padT + plotH * (1 - THREE.MathUtils.clamp(subjSpeed[idx] / maxKmh, 0, 1));
-            if (!started) {
-              ctx.moveTo(x, y);
-              started = true;
-            } else {
-              ctx.lineTo(x, y);
-            }
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else ctx.lineTo(x, y);
           }
           ctx.stroke();
         }
 
-        // Actionable F1 Race Engineer feedback note
+        // 8. Draw Throttle, Brake & Steering Inputs Canvas
+        const inCanvas = dom.telInputCanvas;
+        if (inCanvas) {
+          const ictx = inCanvas.getContext('2d');
+          const W = inCanvas.width;
+          const H = inCanvas.height;
+          ictx.clearRect(0, 0, W, H);
+
+          const padL = 38, padR = 26, padT = 10, padB = 16;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+
+          ictx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ictx.lineWidth = 1;
+          ictx.fillStyle = '#64748b';
+          ictx.font = 'bold 10px Chakra Petch, sans-serif';
+          ictx.textAlign = 'right';
+          for (const pct of [0, 50, 100]) {
+            const y = padT + plotH * (1 - pct / 100);
+            ictx.beginPath();
+            ictx.moveTo(padL, y);
+            ictx.lineTo(W - padR, y);
+            ictx.stroke();
+            ictx.fillText(pct + '%', padL - 5, y + 3);
+          }
+
+          // Reference Throttle & Brake (dashed subtle) if comparing to Fastest Lap
+          if (usePbRef) {
+            ictx.save();
+            ictx.setLineDash([4, 4]);
+            ictx.strokeStyle = 'rgba(74, 222, 128, 0.42)';
+            ictx.lineWidth = 1.4;
+            ictx.beginPath();
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const x = padL + (step / (N - 1)) * plotW;
+              const y = padT + plotH * (1 - (playerBestThrAtIdx[idx] || 0) / 100);
+              if (step === 0) ictx.moveTo(x, y);
+              else ictx.lineTo(x, y);
+            }
+            ictx.stroke();
+
+            ictx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+            ictx.beginPath();
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const x = padL + (step / (N - 1)) * plotW;
+              const y = padT + plotH * (1 - (playerBestBrkAtIdx[idx] || 0) / 100);
+              if (step === 0) ictx.moveTo(x, y);
+              else ictx.lineTo(x, y);
+            }
+            ictx.stroke();
+            ictx.restore();
+          }
+
+          // Steering Trace (amber centered at 50%)
+          if (subjSteer) {
+            ictx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+            ictx.lineWidth = 1.5;
+            ictx.beginPath();
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const x = padL + (step / (N - 1)) * plotW;
+              const norm = 0.5 + THREE.MathUtils.clamp((subjSteer[idx] || 0) / 200, -0.5, 0.5);
+              const y = padT + plotH * (1 - norm);
+              if (step === 0) ictx.moveTo(x, y);
+              else ictx.lineTo(x, y);
+            }
+            ictx.stroke();
+          }
+
+          // Throttle Trace (green)
+          if (subjThr) {
+            ictx.strokeStyle = '#22c55e';
+            ictx.lineWidth = 2.0;
+            ictx.beginPath();
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const x = padL + (step / (N - 1)) * plotW;
+              const y = padT + plotH * (1 - (subjThr[idx] || 0) / 100);
+              if (step === 0) ictx.moveTo(x, y);
+              else ictx.lineTo(x, y);
+            }
+            ictx.stroke();
+          }
+
+          // Brake Trace (red)
+          if (subjBrk) {
+            ictx.strokeStyle = '#ef4444';
+            ictx.lineWidth = 2.0;
+            ictx.beginPath();
+            for (let step = 0; step < N; step++) {
+              const idx = (START_FINISH_IDX + step) % N;
+              const x = padL + (step / (N - 1)) * plotW;
+              const y = padT + plotH * (1 - (subjBrk[idx] || 0) / 100);
+              if (step === 0) ictx.moveTo(x, y);
+              else ictx.lineTo(x, y);
+            }
+            ictx.stroke();
+          }
+        }
+
+        // 9. All Laps Data Table
+        if (dom.telAllLapsCount) {
+          dom.telAllLapsCount.textContent = `${lapTelemetryArchive.length} COMPLETED LAP${lapTelemetryArchive.length === 1 ? '' : 'S'}`;
+        }
+        if (dom.telAllLapsBody) {
+          if (lapTelemetryArchive.length === 0) {
+            dom.telAllLapsBody.innerHTML = `<tr><td colspan="11" style="color:#94a3b8;text-align:center;padding:10px;">Complete at least 1 lap to view full per-lap telemetry archive (gears, accelerator, brake, sectors &amp; mini-sectors).</td></tr>`;
+          } else {
+            let rowsHtml = '';
+            const pbTime = playerCar.bestLapTime;
+            for (let i = lapTelemetryArchive.length - 1; i >= 0; i--) {
+              const e = lapTelemetryArchive[i];
+              const isSel = selectedEntry === e;
+              const dBest = isFinite(pbTime) ? (e.time - pbTime) : 0;
+              const dStr = e.isPb || Math.abs(dBest) < 0.002 ? '<span style="color:#c084fc;font-weight:700;">FASTEST</span>' : `<span style="color:#f87171;">+${dBest.toFixed(3)}s</span>`;
+              rowsHtml += `<tr class="clickable${isSel ? ' selected' : ''}" data-tel-row="${i}">` +
+                `<td><b>L${e.lap}</b>${e.isPb ? ' ★' : ''}</td>` +
+                `<td><b>${formatTime(e.time)}</b></td>` +
+                `<td>${dStr}</td>` +
+                `<td>${e.s1 ? e.s1.toFixed(3) + 's' : '--'}</td>` +
+                `<td>${e.s2 ? e.s2.toFixed(3) + 's' : '--'}</td>` +
+                `<td>${e.s3 ? e.s3.toFixed(3) + 's' : '--'}</td>` +
+                `<td>${Math.round(e.speedTrap)} km/h</td>` +
+                `<td style="color:#4ade80;">${e.avgThr}%</td>` +
+                `<td style="color:#f87171;">${e.avgBrk}%</td>` +
+                `<td style="color:#fbbf24;">G${e.minGear}–G${e.maxGear}</td>` +
+                `<td>${e.lockups}</td>` +
+                `</tr>`;
+            }
+            dom.telAllLapsBody.innerHTML = rowsHtml;
+            dom.telAllLapsBody.querySelectorAll('[data-tel-row]').forEach(tr => {
+              tr.addEventListener('click', () => {
+                telSelectedLapIdx = parseInt(tr.getAttribute('data-tel-row'), 10);
+                renderTelemetryView();
+              });
+            });
+          }
+        }
+
+        // 10. Actionable F1 Race Engineer feedback note
         if (dom.telEngineerNotes) {
           if (worstZone) {
             const apexAdvice = worstApexDiff > 8
@@ -6862,10 +8026,10 @@
               (subjStats.lockups > 0 ? ` Also avoid full brake pressure at low speed (${subjStats.lockups} wheel lockup${subjStats.lockups > 1 ? 's' : ''} detected).` : '');
           } else if (subjLapSec > 5) {
             dom.telEngineerNotes.innerHTML =
-              `<b>RACE ENGINEER NOTE:</b> Strong pace across all 7 Spa zones! Keep minimizing wheel lockups and use ERS on the Kemmel Straight exit out of Raidillon.`;
+              `<b>RACE ENGINEER NOTE:</b> Strong pace across all 7 Spa zones! Compare your green/red pedal traces above against your Fastest Lap to spot earlier throttle pick-up points.`;
           } else {
             dom.telEngineerNotes.innerHTML =
-              `<b>RACE ENGINEER NOTE:</b> Drive through the sectors to populate live corner-by-corner time deltas and speed trace comparison.`;
+              `<b>RACE ENGINEER NOTE:</b> Drive through the sectors to populate live corner-by-corner time deltas, mini-sectors, gear shifts, and pedal traces.`;
           }
         }
       }
@@ -6897,9 +8061,19 @@
         gameMode = mode;
         if (dom.modeCardGp) dom.modeCardGp.className = 'mode-card' + (mode === 'gp' ? ' active-gp' : '');
         if (dom.modeCardPractice) dom.modeCardPractice.className = 'mode-card' + (mode === 'practice' ? ' active-practice' : '');
+        if (dom.modeCardMp) dom.modeCardMp.className = 'mode-card' + (mode === 'mp' ? ' active-mp' : '');
+        if (dom.mpSetupBox) dom.mpSetupBox.classList.toggle('show', mode === 'mp');
+        if (dom.practiceTargetWrap) dom.practiceTargetWrap.style.display = mode === 'practice' ? 'flex' : 'none';
         if (dom.btnStart) {
-          dom.btnStart.textContent = mode === 'practice' ? 'START SOLO PRACTICE' : 'START GRAND PRIX';
-          dom.btnStart.classList.toggle('practice-btn', mode === 'practice');
+          if (mode === 'mp') {
+            dom.btnStart.textContent = mpConnected
+              ? (mpRole === 'host' ? 'START 1v1 DUEL' : 'CONNECTED — WAIT FOR HOST OR START')
+              : 'WAITING FOR FRIEND...';
+            dom.btnStart.classList.remove('practice-btn');
+          } else {
+            dom.btnStart.textContent = mode === 'practice' ? 'START SOLO PRACTICE' : 'START GRAND PRIX';
+            dom.btnStart.classList.toggle('practice-btn', mode === 'practice');
+          }
         }
       }
 
@@ -6932,15 +8106,21 @@
 
       function applyModeToGrid() {
         const isPractice = gameMode === 'practice';
+        const isMp = gameMode === 'mp';
         cars.forEach(c => {
-          c.visual.root.visible = isPractice ? c.isPlayer : true;
+          c.visual.root.visible = isPractice ? c.isPlayer : (isMp ? (c.isPlayer || c === remoteCar) : true);
           if (isPractice && c.isPlayer && cornerDrillIdx >= 0) {
             c.placeOnCornerDrill(cornerDrillIdx);
           } else {
             c.placeOnGrid();
           }
         });
+        mpRemoteState.finished = false;
+        mpRemoteState.totalTime = 0;
+        mpRemoteState.bestLap = Infinity;
         practiceLapLog = [];
+        lapTelemetryArchive = [];
+        telSelectedLapIdx = -1;
         cornerBestTime = Infinity;
         cornerBestFrames = [];
         cornerAttempts = [];
@@ -6951,10 +8131,20 @@
         playerBestSpeedAtIdx.fill(0);
         playerCurrSpeedAtIdx.fill(0);
         playerLastSpeedAtIdx.fill(0);
+        playerCurrGearAtIdx.fill(0);
+        playerCurrThrAtIdx.fill(0);
+        playerCurrBrkAtIdx.fill(0);
+        playerCurrSteerAtIdx.fill(0);
+        playerCurrErsAtIdx.fill(0);
+        playerBestGearAtIdx.fill(0);
+        playerBestThrAtIdx.fill(0);
+        playerBestBrkAtIdx.fill(0);
+        playerBestSteerAtIdx.fill(0);
         hasPlayerBestTrace = false;
         hasPlayerLastTrace = false;
         playerLastLapTime = 0;
         playerBestSectors = [Infinity, Infinity, Infinity];
+        playerBestMiniSectors.fill(Infinity);
         lastDeltaSec = null;
         currLapSpeedTrap = 0;
         currLapLockups = 0;
@@ -6964,7 +8154,7 @@
         ghostRecordAccum = 0;
         if (ghostVisual) ghostVisual.root.visible = false;
 
-        // Auto-enable the braking-zone racing line in Practice mode; off by default in GP
+        // Auto-enable the braking-zone racing line in Practice mode; off by default in races
         setRacingLineVisible(isPractice);
         if (dom.finishSummary) dom.finishSummary.style.display = 'none';
         if (dom.btnOpenTel) dom.btnOpenTel.style.display = 'none';
@@ -6978,12 +8168,55 @@
         if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
         setStartLightsVisual(0, false);
         dom.modalTitle.textContent = 'CIRCUIT DE SPA-FRANCORCHAMPS';
-        dom.modalDesc.textContent = 'Master all 7,004m of Spa-Francorchamps in clean air—chase your Lap 2+ Ghost Car, drill individual corners, or test wet-weather aquaplaning.';
-        selectGameMode('practice');
+        dom.modalDesc.textContent = 'Choose Solo Practice (Ghost Car & corner drills) or 1v1 Online Duel to race a friend PC-to-PC with side-by-side P1 starts & wheel-to-wheel collisions.';
+        selectGameMode(gameMode === 'mp' ? 'mp' : 'practice');
         dom.overlayModal.classList.remove('hidden');
       }
 
+      function startOnlineRaceLocal(holdDur) {
+        isGamePaused = false;
+        if (dom.telModal) dom.telModal.classList.remove('show');
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        dom.overlayModal.classList.add('hidden');
+        applyModeToGrid();
+        raceFinished = false;
+        lastFrameTime = performance.now();
+
+        startPhase = 'countdown';
+        raceStarted = false;
+        countdownTimer = 0.0;
+        countdownLightsLit = 0;
+        countdownHoldDuration = holdDur;
+        lightsOutFlashTimer = 0;
+        gridBrakeEngaged = false;
+        gridStartPos.copy(playerCar.pos);
+
+        setStartLightsVisual(0, false);
+        if (dom.startLightsMsg) {
+          dom.startLightsMsg.textContent = '1v1 DUEL (BOTH P1) — HOLD BRAKE & LAUNCH ON LIGHTS OUT';
+          dom.startLightsMsg.className = 'start-lights-msg';
+        }
+        if (dom.startLightsHud) dom.startLightsHud.classList.add('show');
+      }
+
       function startSession() {
+        if (gameMode === 'mp') {
+          if (!mpConnected || !mpConn || !mpConn.open) {
+            updateMpStatus(false, 'CONNECT WITH A FRIEND FIRST!');
+            return;
+          }
+          if (dom.selMpLaps) mpTotalLaps = parseInt(dom.selMpLaps.value, 10) || 5;
+          const holdDur = 0.5 + Math.random() * 1.2;
+          try {
+            mpConn.send({ t: 'start', weather: weatherMode, laps: mpTotalLaps, hold: holdDur });
+          } catch (_) {}
+          startOnlineRaceLocal(holdDur);
+          return;
+        }
+
         isGamePaused = false;
         if (dom.telModal) dom.telModal.classList.remove('show');
         initAudio();
@@ -7031,13 +8264,21 @@
         const deltaStr = (isFinite(playerCar.bestLapTime) && theoreticalBenchmark)
           ? ` (${(playerCar.bestLapTime - theoreticalBenchmark.totalT >= 0 ? '+' : '')}${(playerCar.bestLapTime - theoreticalBenchmark.totalT).toFixed(2)}s vs target)`
           : '';
-        dom.modalTitle.textContent = `CHECKERED FLAG — P${playerCar.position} / ${cars.length}`;
-        dom.modalDesc.textContent = `You completed the 5-Lap Belgian Grand Prix at Circuit de Spa-Francorchamps!`;
+        const totalField = gameMode === 'mp' ? 2 : cars.length;
+        const lapCount = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
+        dom.modalTitle.textContent = `CHECKERED FLAG — P${playerCar.position} / ${totalField}`;
+        dom.modalDesc.textContent = gameMode === 'mp'
+          ? `You finished the ${lapCount}-Lap 1v1 Online Duel at Spa-Francorchamps!`
+          : `You completed the ${lapCount}-Lap Belgian Grand Prix at Circuit de Spa-Francorchamps!`;
         dom.finishSummary.style.display = 'block';
+        let oppHtml = '';
+        if (gameMode === 'mp' && mpRemoteState.finished) {
+          oppHtml = `<br/>FRIEND TIME: ${formatTime(mpRemoteState.totalTime)} • BEST: ${formatTime(mpRemoteState.bestLap)}`;
+        }
         dom.finishSummary.innerHTML =
           `<div style="font-family:'Chakra Petch',sans-serif;font-size:0.96rem;color:#38bdf8;font-weight:700;">` +
           `TOTAL TIME: ${formatTime(finalTime)}${penStr}<br/>` +
-          `BEST LAP: ${formatTime(playerCar.bestLapTime)}${deltaStr}` +
+          `BEST LAP: ${formatTime(playerCar.bestLapTime)}${deltaStr}${oppHtml}` +
           `</div>`;
         if (dom.btnOpenTel) dom.btnOpenTel.style.display = 'block';
         dom.btnStart.textContent = 'RACE AGAIN';
@@ -7051,6 +8292,15 @@
         dom.finishSummary = document.getElementById('finish-summary');
         dom.modeCardGp = document.getElementById('mode-card-gp');
         dom.modeCardPractice = document.getElementById('mode-card-practice');
+        dom.modeCardMp = document.getElementById('mode-card-mp');
+        dom.mpSetupBox = document.getElementById('mp-setup-box');
+        dom.mpHostCode = document.getElementById('mp-host-code');
+        dom.btnMpCopy = document.getElementById('btn-mp-copy');
+        dom.mpStatusPill = document.getElementById('mp-status-pill');
+        dom.mpJoinInput = document.getElementById('mp-join-input');
+        dom.btnMpJoin = document.getElementById('btn-mp-join');
+        dom.selMpLaps = document.getElementById('sel-mp-laps');
+        dom.practiceTargetWrap = document.getElementById('practice-target-wrap');
         dom.benchLap = document.getElementById('bench-lap');
         dom.benchMeta = document.getElementById('bench-meta');
         dom.btnStart = document.getElementById('btn-start');
@@ -7077,14 +8327,19 @@
         dom.telMainTitle = document.getElementById('tel-main-title');
         dom.btnTelRefAi = document.getElementById('btn-tel-ref-ai');
         dom.btnTelRefPb = document.getElementById('btn-tel-ref-pb');
+        dom.telLapsBar = document.getElementById('tel-laps-bar');
         dom.telLblLap = document.getElementById('tel-lbl-lap');
         dom.telValLap = document.getElementById('tel-val-lap');
         dom.telLblRef = document.getElementById('tel-lbl-ref');
         dom.telValRef = document.getElementById('tel-val-ref');
         dom.telValTrap = document.getElementById('tel-val-trap');
         dom.telValMistakes = document.getElementById('tel-val-mistakes');
+        dom.telSectorsGrid = document.getElementById('tel-sectors-grid');
         dom.telZonesGrid = document.getElementById('tel-zones-grid');
         dom.telSpeedCanvas = document.getElementById('tel-speed-canvas');
+        dom.telInputCanvas = document.getElementById('tel-input-canvas');
+        dom.telAllLapsBody = document.getElementById('tel-all-laps-body');
+        dom.telAllLapsCount = document.getElementById('tel-all-laps-count');
         dom.telEngineerNotes = document.getElementById('tel-engineer-notes');
         dom.btnTelMenu = document.getElementById('btn-tel-menu');
         dom.btnTelRestart = document.getElementById('btn-tel-restart');
@@ -7220,6 +8475,34 @@
 
         if (dom.modeCardGp) dom.modeCardGp.addEventListener('click', () => selectGameMode('gp'));
         if (dom.modeCardPractice) dom.modeCardPractice.addEventListener('click', () => selectGameMode('practice'));
+        if (dom.modeCardMp) dom.modeCardMp.addEventListener('click', () => selectGameMode('mp'));
+        if (dom.btnMpCopy) {
+          dom.btnMpCopy.addEventListener('click', () => {
+            const url = window.location.origin + window.location.pathname + '?join=' + mpRoomCode;
+            if (copyTextSafe(url)) {
+              dom.btnMpCopy.textContent = 'INVITE COPIED!';
+              setTimeout(() => { dom.btnMpCopy.textContent = 'COPY INVITE LINK'; }, 1800);
+            }
+          });
+        }
+        if (dom.btnMpJoin) {
+          dom.btnMpJoin.addEventListener('click', () => {
+            if (dom.mpJoinInput) joinMultiplayerRoom(dom.mpJoinInput.value);
+          });
+        }
+        if (dom.mpJoinInput) {
+          dom.mpJoinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              joinMultiplayerRoom(dom.mpJoinInput.value);
+            }
+          });
+        }
+        if (dom.selMpLaps) {
+          dom.selMpLaps.addEventListener('change', (e) => {
+            mpTotalLaps = parseInt(e.target.value, 10) || 5;
+          });
+        }
 
         dom.btnStart.addEventListener('click', (e) => {
           e.preventDefault();
@@ -7344,7 +8627,8 @@
 
           for (const car of cars) {
             if (!car.visual.root.visible) continue;
-            car.stepPhysics(dt);
+            if (car.isRemote) car.stepRemoteInterpolate(dt);
+            else car.stepPhysics(dt);
           }
           resolveCarCollisions();
           updateGhostCar(dt);
@@ -7354,6 +8638,7 @@
           updateCamera(dt);
           updateAudio(dt);
         }
+        sendMpState(dt);
         sendTelemetryToPhone();
 
         if (cameraMode === 2) {
@@ -7377,6 +8662,7 @@
           buildShiftLeds();
           selectGameMode('practice');
           initPhoneHostPairing();
+          initMultiplayerHost();
           initRendererAndScene();
           buildSpaTrackSpline();
           buildTrackAndTerrainMeshes();
@@ -7409,4 +8695,4 @@
     })();
   </script>
 </body>
-</html>    
+</html>
