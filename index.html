@@ -483,6 +483,35 @@
       cursor: pointer;
     }
     .pit-comp-btn.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.24); box-shadow: 0 0 14px rgba(56, 189, 248, 0.4); }
+    .pit-fw-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      width: 100%;
+      justify-content: center;
+    }
+    .pit-fw-lbl { font-size: 0.68rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.8px; }
+    .pit-fw-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.95);
+      color: #e2e8f0;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pit-fw-btn:hover { background: rgba(30, 58, 138, 0.85); }
+    .pit-fw-val {
+      min-width: 96px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
 
     @keyframes pulseFast {
       from { transform: scale(1); }
@@ -928,14 +957,7 @@
       margin-bottom: 10px;
     }
 
-    /* Mode Selector Tabs (Grand Prix vs Solo Practice / Qualifying) */
-    .mode-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
+    /* Mode Selector Tabs (Solo Practice vs 1v1 Online Duel) */
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -955,12 +977,6 @@
 
     .mode-card:hover {
       border-color: rgba(56, 189, 248, 0.55);
-    }
-
-    .mode-card.active-gp {
-      border-color: #ef4444;
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.18), rgba(9, 14, 26, 0.94));
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.2);
     }
 
     .mode-card.active-practice {
@@ -995,7 +1011,6 @@
       letter-spacing: 0.8px;
     }
 
-    .mode-tag.gp { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
     .mode-tag.pr { background: rgba(34, 197, 94, 0.25); color: #86efac; }
     .mode-tag.mp { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
 
@@ -1036,6 +1051,37 @@
       text-transform: uppercase;
       letter-spacing: 1.5px;
       text-align: center;
+    }
+    .mp-setup-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      text-align: left;
+    }
+    .mp-setup-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.68rem;
+    }
+    .mp-setup-card.friend { border-color: rgba(244, 63, 94, 0.38); }
+    .mp-setup-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 2px;
+    }
+    .mp-setup-spec {
+      color: #94a3b8;
+      font-size: 0.64rem;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
     }
 
     /* TV + Phone Pairing Box */
@@ -1220,6 +1266,171 @@
 
     .start-btn:hover { filter: brightness(1.1); }
     .start-btn:active { transform: scale(0.98); }
+
+    /* =========================================================
+       CAR SETUP & GARAGE MODAL
+       ========================================================= */
+    #setup-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 980;
+      pointer-events: auto;
+      padding: 14px;
+    }
+    #setup-modal.show { display: flex; }
+    .setup-card {
+      width: min(860px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(7, 11, 22, 0.99) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-top: 3px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    .setup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .setup-lock-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+    .setup-lock-pill.locked {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+    }
+    .setup-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .setup-preset-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .setup-preset-btn.active {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.24);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .setup-preset-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .setup-body-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 760px) {
+      .setup-body-grid { grid-template-columns: 1fr; }
+      .mp-setup-compare { grid-template-columns: 1fr; }
+    }
+    .setup-sliders-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .setup-slider-row {
+      background: rgba(9, 14, 26, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .setup-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 3px;
+    }
+    .setup-slider-val { color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .setup-slider-sub { font-size: 0.62rem; color: #94a3b8; margin-top: 2px; }
+    .setup-range {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .setup-range:disabled { opacity: 0.45; cursor: not-allowed; }
+    .setup-preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .setup-preview-box {
+      background: rgba(9, 14, 26, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .setup-stat-bar-row {
+      margin-bottom: 8px;
+    }
+    .setup-stat-bar-row:last-child { margin-bottom: 0; }
+    .setup-stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    .setup-stat-track {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+    }
+    .setup-stat-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.15s ease;
+    }
+    .setup-notes-box {
+      background: rgba(14, 165, 233, 0.1);
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.70rem;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+    .setup-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     /* =========================================================
        PAUSE & F1 RACE ENGINEER TELEMETRY MODAL
@@ -2131,7 +2342,7 @@
       .f1-broadcast-pod { min-width: 315px; padding: 6px 10px; gap: 8px; }
       .pod-side-col { width: 62px; }
       .controls-grid { grid-template-columns: 1fr; }
-      .mode-selector { grid-template-columns: 1fr; }
+      .mode-grid { grid-template-columns: 1fr; }
       .pair-card { flex-direction: column; text-align: center; }
     }
 
@@ -2224,6 +2435,7 @@
         </div>
         <div class="btn-bar">
           <button type="button" class="hud-btn" id="btn-pause">PAUSE / TEL (P)</button>
+          <button type="button" class="hud-btn" id="btn-setup-hud">SETUP (G)</button>
           <button type="button" class="hud-btn" id="btn-menu">MODE / MENU</button>
           <button type="button" class="hud-btn" id="btn-weather">WEATHER: DRY</button>
           <button type="button" class="hud-btn" id="btn-ers-mode">ERS: BAL (B)</button>
@@ -2249,6 +2461,14 @@
         <button type="button" class="pit-comp-btn" id="pit-sel-med" data-pit-comp="medium" style="color:#facc15;">[2] MEDIUM</button>
         <button type="button" class="pit-comp-btn" id="pit-sel-hard" data-pit-comp="hard" style="color:#f8fafc;">[3] HARD</button>
         <button type="button" class="pit-comp-btn" id="pit-sel-wet" data-pit-comp="wet" style="color:#38bdf8;">[4] WET</button>
+      </div>
+      <div class="pit-fw-row" id="pit-fw-row">
+        <span class="pit-fw-lbl">FRONT WING TRIM:</span>
+        <button type="button" class="pit-fw-btn" id="pit-fw-m2">-2</button>
+        <button type="button" class="pit-fw-btn" id="pit-fw-m1">-1</button>
+        <span class="pit-fw-val" id="pit-fw-val">FW 26</span>
+        <button type="button" class="pit-fw-btn" id="pit-fw-p1">+1</button>
+        <button type="button" class="pit-fw-btn" id="pit-fw-p2">+2</button>
       </div>
     </div>
 
@@ -2388,6 +2608,16 @@
             </select>
           </div>
         </div>
+        <div class="mp-setup-compare">
+          <div class="mp-setup-card">
+            <div class="mp-setup-head"><span>YOUR SETUP</span><span id="mp-my-setup-tag" style="color:#38bdf8;">BALANCED SPA</span></div>
+            <div class="mp-setup-spec" id="mp-my-setup-spec">FW 26 • RW 24 • RH 20mm • BB 57% • DIFF 70% • SUSP 6 • GEAR 0</div>
+          </div>
+          <div class="mp-setup-card friend">
+            <div class="mp-setup-head"><span>FRIEND SETUP</span><span id="mp-friend-setup-tag" style="color:#fda4af;">WAITING...</span></div>
+            <div class="mp-setup-spec" id="mp-friend-setup-spec">Connect with a friend to compare car setups live</div>
+          </div>
+        </div>
       </div>
 
       <!-- Weather, Tire Compound & Corner Practice Quick Setup -->
@@ -2400,6 +2630,7 @@
           <button type="button" class="hud-btn active-toggle" id="btn-tire-soft">SOFT</button>
           <button type="button" class="hud-btn" id="btn-tire-med">MED</button>
           <button type="button" class="hud-btn" id="btn-tire-hard">HARD</button>
+          <button type="button" class="hud-btn" id="btn-modal-setup" style="margin-left:8px;border-color:#38bdf8;color:#7dd3fc;">GARAGE SETUP: BALANCED</button>
         </div>
         <div style="display:flex; align-items:center; gap:6px;" id="practice-target-wrap">
           <span style="color:#94a3b8;font-weight:700;">PRACTICE TARGET:</span>
@@ -2560,9 +2791,108 @@
       </div>
 
       <div class="tel-actions">
+        <button type="button" class="hud-btn" id="btn-tel-setup" style="padding:9px 14px;border-color:#38bdf8;color:#7dd3fc;">CAR SETUP (G)</button>
         <button type="button" class="hud-btn" id="btn-tel-menu" style="padding:9px 14px;">MAIN MENU</button>
         <button type="button" class="hud-btn" id="btn-tel-restart" style="padding:9px 14px;">RESTART SESSION</button>
         <button type="button" class="hud-btn active-toggle" id="btn-tel-resume" style="padding:9px 18px;font-size:0.84rem;">RESUME (P / ESC)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Car Setup & Garage Modal -->
+  <div id="setup-modal">
+    <div class="setup-card">
+      <div class="setup-header">
+        <div>
+          <div class="tel-badge">SPA-FRANCORCHAMPS • AERODYNAMICS, CHASSIS &amp; DRIVETRAIN</div>
+          <div class="tel-title">F1 CAR SETUP GARAGE</div>
+        </div>
+        <span class="setup-lock-pill" id="setup-lock-pill">PRACTICE • UNLIMITED TUNING</span>
+      </div>
+
+      <div class="setup-presets-row" id="setup-presets-row">
+        <button type="button" class="setup-preset-btn active" data-setup-preset="balanced">BALANCED SPA</button>
+        <button type="button" class="setup-preset-btn" data-setup-preset="low_df">LOW DF (KEMMEL)</button>
+        <button type="button" class="setup-preset-btn" data-setup-preset="high_df">HIGH DF (S2 ATTACK)</button>
+        <button type="button" class="setup-preset-btn" data-setup-preset="wet">WET / RAIN SPEC</button>
+        <button type="button" class="setup-preset-btn" data-setup-preset="quali">QUALIFYING TRIM</button>
+      </div>
+
+      <div class="setup-body-grid">
+        <div class="setup-sliders-col">
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>FRONT WING ANGLE</span><span class="setup-slider-val" id="val-fw">26</span></div>
+            <input type="range" class="setup-range" id="rng-fw" min="1" max="50" step="1" value="26" />
+            <div class="setup-slider-sub">Turn-in bite (Pouhon / La Source) vs. rear snap balance • Trim allowed in pit stops</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>REAR WING ANGLE</span><span class="setup-slider-val" id="val-rw">24</span></div>
+            <input type="range" class="setup-range" id="rng-rw" min="1" max="50" step="1" value="24" />
+            <div class="setup-slider-sub">High-speed stability &amp; downforce vs. Kemmel Straight top speed</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>RIDE HEIGHT</span><span class="setup-slider-val" id="val-rh">20 mm</span></div>
+            <input type="range" class="setup-range" id="rng-rh" min="10" max="40" step="1" value="20" />
+            <div class="setup-slider-sub">Lower = more floor downforce (risks Eau Rouge bottoming) • Higher = wet puddle safety</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>BRAKE BIAS (FRONT)</span><span class="setup-slider-val" id="val-bb">57%</span></div>
+            <input type="range" class="setup-range" id="rng-bb" min="52" max="62" step="1" value="57" />
+            <div class="setup-slider-sub">Higher = straight braking stability (more front lockup) • Lower = sharper trail-braking rotation</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>ON-THROTTLE DIFF</span><span class="setup-slider-val" id="val-diff">70%</span></div>
+            <input type="range" class="setup-range" id="rng-diff" min="40" max="100" step="2" value="70" />
+            <div class="setup-slider-sub">Higher = punchier exit drive (sharper oversteer) • Lower = smoother wet/exit traction</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>SUSPENSION STIFFNESS</span><span class="setup-slider-val" id="val-susp">6 / 10</span></div>
+            <input type="range" class="setup-range" id="rng-susp" min="1" max="10" step="1" value="6" />
+            <div class="setup-slider-sub">Higher = crisper chicanes (Les Combes / Bus Stop) • Lower = softer kerb riding</div>
+          </div>
+          <div class="setup-slider-row">
+            <div class="setup-slider-head"><span>GEAR RATIO (FINAL DRIVE)</span><span class="setup-slider-val" id="val-gear">0 (STD)</span></div>
+            <input type="range" class="setup-range" id="rng-gear" min="-5" max="5" step="1" value="0" />
+            <div class="setup-slider-sub">Negative = shorter acceleration out of hairpins • Positive = taller top-end for Kemmel DRS</div>
+          </div>
+        </div>
+
+        <div class="setup-preview-col">
+          <div class="setup-preview-box">
+            <div class="tel-badge" style="margin-bottom:8px;">LIVE PERFORMANCE PROFILE</div>
+            <div class="setup-stat-bar-row">
+              <div class="setup-stat-head"><span>KEMMEL TOP SPEED</span><span id="stat-spd-lbl">--</span></div>
+              <div class="setup-stat-track"><div class="setup-stat-fill" id="stat-spd-bar" style="width:60%;background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div>
+            </div>
+            <div class="setup-stat-bar-row">
+              <div class="setup-stat-head"><span>CORNERING GRIP (S2)</span><span id="stat-grp-lbl">--</span></div>
+              <div class="setup-stat-track"><div class="setup-stat-fill" id="stat-grp-bar" style="width:60%;background:linear-gradient(90deg,#16a34a,#4ade80);"></div></div>
+            </div>
+            <div class="setup-stat-bar-row">
+              <div class="setup-stat-head"><span>REAR STABILITY</span><span id="stat-stb-lbl">--</span></div>
+              <div class="setup-stat-track"><div class="setup-stat-fill" id="stat-stb-bar" style="width:60%;background:linear-gradient(90deg,#eab308,#fde047);"></div></div>
+            </div>
+            <div class="setup-stat-bar-row">
+              <div class="setup-stat-head"><span>KERB &amp; WET SAFETY</span><span id="stat-wet-lbl">--</span></div>
+              <div class="setup-stat-track"><div class="setup-stat-fill" id="stat-wet-bar" style="width:60%;background:linear-gradient(90deg,#8b5cf6,#c084fc);"></div></div>
+            </div>
+          </div>
+
+          <div class="setup-preview-box" id="setup-friend-box" style="display:none;border-color:rgba(244,63,94,0.45);">
+            <div class="tel-badge" style="color:#fda4af;margin-bottom:4px;">1v1 FRIEND SETUP COMPARISON</div>
+            <div style="font-size:0.78rem;font-weight:700;color:#ffffff;margin-bottom:3px;" id="setup-friend-title">WAITING FOR FRIEND...</div>
+            <div style="font-size:0.68rem;color:#cbd5e1;line-height:1.4;" id="setup-friend-detail">Friend's setup will appear here once connected.</div>
+          </div>
+
+          <div class="setup-notes-box" id="setup-engineer-tip">
+            <b>ENGINEER BRIEF:</b> Balanced Spa setup balances Kemmel straight-line speed with strong Sector 2 high-speed grip through Pouhon.
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" class="hud-btn" id="btn-setup-reset" style="padding:9px 14px;">RESET TO BALANCED</button>
+        <button type="button" class="hud-btn active-toggle" id="btn-setup-close" style="padding:9px 18px;font-size:0.84rem;">APPLY &amp; CLOSE (G)</button>
       </div>
     </div>
   </div>
@@ -2692,7 +3022,7 @@
 
       function initPhoneControllerMode(initialRoomCode) {
         document.body.classList.add('controller-mode');
-        ['game-canvas', 'visor-overlay', 'start-lights-hud', 'hud', 'touch-controls', 'overlay-modal', 'qr-popover'].forEach(id => {
+        ['game-canvas', 'visor-overlay', 'start-lights-hud', 'hud', 'touch-controls', 'overlay-modal', 'qr-popover', 'setup-modal'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.display = 'none';
         });
@@ -2771,6 +3101,8 @@
 
         let peer = null;
         let conn = null;
+        let txInterval = null;
+        let motionListenersBound = false;
         let gyroReady = false;
         let motionReady = false;
         let invertSteer = false;
@@ -3143,7 +3475,7 @@
               ui.transLabel.textContent = isManual ? 'TRANS: MANUAL' : 'TRANS: AUTO';
 
               ui.btnStart.classList.toggle('show', !msg.run);
-              ui.btnStart.textContent = msg.mode === 'practice' ? 'START PRACTICE' : (msg.mode === 'mp' ? 'START DUEL' : 'START GP');
+              ui.btnStart.textContent = msg.mode === 'practice' ? 'START PRACTICE' : 'START DUEL';
 
               if (ui.btnDrs) {
                 ui.btnDrs.className = 'ctrl-drs-box' + (msg.drs === 2 ? ' open' : (msg.drs === 1 ? ' ready' : ''));
@@ -3235,8 +3567,11 @@
             console.warn('Gyro permission note:', err);
           }
 
-          window.addEventListener('devicemotion', onDeviceMotion, true);
-          window.addEventListener('deviceorientation', onDeviceOrientation, true);
+          if (!motionListenersBound) {
+            window.addEventListener('devicemotion', onDeviceMotion, true);
+            window.addEventListener('deviceorientation', onDeviceOrientation, true);
+            motionListenersBound = true;
+          }
           hasRefVector = false;
 
           if (navigator.wakeLock && navigator.wakeLock.request) {
@@ -3255,7 +3590,8 @@
           connectToTV();
 
           // Stream 60 Hz control packets to TV Host
-          setInterval(() => {
+          if (txInterval) clearInterval(txInterval);
+          txInterval = setInterval(() => {
             if (conn && conn.open) {
               conn.send({
                 t: 'in',
@@ -3272,7 +3608,6 @@
       // =======================================================================
       // MODE B: FULL 3D SPA-FRANCORCHAMPS TV HOST GAME
       // =======================================================================
-      const TOTAL_LAPS = 5;
       const TRACK_SAMPLES = 960;
       const START_FINISH_IDX = 2;
       const ROAD_HALF_WIDTH = 7.0;
@@ -3281,18 +3616,16 @@
       const GRAVITY = 9.81;
       const F1_MAX_WHEEL_RAD = 155 * (Math.PI / 180);
 
-      const F1_TEAMS = [
-        { code: 'VER', team: 'ORACLE',    wing: 'BYBIT',     num: '1',  primary: 0x1e3a8a, accent: 0xfacc15, halo: 0x0f172a, helmet: 0xf97316, pace: 1.000 },
-        { code: 'NOR', team: 'OKX',       wing: 'DP WORLD',  num: '4',  primary: 0xf97316, accent: 0x111827, halo: 0x111827, helmet: 0xc0ff00, pace: 0.996 },
-        { code: 'LEC', team: 'SCUDERIA',  wing: 'FERRARI',   num: '16', primary: 0xdc2626, accent: 0xfef08a, halo: 0x991b1b, helmet: 0xef4444, pace: 0.993 },
-        { code: 'HAM', team: 'PETRONAS',  wing: 'INEOS',     num: '44', primary: 0x1e293b, accent: 0x2dd4bf, halo: 0x0f172a, helmet: 0xfacc15, pace: 0.990 },
-        { code: 'PIA', team: 'VELO',      wing: 'GOOGLE',    num: '81', primary: 0xea580c, accent: 0x38bdf8, halo: 0x0f172a, helmet: 0x38bdf8, pace: 0.986 },
-        { code: 'RUS', team: 'PETRONAS',  wing: 'TEAMVIEW',  num: '63', primary: 0x334155, accent: 0x14b8a6, halo: 0x0f172a, helmet: 0x3b82f6, pace: 0.982 },
-        { code: 'SAI', team: 'SHELL',     wing: 'FERRARI',   num: '55', primary: 0xb91c1c, accent: 0xffffff, halo: 0x7f1d1d, helmet: 0xfef08a, pace: 0.978 },
-        { code: 'ALO', team: 'ARAMCO',    wing: 'COGNIZANT', num: '14', primary: 0x047857, accent: 0xa3e635, halo: 0x064e3b, helmet: 0x38bdf8, pace: 0.974 },
-        { code: 'ALB', team: 'KOMATSU',   wing: 'DURACELL',  num: '23', primary: 0x1d4ed8, accent: 0x38bdf8, halo: 0x0f172a, helmet: 0xf8fafc, pace: 0.968 },
-        { code: 'YOU', team: 'APEX GP',   wing: 'SPA F1',    num: '77', primary: 0x0ea5e9, accent: 0xf43f5e, halo: 0x0f172a, helmet: 0xffffff, pace: 1.000, isPlayer: true }
-      ];
+      const PLAYER_CAR_SPEC = {
+        code: 'YOU', team: 'APEX GP', wing: 'SPA F1', num: '77',
+        primary: 0x0ea5e9, accent: 0xf43f5e, halo: 0x0f172a, helmet: 0xffffff,
+        isPlayer: true
+      };
+      const RIVAL_CAR_SPEC = {
+        code: 'RIV', team: 'SCUDERIA', wing: 'FRIEND', num: '16',
+        primary: 0xdc2626, accent: 0xfacc15, halo: 0x991b1b, helmet: 0xef4444,
+        isPlayer: false
+      };
 
       // 7-speed F1 Hybrid Gearbox (12,500 RPM)
       const GEAR_RATIOS = [0, 3.62, 2.66, 2.08, 1.66, 1.36, 1.14, 0.97];
@@ -3340,7 +3673,7 @@
       let mirrorFrameToggle = 0;
 
       // Game Mode & Start-Lights State Machine
-      let gameMode = 'gp';            // 'gp' | 'practice'
+      let gameMode = 'practice';      // 'practice' | 'mp'
       let startPhase = 'idle';        // 'idle' | 'countdown' | 'racing'
       let raceStarted = false;
       let raceFinished = false;
@@ -3414,6 +3747,321 @@
       };
       let selectedTireCompound = 'soft';
 
+      // =======================================================================
+      // 1A. SPA-FRANCORCHAMPS CAR SETUP GARAGE & PARC FERMÉ STATE
+      // =======================================================================
+      const CAR_SETUP_PRESETS = {
+        balanced: {
+          label: 'BALANCED SPA',
+          frontWing: 26, rearWing: 24, rideHeight: 20, brakeBias: 57, diffLock: 70, suspension: 6, gearRatio: 0,
+          note: 'Balanced Spa baseline: strong Pouhon front-end bite with competitive Kemmel Straight speed.'
+        },
+        low_df: {
+          label: 'LOW DF (KEMMEL)',
+          frontWing: 14, rearWing: 12, rideHeight: 16, brakeBias: 58, diffLock: 76, suspension: 7, gearRatio: 3,
+          note: 'Low-drag Kemmel Rocket: max straight-line speed for slipstream passes; brake earlier into La Source & Les Combes.'
+        },
+        high_df: {
+          label: 'HIGH DF (S2 ATTACK)',
+          frontWing: 38, rearWing: 36, rideHeight: 22, brakeBias: 56, diffLock: 64, suspension: 5, gearRatio: -2,
+          note: 'Sector 2 Downforce Attack: planted through Pouhon, Rivage & Fagnes with punchy low-gear exits.'
+        },
+        wet: {
+          label: 'WET / RAIN SPEC',
+          frontWing: 40, rearWing: 42, rideHeight: 32, brakeBias: 54, diffLock: 50, suspension: 3, gearRatio: -1,
+          note: 'Spa Monsoon Spec: raised floor resists aquaplaning puddles; soft suspension & open diff tame wet kerbs.'
+        },
+        quali: {
+          label: 'QUALIFYING TRIM',
+          frontWing: 32, rearWing: 22, rideHeight: 13, brakeBias: 56, diffLock: 82, suspension: 8, gearRatio: 1,
+          note: 'Aggressive one-lap trim: pointy front wing & low floor for peak S2 speed, demanding on rear balance.'
+        }
+      };
+
+      const SETUP_STORAGE_KEY = 'spa_f1_setup_v1';
+      let playerSetup = { preset: 'balanced', ...CAR_SETUP_PRESETS.balanced };
+      delete playerSetup.label;
+      delete playerSetup.note;
+      let friendSetup = null;
+      let isSetupModalOpen = false;
+      let setupOpenedFrom = 'menu'; // 'menu' | 'hud' | 'tel'
+
+      function sanitizeSetup(raw) {
+        const def = CAR_SETUP_PRESETS.balanced;
+        const clampInt = (v, min, max, fb) => {
+          const n = Math.round(Number(v));
+          return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fb;
+        };
+        const out = {
+          preset: 'custom',
+          frontWing: clampInt(raw && raw.frontWing, 1, 50, def.frontWing),
+          rearWing: clampInt(raw && raw.rearWing, 1, 50, def.rearWing),
+          rideHeight: clampInt(raw && raw.rideHeight, 10, 40, def.rideHeight),
+          brakeBias: clampInt(raw && raw.brakeBias, 52, 62, def.brakeBias),
+          diffLock: clampInt(raw && raw.diffLock, 40, 100, def.diffLock),
+          suspension: clampInt(raw && raw.suspension, 1, 10, def.suspension),
+          gearRatio: clampInt(raw && raw.gearRatio, -5, 5, def.gearRatio)
+        };
+        out.preset = matchSetupPreset(out);
+        return out;
+      }
+
+      function matchSetupPreset(s) {
+        for (const [key, p] of Object.entries(CAR_SETUP_PRESETS)) {
+          if (
+            s.frontWing === p.frontWing &&
+            s.rearWing === p.rearWing &&
+            s.rideHeight === p.rideHeight &&
+            s.brakeBias === p.brakeBias &&
+            s.diffLock === p.diffLock &&
+            s.suspension === p.suspension &&
+            s.gearRatio === p.gearRatio
+          ) {
+            return key;
+          }
+        }
+        return 'custom';
+      }
+
+      function getSetupBadge(s) {
+        if (!s) return 'UNKNOWN';
+        const p = CAR_SETUP_PRESETS[s.preset];
+        return p ? p.label : `CUSTOM (${s.frontWing}/${s.rearWing})`;
+      }
+
+      function formatSetupSpec(s) {
+        if (!s) return '--';
+        const g = s.gearRatio > 0 ? `+${s.gearRatio}` : `${s.gearRatio}`;
+        return `FW ${s.frontWing} • RW ${s.rearWing} • RH ${s.rideHeight}mm • BB ${s.brakeBias}% • DIFF ${s.diffLock}% • SUSP ${s.suspension} • GEAR ${g}`;
+      }
+
+      function computeSetupEffects(s) {
+        const fwNorm = (s.frontWing - 26) / 24;
+        const rwNorm = (s.rearWing - 24) / 26;
+        const totalAero = (s.frontWing + s.rearWing - 50) / 50;
+        const aeroBalance = (s.frontWing - s.rearWing) / 25;
+        const rhNorm = (s.rideHeight - 20) / 20;
+        const bbDelta = s.brakeBias - 57;
+        const diffDelta = (s.diffLock - 70) / 30;
+        const suspNorm = (s.suspension - 6) / 4;
+
+        return {
+          fwNorm,
+          rwNorm,
+          rhNorm,
+          aeroBalance,
+          downforceMult: THREE.MathUtils.clamp(1.0 + totalAero * 0.20 - rhNorm * 0.10, 0.76, 1.28),
+          dragMult: THREE.MathUtils.clamp(1.0 + rwNorm * 0.25 + fwNorm * 0.08, 0.72, 1.34),
+          topCapDelta: -rwNorm * 4.2 - fwNorm * 1.3,
+          frontGripMult: THREE.MathUtils.clamp(1.0 + fwNorm * 0.14, 0.84, 1.18),
+          rearGripMult: THREE.MathUtils.clamp(1.0 + rwNorm * 0.16 - Math.max(0, aeroBalance) * 0.08, 0.80, 1.22),
+          brakeBiasLockDelta: -bbDelta * 0.022,
+          brakeBiasSpinMult: THREE.MathUtils.clamp(1.0 - bbDelta * 0.09, 0.65, 1.45),
+          diffDriveMult: 1.0 + diffDelta * 0.04,
+          diffSpinMult: THREE.MathUtils.clamp(1.0 + diffDelta * 0.24, 0.68, 1.32),
+          suspWeightMult: THREE.MathUtils.clamp(1.0 + suspNorm * 0.22, 0.72, 1.28),
+          suspYawMult: THREE.MathUtils.clamp(1.0 + suspNorm * 0.11, 0.86, 1.14),
+          suspKerbMult: THREE.MathUtils.clamp(1.0 + suspNorm * 0.35, 0.55, 1.45),
+          finalDriveMult: 1.0 - s.gearRatio * 0.026,
+          gearTorqueMult: 1.0 - s.gearRatio * 0.022,
+          gearTopCapDelta: s.gearRatio * 0.68,
+          aquaThresholdBonus: Math.max(0, rhNorm) * 14.0,
+          bottomingRisk: s.rideHeight < 17 ? (17 - s.rideHeight) / 7 : 0
+        };
+      }
+
+      function saveSetupToStorage() {
+        try {
+          localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(playerSetup));
+        } catch (_) {}
+      }
+
+      function loadSetupFromStorage() {
+        try {
+          const raw = localStorage.getItem(SETUP_STORAGE_KEY);
+          if (raw) {
+            playerSetup = sanitizeSetup(JSON.parse(raw));
+          }
+        } catch (_) {}
+      }
+
+      function isSetupLocked() {
+        return gameMode === 'mp' && startPhase !== 'idle';
+      }
+
+      function updatePitFwDisplay() {
+        if (!dom.pitFwVal || !playerCar) return;
+        const currFw = playerSetup.frontWing;
+        const pendFw = typeof playerCar.pitPendingFw === 'number' ? playerCar.pitPendingFw : currFw;
+        const diff = pendFw - currFw;
+        if (diff === 0) {
+          dom.pitFwVal.textContent = `FW ${currFw}`;
+          dom.pitFwVal.style.color = '#38bdf8';
+        } else {
+          dom.pitFwVal.textContent = `FW ${currFw} → ${pendFw} (${diff > 0 ? '+' : ''}${diff})`;
+          dom.pitFwVal.style.color = '#facc15';
+        }
+      }
+
+      function adjustPitFrontWing(delta) {
+        if (!playerCar || !playerCar.inPitLane || startPhase !== 'racing') return;
+        if (typeof playerCar.pitPendingFw !== 'number') {
+          playerCar.pitPendingFw = playerSetup.frontWing;
+        }
+        playerCar.pitPendingFw = Math.max(1, Math.min(50, playerCar.pitPendingFw + delta));
+        updatePitFwDisplay();
+      }
+
+      function updateSetupModalUI() {
+        const locked = isSetupLocked();
+        const badge = getSetupBadge(playerSetup);
+
+        if (dom.btnModalSetup) {
+          dom.btnModalSetup.textContent = `GARAGE SETUP: ${badge}`;
+        }
+        if (dom.btnSetupHud) {
+          dom.btnSetupHud.textContent = locked ? 'SETUP (LOCKED)' : 'SETUP (G)';
+        }
+        if (dom.btnTelSetup) {
+          dom.btnTelSetup.textContent = locked ? 'SETUP (PARC FERMÉ)' : 'CAR SETUP (G)';
+        }
+        if (dom.mpMySetupTag) dom.mpMySetupTag.textContent = badge;
+        if (dom.mpMySetupSpec) dom.mpMySetupSpec.textContent = formatSetupSpec(playerSetup);
+
+        if (dom.mpFriendSetupTag && dom.mpFriendSetupSpec) {
+          if (mpConnected && friendSetup) {
+            dom.mpFriendSetupTag.textContent = getSetupBadge(friendSetup);
+            dom.mpFriendSetupSpec.textContent = formatSetupSpec(friendSetup);
+          } else if (mpConnected) {
+            dom.mpFriendSetupTag.textContent = 'SYNCING...';
+            dom.mpFriendSetupSpec.textContent = 'Waiting for friend setup packet...';
+          } else {
+            dom.mpFriendSetupTag.textContent = 'WAITING...';
+            dom.mpFriendSetupSpec.textContent = 'Connect with a friend to compare car setups live';
+          }
+        }
+
+        if (dom.setupLockPill) {
+          dom.setupLockPill.className = 'setup-lock-pill' + (locked ? ' locked' : '');
+          dom.setupLockPill.textContent = locked
+            ? '1v1 PARC FERMÉ LOCKED (FW TRIM IN PIT STOPS ONLY)'
+            : (gameMode === 'mp' ? '1v1 LOBBY • SETUP VISIBLE TO FRIEND' : 'PRACTICE • UNLIMITED LIVE TUNING');
+        }
+
+        if (dom.setupPresetBtns) {
+          dom.setupPresetBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.setupPreset === playerSetup.preset);
+            btn.disabled = locked;
+          });
+        }
+
+        const bindSlider = (rng, valEl, val, text, disabled) => {
+          if (rng) {
+            rng.value = String(val);
+            rng.disabled = disabled;
+          }
+          if (valEl) valEl.textContent = text;
+        };
+        bindSlider(dom.rngFw, dom.valFw, playerSetup.frontWing, String(playerSetup.frontWing), locked);
+        bindSlider(dom.rngRw, dom.valRw, playerSetup.rearWing, String(playerSetup.rearWing), locked);
+        bindSlider(dom.rngRh, dom.valRh, playerSetup.rideHeight, `${playerSetup.rideHeight} mm`, locked);
+        bindSlider(dom.rngBb, dom.valBb, playerSetup.brakeBias, `${playerSetup.brakeBias}% F`, locked);
+        bindSlider(dom.rngDiff, dom.valDiff, playerSetup.diffLock, `${playerSetup.diffLock}%`, locked);
+        bindSlider(dom.rngSusp, dom.valSusp, playerSetup.suspension, `${playerSetup.suspension} / 10`, locked);
+        const gLabel = playerSetup.gearRatio === 0 ? '0 (STD)' : (playerSetup.gearRatio > 0 ? `+${playerSetup.gearRatio} (TALL)` : `${playerSetup.gearRatio} (SHORT)`);
+        bindSlider(dom.rngGear, dom.valGear, playerSetup.gearRatio, gLabel, locked);
+
+        if (dom.btnSetupReset) dom.btnSetupReset.disabled = locked;
+
+        const fx = computeSetupEffects(playerSetup);
+        const topKmh = Math.round((93.2 + fx.topCapDelta + fx.gearTopCapDelta) * 3.6);
+        const spdPct = THREE.MathUtils.clamp(Math.round(((topKmh - 314) / 40) * 100), 12, 99);
+        const grpPct = THREE.MathUtils.clamp(Math.round(((fx.downforceMult - 0.78) / 0.48) * 100), 15, 99);
+        const stbPct = THREE.MathUtils.clamp(Math.round(((fx.rearGripMult - 0.80) / 0.40) * 85 - Math.max(0, fx.aeroBalance) * 28 + (playerSetup.brakeBias - 52) * 2), 15, 99);
+        const wetPct = THREE.MathUtils.clamp(Math.round(35 + Math.max(0, fx.rhNorm) * 45 + (10 - playerSetup.suspension) * 3 + (100 - playerSetup.diffLock) * 0.35), 15, 99);
+
+        if (dom.statSpdBar) dom.statSpdBar.style.width = spdPct + '%';
+        if (dom.statSpdLbl) dom.statSpdLbl.textContent = `~${topKmh} km/h (DRS ${topKmh + 19})`;
+        if (dom.statGrpBar) dom.statGrpBar.style.width = grpPct + '%';
+        if (dom.statGrpLbl) dom.statGrpLbl.textContent = `${Math.round(fx.downforceMult * 100)}% DF`;
+        if (dom.statStbBar) dom.statStbBar.style.width = stbPct + '%';
+        if (dom.statStbLbl) dom.statStbLbl.textContent = fx.aeroBalance > 0.25 ? 'OVERSTEERY' : (fx.aeroBalance < -0.25 ? 'UNDERSTEERY' : 'BALANCED');
+        if (dom.statWetBar) dom.statWetBar.style.width = wetPct + '%';
+        if (dom.statWetLbl) dom.statWetLbl.textContent = fx.bottomingRisk > 0.35 ? 'LOW FLOOR (EAU ROUGE RISK)' : (playerSetup.rideHeight >= 28 ? 'HIGH CLEARANCE' : 'OPTIMAL');
+
+        if (dom.setupFriendBox) {
+          dom.setupFriendBox.style.display = gameMode === 'mp' ? 'block' : 'none';
+          if (gameMode === 'mp') {
+            if (mpConnected && friendSetup) {
+              if (dom.setupFriendTitle) dom.setupFriendTitle.textContent = getSetupBadge(friendSetup);
+              if (dom.setupFriendDetail) dom.setupFriendDetail.textContent = formatSetupSpec(friendSetup);
+            } else {
+              if (dom.setupFriendTitle) dom.setupFriendTitle.textContent = mpConnected ? 'SYNCING...' : 'NOT CONNECTED';
+              if (dom.setupFriendDetail) dom.setupFriendDetail.textContent = 'Connect in 1v1 lobby to inspect your opponent\'s setup.';
+            }
+          }
+        }
+
+        if (dom.setupEngineerTip) {
+          const pInfo = CAR_SETUP_PRESETS[playerSetup.preset];
+          let tip = pInfo ? pInfo.note : 'Custom Spa setup active.';
+          if (fx.bottomingRisk > 0.35) {
+            tip += ' Warning: very low ride height may bottom out in Eau Rouge compression and over kerbs.';
+          } else if (fx.aeroBalance > 0.32) {
+            tip += ' High front-to-rear wing split sharpens turn-in but demands careful throttle on corner exit.';
+          }
+          dom.setupEngineerTip.innerHTML = `<b>ENGINEER BRIEF:</b> ${tip}`;
+        }
+      }
+
+      function applySetupPreset(presetKey) {
+        if (isSetupLocked()) return;
+        const p = CAR_SETUP_PRESETS[presetKey];
+        if (!p) return;
+        playerSetup = sanitizeSetup({ ...p, preset: presetKey });
+        saveSetupToStorage();
+        updateSetupModalUI();
+        sendMpSetup();
+      }
+
+      function onSetupSliderChange() {
+        if (isSetupLocked()) return;
+        playerSetup = sanitizeSetup({
+          frontWing: dom.rngFw ? dom.rngFw.value : playerSetup.frontWing,
+          rearWing: dom.rngRw ? dom.rngRw.value : playerSetup.rearWing,
+          rideHeight: dom.rngRh ? dom.rngRh.value : playerSetup.rideHeight,
+          brakeBias: dom.rngBb ? dom.rngBb.value : playerSetup.brakeBias,
+          diffLock: dom.rngDiff ? dom.rngDiff.value : playerSetup.diffLock,
+          suspension: dom.rngSusp ? dom.rngSusp.value : playerSetup.suspension,
+          gearRatio: dom.rngGear ? dom.rngGear.value : playerSetup.gearRatio
+        });
+        saveSetupToStorage();
+        updateSetupModalUI();
+        sendMpSetup();
+      }
+
+      function openSetupModal(source) {
+        setupOpenedFrom = source || (startPhase === 'idle' ? 'menu' : 'hud');
+        isSetupModalOpen = true;
+        if (startPhase !== 'idle' && !isGamePaused) {
+          isGamePaused = true;
+          if (engineGain && audioCtx) {
+            engineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+          }
+        }
+        updateSetupModalUI();
+        if (dom.setupModal) dom.setupModal.classList.add('show');
+      }
+
+      function closeSetupModal() {
+        isSetupModalOpen = false;
+        if (dom.setupModal) dom.setupModal.classList.remove('show');
+        if (setupOpenedFrom === 'hud' && startPhase !== 'idle') {
+          isGamePaused = false;
+          lastFrameTime = performance.now();
+        }
+      }
+
       function getActiveCompound() {
         return weatherMode === 'wet'
           ? TIRE_COMPOUNDS.wet
@@ -3443,10 +4091,10 @@
         playerCar.pitLimiter = !playerCar.pitLimiter;
         if (dom.btnPitLim) {
           dom.btnPitLim.classList.toggle('active-toggle', playerCar.pitLimiter);
-          dom.btnPitLim.textContent = playerCar.pitLimiter ? 'PIT LIM: ON (V)' : 'PIT LIM (V)';
+          dom.btnPitLim.textContent = playerCar.pitLimiter ? 'PIT LIM: ON (V)' : 'PIT LIM: OFF (V)';
         }
         if (dom.pillPitLim) {
-          dom.pillPitLim.classList.toggle('active', playerCar.pitLimiter);
+          dom.pillPitLim.classList.toggle('show', playerCar.pitLimiter);
         }
       }
 
@@ -3455,7 +4103,7 @@
         if (playerCar) playerCar.nextPitCompound = comp;
         if (dom.pitCompBtns && dom.pitCompBtns.length) {
           dom.pitCompBtns.forEach(btn => {
-            btn.classList.toggle('selected', btn.dataset.comp === comp);
+            btn.classList.toggle('selected', btn.dataset.pitComp === comp);
           });
         }
         if (typeof pitCrewRefs !== 'undefined' && pitCrewRefs && pitCrewRefs.tireMats) {
@@ -3709,13 +4357,17 @@
           if (role === 'host' && dom.selMpLaps) {
             mpTotalLaps = parseInt(dom.selMpLaps.value, 10) || 5;
           }
+          sendMpSetup();
+          updateSetupModalUI();
         });
 
         conn.on('data', handleMpPacket);
 
         conn.on('close', () => {
           mpRemoteState.active = false;
+          friendSetup = null;
           updateMpStatus(false, 'FRIEND DISCONNECTED');
+          updateSetupModalUI();
         });
       }
 
@@ -3787,11 +4439,16 @@
           mpRemoteState.lat = Number(msg.lat) || 0;
           mpRemoteState.p = Number(msg.p) || 0;
           mpRemoteState.r = Number(msg.r) || 0;
+        } else if (msg.t === 'setup' && msg.setup) {
+          friendSetup = sanitizeSetup(msg.setup);
+          updateSetupModalUI();
         } else if (msg.t === 'start') {
           if (msg.weather) setWeatherMode(msg.weather);
           if (msg.laps) mpTotalLaps = Number(msg.laps) || 5;
           if (dom.selMpLaps) dom.selMpLaps.value = String(mpTotalLaps);
+          if (msg.setup) friendSetup = sanitizeSetup(msg.setup);
           selectGameMode('mp');
+          sendMpSetup();
           startOnlineRaceLocal(Number(msg.hold) || 1.0);
         } else if (msg.t === 'bump' && playerCar && startPhase === 'racing') {
           playerCar.velX += Number(msg.ix) || 0;
@@ -3801,7 +4458,15 @@
           mpRemoteState.finished = true;
           mpRemoteState.totalTime = Number(msg.totalTime) || 0;
           mpRemoteState.bestLap = Number(msg.bestLap) || Infinity;
+          if (raceFinished) renderFinishSummary();
         }
+      }
+
+      function sendMpSetup() {
+        if (!mpConn || !mpConn.open) return;
+        try {
+          mpConn.send({ t: 'setup', setup: playerSetup });
+        } catch (_) {}
       }
 
       function sendMpState(dt) {
@@ -4147,32 +4812,43 @@
         const primaryHex = '#' + spec.primary.toString(16).padStart(6, '0');
         const accentHex = '#' + spec.accent.toString(16).padStart(6, '0');
 
-        ctx.fillStyle = primaryHex;
+        // Top half: Sidepod sponsor banner with metallic gradient & angled stripe
+        const grad = ctx.createLinearGradient(0, 0, 512, 128);
+        grad.addColorStop(0, primaryHex);
+        grad.addColorStop(1, '#090d16');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 128);
         ctx.fillStyle = accentHex;
-        ctx.fillRect(0, 108, 512, 14);
+        ctx.beginPath();
+        ctx.moveTo(0, 98); ctx.lineTo(512, 108); ctx.lineTo(512, 124); ctx.lineTo(0, 118);
+        ctx.closePath();
+        ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'italic bold 54px sans-serif';
+        ctx.font = 'italic bold 50px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(spec.team, 256, 56);
+        ctx.fillText(spec.team, 256, 54);
 
-        ctx.fillStyle = '#0f172a';
+        // Bottom-left: Rear wing / DRS branding
+        ctx.fillStyle = '#0b101b';
         ctx.fillRect(0, 128, 256, 128);
         ctx.fillStyle = accentHex;
         ctx.fillRect(0, 128, 256, 10);
+        ctx.fillRect(0, 246, 256, 10);
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 34px sans-serif';
-        ctx.fillText(spec.wing, 128, 196);
+        ctx.fillText(spec.wing, 128, 192);
 
+        // Bottom-right: Nose cone racing number + driver code
         ctx.fillStyle = primaryHex;
         ctx.fillRect(256, 128, 256, 128);
         ctx.fillStyle = accentHex;
+        ctx.fillRect(256, 128, 256, 8);
         ctx.font = 'italic bold 66px sans-serif';
         ctx.fillText(spec.num, 344, 194);
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 28px sans-serif';
-        ctx.fillText(spec.code, 450, 194);
+        ctx.fillText(spec.code, 448, 194);
 
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = 2;
@@ -5383,36 +6059,171 @@
       // =======================================================================
       // 7. OPEN-WHEEL FORMULA 1 CAR BUILDER + LIVERY + COCKPIT HELMET POV
       // =======================================================================
+      function buildLoftedBodyGeo(rings, segs = 14) {
+        // Builds a smooth closed organic F1 hull with continuous vertex normals
+        const positions = [];
+        const indices = [];
+        const ringCount = rings.length;
+
+        for (let r = 0; r < ringCount; r++) {
+          const s = rings[r];
+          const rx = s.w * 0.5;
+          const ry = s.h * 0.5;
+          const xo = s.xOff || 0;
+          const expTop = s.expTop || 1.65;
+          const expBot = s.expBot || 2.1;
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const ca = Math.cos(a);
+            const sa = Math.sin(a);
+            const exp = sa >= 0 ? expTop : expBot;
+            const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / exp) * rx + xo;
+            const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 2 / exp) * ry + s.y;
+            positions.push(sx, sy, s.z);
+          }
+        }
+
+        for (let r = 0; r < ringCount - 1; r++) {
+          const b0 = r * segs;
+          const b1 = (r + 1) * segs;
+          for (let i = 0; i < segs; i++) {
+            const iNext = (i + 1) % segs;
+            const a = b0 + i;
+            const b = b0 + iNext;
+            const c = b1 + iNext;
+            const d = b1 + i;
+            indices.push(a, b, c, a, c, d);
+          }
+        }
+
+        const frontCenterIdx = positions.length / 3;
+        positions.push(rings[0].xOff || 0, rings[0].y, rings[0].z);
+        for (let i = 0; i < segs; i++) {
+          const iNext = (i + 1) % segs;
+          indices.push(frontCenterIdx, iNext, i);
+        }
+
+        const last = rings[ringCount - 1];
+        const backBase = (ringCount - 1) * segs;
+        const backCenterIdx = positions.length / 3;
+        positions.push(last.xOff || 0, last.y, last.z);
+        for (let i = 0; i < segs; i++) {
+          const iNext = (i + 1) % segs;
+          indices.push(backCenterIdx, backBase + i, backBase + iNext);
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      function buildSweptWingGeo(span, chord, thick, sweepZ, dihedralY, segsX = 12) {
+        // Swept, arched airfoil wing with tapered leading/trailing edges
+        const rings = [];
+        for (let i = 0; i <= segsX; i++) {
+          const t = (i / segsX) * 2 - 1; // -1..+1
+          const absT = Math.abs(t);
+          const x = t * span * 0.5;
+          const z = absT * sweepZ;
+          const y = Math.pow(absT, 1.4) * dihedralY;
+          const cScale = 1.0 - absT * 0.14;
+          const hc = chord * 0.5 * cScale;
+          const ht = thick * 0.5 * (1.0 - absT * 0.22);
+          rings.push([
+            [x, y + ht * 0.35, z - hc],
+            [x, y + ht,        z - hc * 0.2],
+            [x, y + ht * 0.25, z + hc],
+            [x, y - ht * 0.6,  z + hc * 0.85],
+            [x, y - ht * 0.85, z - hc * 0.25]
+          ]);
+        }
+
+        const positions = [];
+        const indices = [];
+        const ptsPerRing = 5;
+        for (let i = 0; i <= segsX; i++) {
+          for (let p = 0; p < ptsPerRing; p++) {
+            positions.push(rings[i][p][0], rings[i][p][1], rings[i][p][2]);
+          }
+        }
+        for (let i = 0; i < segsX; i++) {
+          const b0 = i * ptsPerRing;
+          const b1 = (i + 1) * ptsPerRing;
+          for (let p = 0; p < ptsPerRing; p++) {
+            const pNext = (p + 1) % ptsPerRing;
+            indices.push(b0 + p, b1 + pNext, b1 + p, b0 + p, b0 + pNext, b1 + pNext);
+          }
+        }
+        // Left & right tip caps (facing -X and +X)
+        for (let p = 1; p < ptsPerRing - 1; p++) {
+          indices.push(0, p + 1, p);
+          const eb = segsX * ptsPerRing;
+          indices.push(eb, eb + p, eb + p + 1);
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      function buildEndplateGeo(pts2D, widthX) {
+        const shape = new THREE.Shape();
+        shape.moveTo(pts2D[0][0], pts2D[0][1]);
+        for (let i = 1; i < pts2D.length; i++) shape.lineTo(pts2D[i][0], pts2D[i][1]);
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: widthX, bevelEnabled: false, curveSegments: 8 });
+        geo.translate(0, 0, -widthX * 0.5);
+        geo.rotateY(-Math.PI / 2);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
       function barPart(ax, ay, az, bx, by, bz, thick, color) {
         const o = new THREE.Object3D();
         o.position.set((ax + bx) * 0.5, (ay + by) * 0.5, (az + bz) * 0.5);
         o.lookAt(bx, by, bz);
         o.updateMatrix();
         const len = Math.hypot(bx - ax, by - ay, bz - az);
-        return { geo: new THREE.BoxGeometry(thick, thick, len), color, matrix: o.matrix.clone() };
+        const geo = new THREE.CylinderGeometry(thick * 0.5, thick * 0.5, len, 6).rotateX(Math.PI / 2);
+        return { geo, color, matrix: o.matrix.clone() };
       }
 
       function buildHaloParts(color) {
         const parts = [];
         for (const s of [-1, 1]) {
-          parts.push(barPart(s * 0.29, 0.79, 0.40, s * 0.27, 0.84, -0.10, 0.034, color));
-          parts.push(barPart(s * 0.27, 0.84, -0.10, s * 0.03, 0.93, -0.80, 0.034, color));
+          const curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(s * 0.28, 0.76, 0.36),
+            new THREE.Vector3(s * 0.30, 0.83, -0.08),
+            new THREE.Vector3(s * 0.19, 0.90, -0.52),
+            new THREE.Vector3(s * 0.02, 0.92, -0.78)
+          ]);
+          parts.push({ geo: new THREE.TubeGeometry(curve, 12, 0.023, 8, false), color });
         }
-        parts.push(barPart(0, 0.63, -0.98, 0, 0.93, -0.80, 0.038, color));
-        parts.push({ geo: new THREE.BoxGeometry(0.08, 0.045, 0.10), color, matrix: new THREE.Matrix4().makeTranslation(0, 0.93, -0.80) });
-        parts.push({ geo: new THREE.BoxGeometry(0.10, 0.05, 0.14), color, matrix: new THREE.Matrix4().makeTranslation(0, 0.645, -0.98) });
+        const frontPylon = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.56, -0.98),
+          new THREE.Vector3(0, 0.77, -0.88),
+          new THREE.Vector3(0, 0.92, -0.78)
+        ]);
+        parts.push({ geo: new THREE.TubeGeometry(frontPylon, 6, 0.024, 8, false), color });
+        parts.push({ geo: new THREE.SphereGeometry(0.036, 10, 8), color, matrix: new THREE.Matrix4().makeTranslation(0, 0.92, -0.78) });
         return parts;
       }
 
       function createWheelMesh(radius, width, compoundColor) {
         const parts = [
-          { geo: new THREE.CylinderGeometry(radius, radius, width, 20).rotateZ(Math.PI / 2), color: 0x13161c },
-          { geo: new THREE.CylinderGeometry(radius * 0.96, radius * 0.96, width * 0.88, 20).rotateZ(Math.PI / 2), color: 0x1b2029 },
-          { geo: new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, width + 0.015, 20).rotateZ(Math.PI / 2), color: compoundColor },
-          { geo: new THREE.CylinderGeometry(radius * 0.63, radius * 0.63, width + 0.024, 18).rotateZ(Math.PI / 2), color: 0x111827 },
-          { geo: new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, width + 0.036, 12).rotateZ(Math.PI / 2), color: 0x94a3b8 }
+          { geo: new THREE.CylinderGeometry(radius, radius, width * 0.86, 20).rotateZ(Math.PI / 2), color: 0x12151b },
+          { geo: new THREE.CylinderGeometry(radius * 0.94, radius, width * 0.08, 20).rotateZ(Math.PI / 2), color: 0x161a22, matrix: new THREE.Matrix4().makeTranslation(-width * 0.45, 0, 0) },
+          { geo: new THREE.CylinderGeometry(radius, radius * 0.94, width * 0.08, 20).rotateZ(Math.PI / 2), color: 0x161a22, matrix: new THREE.Matrix4().makeTranslation(width * 0.45, 0, 0) },
+          { geo: new THREE.CylinderGeometry(radius * 0.74, radius * 0.74, width + 0.014, 20).rotateZ(Math.PI / 2), color: compoundColor },
+          { geo: new THREE.CylinderGeometry(radius * 0.66, radius * 0.66, width + 0.024, 20).rotateZ(Math.PI / 2), color: 0x0f172a },
+          { geo: new THREE.CylinderGeometry(radius * 0.36, radius * 0.44, width + 0.030, 14).rotateZ(Math.PI / 2), color: 0x1e293b },
+          { geo: new THREE.CylinderGeometry(radius * 0.16, radius * 0.16, width + 0.042, 10).rotateZ(Math.PI / 2), color: 0x94a3b8 }
         ];
-        return new THREE.Mesh(mergeColoredGeometries(parts), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 28, specular: 0x334155 }));
+        return new THREE.Mesh(mergeColoredGeometries(parts), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 32, specular: 0x475569 }));
       }
 
       function createF1DecalMesh(spec) {
@@ -5430,10 +6241,15 @@
           vBase += 4;
         }
 
-        addQuad([0.78, 0.34, 0.95], [0.78, 0.34, -0.75], [0.78, 0.68, -0.75], [0.78, 0.68, 0.95], 0, 0.52, 1, 0.98, 1, 0, 0);
-        addQuad([-0.78, 0.34, -0.75], [-0.78, 0.34, 0.95], [-0.78, 0.68, 0.95], [-0.78, 0.68, -0.75], 0, 0.52, 1, 0.98, -1, 0, 0);
-        addQuad([-0.74, 0.72, 2.38], [0.74, 0.72, 2.38], [0.74, 1.05, 2.38], [-0.74, 1.05, 2.38], 0.02, 0.02, 0.48, 0.48, 0, 0, 1);
-        addQuad([-0.24, 0.52, -1.05], [0.24, 0.52, -1.05], [0.18, 0.43, -2.05], [-0.18, 0.43, -2.05], 0.52, 0.02, 0.98, 0.48, 0, 1, 0);
+        // Curved Sidepod sponsor panels (2-segment wrap conforming to Coke-bottle taper)
+        addQuad([0.78, 0.36, -0.05], [0.785, 0.36, -0.58], [0.76, 0.59, -0.58], [0.75, 0.59, -0.05], 0.04, 0.52, 0.50, 0.98, 0.99, 0.12, 0.0);
+        addQuad([0.69, 0.35, 0.52],  [0.78, 0.36, -0.05],  [0.75, 0.59, -0.05], [0.66, 0.58, 0.52],  0.50, 0.52, 0.96, 0.98, 0.97, 0.14, 0.16);
+        addQuad([-0.785, 0.36, -0.58], [-0.78, 0.36, -0.05], [-0.75, 0.59, -0.05], [-0.76, 0.59, -0.58], 0.04, 0.52, 0.50, 0.98, -0.99, 0.12, 0.0);
+        addQuad([-0.78, 0.36, -0.05],  [-0.69, 0.35, 0.52],  [-0.66, 0.58, 0.52],  [-0.75, 0.59, -0.05], 0.50, 0.52, 0.96, 0.98, -0.97, 0.14, 0.16);
+        // Rear wing sponsor panel
+        addQuad([-0.68, 0.86, 2.31], [0.68, 0.86, 2.31], [0.68, 1.04, 2.33], [-0.68, 1.04, 2.33], 0.02, 0.02, 0.48, 0.48, 0, 0.12, 0.99);
+        // Sloped nose cone number & driver tag
+        addQuad([-0.18, 0.51, -1.04], [0.18, 0.51, -1.04], [0.12, 0.40, -1.94], [-0.12, 0.40, -1.94], 0.52, 0.02, 0.98, 0.48, 0, 0.98, -0.18);
 
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -5443,7 +6259,7 @@
         const mat = new THREE.MeshLambertMaterial({
           map: createF1LiveryAtlas(spec),
           polygonOffset: true,
-          polygonOffsetFactor: -1
+          polygonOffsetFactor: -2
         });
         return new THREE.Mesh(geo, mat);
       }
@@ -5451,88 +6267,171 @@
       function buildF1CarMesh(spec) {
         const root = new THREE.Group();
         const darkCarbon = 0x111827;
+        const deepShadow = 0x050811;
         const primary = spec.primary;
         const accent = spec.accent;
 
+        // Smooth curved F1 Monocoque + Drooped Nose Cone
+        const fuselageGeo = buildLoftedBodyGeo([
+          { z: -2.92, y: 0.22, w: 0.12, h: 0.07, expTop: 1.8, expBot: 2.2 },
+          { z: -2.65, y: 0.25, w: 0.20, h: 0.11, expTop: 1.7, expBot: 2.2 },
+          { z: -2.15, y: 0.31, w: 0.30, h: 0.19, expTop: 1.6, expBot: 2.2 },
+          { z: -1.45, y: 0.38, w: 0.42, h: 0.28, expTop: 1.6, expBot: 2.2 },
+          { z: -0.82, y: 0.43, w: 0.58, h: 0.38, expTop: 1.6, expBot: 2.3 },
+          { z: -0.15, y: 0.45, w: 0.64, h: 0.41, expTop: 1.7, expBot: 2.4 },
+          { z:  0.42, y: 0.47, w: 0.56, h: 0.44, expTop: 1.6, expBot: 2.3 },
+          { z:  1.15, y: 0.44, w: 0.36, h: 0.39, expTop: 1.5, expBot: 2.2 },
+          { z:  1.82, y: 0.37, w: 0.22, h: 0.26, expTop: 1.5, expBot: 2.2 },
+          { z:  2.20, y: 0.31, w: 0.15, h: 0.16, expTop: 1.6, expBot: 2.2 }
+        ], 14);
+
+        // Smooth Airbox & Tapered Engine Cover Cowling
+        const engineCoverGeo = buildLoftedBodyGeo([
+          { z:  0.22, y: 0.87, w: 0.28, h: 0.26, expTop: 1.5, expBot: 2.0 },
+          { z:  0.55, y: 0.82, w: 0.34, h: 0.34, expTop: 1.5, expBot: 2.0 },
+          { z:  1.05, y: 0.67, w: 0.30, h: 0.36, expTop: 1.4, expBot: 2.0 },
+          { z:  1.65, y: 0.50, w: 0.18, h: 0.24, expTop: 1.4, expBot: 2.0 },
+          { z:  2.08, y: 0.38, w: 0.11, h: 0.14, expTop: 1.5, expBot: 2.0 }
+        ], 12);
+
+        // Sculpted Left & Right Sidepods (with undercut & Coke-bottle rear sweep)
+        const makeSidepodGeo = (side) => buildLoftedBodyGeo([
+          { z: -0.78, y: 0.48, w: 0.46, h: 0.28, xOff: side * 0.52, expTop: 1.7, expBot: 2.2 },
+          { z: -0.45, y: 0.46, w: 0.54, h: 0.33, xOff: side * 0.50, expTop: 1.6, expBot: 2.0 },
+          { z:  0.15, y: 0.44, w: 0.50, h: 0.31, xOff: side * 0.47, expTop: 1.5, expBot: 1.9 },
+          { z:  0.75, y: 0.39, w: 0.36, h: 0.25, xOff: side * 0.37, expTop: 1.5, expBot: 1.9 },
+          { z:  1.32, y: 0.33, w: 0.20, h: 0.17, xOff: side * 0.24, expTop: 1.5, expBot: 2.0 }
+        ], 12);
+
+        // Swept Multi-Element Front Wing + Curved Endplates
+        const fwMainGeo = buildSweptWingGeo(2.04, 0.36, 0.042, 0.24, 0.04, 12);
+        const fwFlap1Geo = buildSweptWingGeo(1.96, 0.20, 0.032, 0.22, 0.05, 12);
+        const fwFlap2Geo = buildSweptWingGeo(1.88, 0.14, 0.028, 0.20, 0.06, 12);
+        const fwEndplateGeo = buildEndplateGeo([
+          [-2.92, 0.14], [-2.34, 0.14], [-2.28, 0.44], [-2.56, 0.44], [-2.88, 0.26]
+        ], 0.04);
+
+        // Swept Rear Wing Mainplane, Beam Wing & Curved Endplates
+        const rwMainGeo = buildSweptWingGeo(1.48, 0.32, 0.05, -0.06, -0.02, 10);
+        const rwBeamGeo = buildSweptWingGeo(1.32, 0.22, 0.04, -0.04, 0.02, 8);
+        const rwEndplateGeo = buildEndplateGeo([
+          [1.82, 0.46], [2.30, 0.52], [2.36, 1.04], [2.04, 1.06], [1.90, 0.84]
+        ], 0.042);
+
+        // Floor Edge Wing Silhouette & Shark Fin
+        const floorShape = new THREE.Shape();
+        floorShape.moveTo(-0.88, -0.95);
+        floorShape.lineTo(0.88, -0.95);
+        floorShape.lineTo(0.92, 0.85);
+        floorShape.lineTo(0.74, 1.65);
+        floorShape.lineTo(0.56, 2.22);
+        floorShape.lineTo(-0.56, 2.22);
+        floorShape.lineTo(-0.74, 1.65);
+        floorShape.lineTo(-0.92, 0.85);
+        floorShape.closePath();
+        const sculptedFloorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.04, bevelEnabled: false });
+        sculptedFloorGeo.rotateX(Math.PI / 2);
+        sculptedFloorGeo.translate(0, 0.15, 0);
+        sculptedFloorGeo.computeVertexNormals();
+
+        const sharkFinGeo = buildEndplateGeo([
+          [0.52, 0.96], [1.62, 0.62], [1.84, 0.92], [1.45, 1.06], [0.58, 1.06]
+        ], 0.028);
+
         const parts = [
-          // Carbon floor & sculpted edge bargeboard / diffuser
-          { geo: new THREE.BoxGeometry(1.80, 0.06, 4.22), color: 0x0b0f17, matrix: new THREE.Matrix4().makeTranslation(0, 0.14, 0.18) },
-          { geo: new THREE.BoxGeometry(1.84, 0.04, 2.25), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0, 0.16, 0.28) },
-          { geo: new THREE.BoxGeometry(1.12, 0.16, 0.44), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 0.22, 2.12) },
+          // Sculpted carbon Venturi floor + diffuser + strakes
+          { geo: sculptedFloorGeo, color: 0x0b0f17 },
+          { geo: new THREE.BoxGeometry(1.06, 0.15, 0.42), color: deepShadow, matrix: new THREE.Matrix4().makeTranslation(0, 0.21, 2.08) },
+          { geo: new THREE.BoxGeometry(0.03, 0.16, 0.36), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(-0.32, 0.21, 2.10) },
+          { geo: new THREE.BoxGeometry(0.03, 0.16, 0.36), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0.32, 0.21, 2.10) },
+          { geo: new THREE.BoxGeometry(0.04, 0.05, 1.68), color: accent, matrix: new THREE.Matrix4().makeTranslation(-0.91, 0.15, 0.05) },
+          { geo: new THREE.BoxGeometry(0.04, 0.05, 1.68), color: accent, matrix: new THREE.Matrix4().makeTranslation(0.91, 0.15, 0.05) },
 
-          // Main monocoque tub & tapered nose cone
-          { geo: new THREE.BoxGeometry(0.66, 0.44, 2.40), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.42, -0.06) },
-          { geo: new THREE.BoxGeometry(0.42, 0.26, 0.95), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.37, -1.52) },
-          { geo: new THREE.CylinderGeometry(0.11, 0.22, 1.15, 8).rotateX(Math.PI / 2), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.31, -2.35) },
-          { geo: new THREE.BoxGeometry(0.24, 0.11, 0.42), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.28, -2.76) },
+          // Smooth Fuselage, Nose Cone, Airbox & Sidepods
+          { geo: fuselageGeo, color: primary },
+          { geo: new THREE.BoxGeometry(0.20, 0.07, 0.32), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.23, -2.76) },
+          { geo: new THREE.CylinderGeometry(0.22, 0.20, 0.56, 12).rotateX(Math.PI / 2), color: deepShadow, matrix: new THREE.Matrix4().makeTranslation(0, 0.58, -0.18) },
+          { geo: engineCoverGeo, color: primary },
+          { geo: new THREE.CylinderGeometry(0.11, 0.11, 0.08, 12).rotateX(Math.PI / 2), color: deepShadow, matrix: new THREE.Matrix4().makeTranslation(0, 0.89, 0.22) },
+          { geo: sharkFinGeo, color: accent },
+          { geo: new THREE.BoxGeometry(0.34, 0.045, 0.10), color: 0xfacc15, matrix: new THREE.Matrix4().makeTranslation(0, 1.11, 0.38) },
+          { geo: new THREE.BoxGeometry(0.04, 0.12, 0.06), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 1.03, 0.38) },
 
-          // Multi-element front wing + sculpted endplates
-          { geo: new THREE.BoxGeometry(2.04, 0.05, 0.46), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.17, -2.72) },
-          { geo: new THREE.BoxGeometry(1.98, 0.04, 0.22), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.22, -2.56) },
-          { geo: new THREE.BoxGeometry(1.90, 0.04, 0.16), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.26, -2.42) },
-          { geo: new THREE.BoxGeometry(0.05, 0.34, 0.58), color: primary, matrix: new THREE.Matrix4().makeTranslation(-1.02, 0.30, -2.68) },
-          { geo: new THREE.BoxGeometry(0.05, 0.34, 0.58), color: primary, matrix: new THREE.Matrix4().makeTranslation(1.02, 0.30, -2.68) },
-          { geo: new THREE.BoxGeometry(0.09, 0.04, 0.32), color: accent, matrix: new THREE.Matrix4().makeTranslation(-1.04, 0.34, -2.64) },
-          { geo: new THREE.BoxGeometry(0.09, 0.04, 0.32), color: accent, matrix: new THREE.Matrix4().makeTranslation(1.04, 0.34, -2.64) },
+          { geo: makeSidepodGeo(-1), color: primary },
+          { geo: makeSidepodGeo(1), color: primary },
+          // Recessed dark sidepod radiator inlets & undercut shadow
+          { geo: new THREE.CylinderGeometry(0.14, 0.17, 0.12, 10).rotateX(Math.PI / 2), color: deepShadow, matrix: new THREE.Matrix4().makeTranslation(-0.52, 0.47, -0.75) },
+          { geo: new THREE.CylinderGeometry(0.14, 0.17, 0.12, 10).rotateX(Math.PI / 2), color: deepShadow, matrix: new THREE.Matrix4().makeTranslation(0.52, 0.47, -0.75) },
+          { geo: new THREE.BoxGeometry(0.04, 0.04, 1.38), color: accent, matrix: new THREE.Matrix4().makeTranslation(-0.69, 0.55, 0.02) },
+          { geo: new THREE.BoxGeometry(0.04, 0.04, 1.38), color: accent, matrix: new THREE.Matrix4().makeTranslation(0.69, 0.55, 0.02) },
 
-          // Sculpted sidepods with undercut shadow & cooling gills
-          { geo: new THREE.BoxGeometry(0.54, 0.32, 1.92), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.47, 0.18) },
-          { geo: new THREE.BoxGeometry(0.54, 0.32, 1.92), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.47, 0.18) },
-          { geo: new THREE.BoxGeometry(0.40, 0.15, 1.72), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-0.46, 0.25, 0.24) },
-          { geo: new THREE.BoxGeometry(0.40, 0.15, 1.72), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0.46, 0.25, 0.24) },
-          { geo: new THREE.BoxGeometry(0.42, 0.22, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(-0.50, 0.47, -0.78) },
-          { geo: new THREE.BoxGeometry(0.42, 0.22, 0.12), color: 0x030712, matrix: new THREE.Matrix4().makeTranslation(0.50, 0.47, -0.78) },
-          { geo: new THREE.BoxGeometry(0.04, 0.04, 0.56), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(-0.52, 0.64, 0.15) },
-          { geo: new THREE.BoxGeometry(0.04, 0.04, 0.56), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0.52, 0.64, 0.15) },
+          // Swept Multi-Element Front Wing & Curved Endplates
+          { geo: fwMainGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.17, -2.74) },
+          { geo: fwFlap1Geo, color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.21, -2.56) },
+          { geo: fwFlap2Geo, color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.25, -2.41) },
+          { geo: fwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(-1.02, 0, 0) },
+          { geo: fwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(1.02, 0, 0) },
 
-          // Engine cover, shark fin & T-cam
-          { geo: new THREE.BoxGeometry(0.42, 0.50, 1.75), color: primary, matrix: new THREE.Matrix4().makeTranslation(0, 0.72, 0.92) },
-          { geo: new THREE.BoxGeometry(0.05, 0.38, 1.30), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.97, 1.28) },
-          { geo: new THREE.BoxGeometry(0.38, 0.06, 0.14), color: 0xfacc15, matrix: new THREE.Matrix4().makeTranslation(0, 1.14, 0.38) },
+          // Curved Halo & Side Mirrors
           ...buildHaloParts(spec.halo),
+          { geo: new THREE.SphereGeometry(0.065, 10, 8).scale(1.25, 0.65, 0.9), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.58, 0.72, -0.44) },
+          { geo: new THREE.SphereGeometry(0.065, 10, 8).scale(1.25, 0.65, 0.9), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.58, 0.72, -0.44) },
+          barPart(-0.34, 0.63, -0.42, -0.58, 0.71, -0.44, 0.024, darkCarbon),
+          barPart(0.34, 0.63, -0.42, 0.58, 0.71, -0.44, 0.024, darkCarbon),
 
-          // Side mirrors & wishbone suspension arms
-          { geo: new THREE.BoxGeometry(0.14, 0.07, 0.09), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.58, 0.70, -0.42) },
-          { geo: new THREE.BoxGeometry(0.14, 0.07, 0.09), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.58, 0.70, -0.42) },
-          { geo: new THREE.BoxGeometry(0.06, 0.09, 1.0), color: 0x0b0f1a, matrix: new THREE.Matrix4().makeTranslation(-0.33, 0.67, -0.12) },
-          { geo: new THREE.BoxGeometry(0.06, 0.09, 1.0), color: 0x0b0f1a, matrix: new THREE.Matrix4().makeTranslation(0.33, 0.67, -0.12) },
-          { geo: new THREE.BoxGeometry(1.66, 0.045, 0.08), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, -1.78) },
-          { geo: new THREE.BoxGeometry(1.66, 0.045, 0.08), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.28, -1.58) },
-          { geo: new THREE.BoxGeometry(1.68, 0.055, 0.10), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.38, 1.65) },
+          // Angled Double-Wishbone Suspension Arms + Pushrods (Front & Rear)
+          barPart(-0.18, 0.42, -1.52, -0.82, 0.40, -1.72, 0.028, darkCarbon),
+          barPart(-0.18, 0.42, -1.92, -0.82, 0.40, -1.72, 0.028, darkCarbon),
+          barPart(0.18, 0.42, -1.52, 0.82, 0.40, -1.72, 0.028, darkCarbon),
+          barPart(0.18, 0.42, -1.92, 0.82, 0.40, -1.72, 0.028, darkCarbon),
+          barPart(-0.16, 0.26, -1.55, -0.82, 0.27, -1.72, 0.026, darkCarbon),
+          barPart(0.16, 0.26, -1.55, 0.82, 0.27, -1.72, 0.026, darkCarbon),
+          barPart(-0.16, 0.44, -1.58, -0.82, 0.30, -1.72, 0.020, darkCarbon),
+          barPart(0.16, 0.44, -1.58, 0.82, 0.30, -1.72, 0.020, darkCarbon),
 
-          // Rear beam wing, mainplane, endplates & FIA rain light
-          { geo: new THREE.BoxGeometry(1.36, 0.05, 0.24), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.56, 2.08) },
-          { geo: new THREE.BoxGeometry(1.52, 0.07, 0.38), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.82, 2.18) },
-          { geo: new THREE.BoxGeometry(0.06, 0.64, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.77, 0.78, 2.18) },
-          { geo: new THREE.BoxGeometry(0.06, 0.64, 0.56), color: primary, matrix: new THREE.Matrix4().makeTranslation(0.77, 0.78, 2.18) },
-          { geo: new THREE.BoxGeometry(0.11, 0.22, 0.09), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 0.34, 2.32) }
+          barPart(-0.14, 0.42, 1.48, -0.82, 0.42, 1.66, 0.032, darkCarbon),
+          barPart(-0.14, 0.42, 1.84, -0.82, 0.42, 1.66, 0.032, darkCarbon),
+          barPart(0.14, 0.42, 1.48, 0.82, 0.42, 1.66, 0.032, darkCarbon),
+          barPart(0.14, 0.42, 1.84, 0.82, 0.42, 1.66, 0.032, darkCarbon),
+          barPart(-0.14, 0.26, 1.50, -0.82, 0.28, 1.66, 0.028, darkCarbon),
+          barPart(0.14, 0.26, 1.50, 0.82, 0.28, 1.66, 0.028, darkCarbon),
+
+          // Rear Beam Wing, Mainplane, Swan-Neck Pylon, Curved Endplates & Rain Light
+          { geo: rwBeamGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.56, 2.08) },
+          { geo: rwMainGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.86, 2.18) },
+          { geo: new THREE.BoxGeometry(0.04, 0.46, 0.22), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.68, 2.15) },
+          { geo: rwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.75, 0, 0) },
+          { geo: rwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(0.75, 0, 0) },
+          { geo: new THREE.BoxGeometry(0.09, 0.18, 0.07), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 0.32, 2.25) }
         ];
 
         root.add(new THREE.Mesh(
           mergeColoredGeometries(parts),
-          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 76, specular: 0x64748b })
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 92, specular: 0x94a3b8 })
         ));
 
+        // Sculpted F1 Driver Helmet with Curved Wrap-Around Visor
         const helmetMesh = new THREE.Mesh(
           mergeColoredGeometries([
-            { geo: new THREE.SphereGeometry(0.18, 16, 14), color: spec.helmet },
-            { geo: new THREE.BoxGeometry(0.27, 0.085, 0.15), color: 0x020617, matrix: new THREE.Matrix4().makeTranslation(0, 0.02, -0.11) }
+            { geo: new THREE.SphereGeometry(0.175, 18, 14).scale(0.94, 1.02, 1.12), color: spec.helmet },
+            { geo: new THREE.CylinderGeometry(0.178, 0.178, 0.072, 16, 1, false, Math.PI * 0.72, Math.PI * 0.56).scale(0.94, 1.0, 1.12), color: 0x020617, matrix: new THREE.Matrix4().makeTranslation(0, 0.02, -0.01) },
+            { geo: new THREE.BoxGeometry(0.14, 0.035, 0.08), color: accent, matrix: new THREE.Matrix4().makeTranslation(0, 0.14, 0.12) }
           ]),
           new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0xcbd5e1 })
         );
-        helmetMesh.position.set(0, 0.76, -0.02);
+        helmetMesh.position.set(0, 0.75, -0.02);
         root.add(helmetMesh);
 
         root.add(createF1DecalMesh(spec));
 
         const drsFlap = new THREE.Mesh(
-          new THREE.BoxGeometry(1.48, 0.06, 0.24),
-          new THREE.MeshLambertMaterial({ color: accent })
+          buildSweptWingGeo(1.44, 0.22, 0.042, -0.04, 0.0, 10),
+          new THREE.MeshPhongMaterial({ color: accent, shininess: 72, specular: 0x64748b })
         );
-        drsFlap.position.set(0, 1.00, 2.22);
+        drsFlap.position.set(0, 0.99, 2.21);
         root.add(drsFlap);
 
-        const compoundCol = spec.isPlayer ? 0xef4444 : (Math.random() > 0.5 ? 0xfacc15 : 0xef4444);
+        const compoundCol = spec.isPlayer ? 0xef4444 : 0xfacc15;
         const flPivot = new THREE.Group();
         flPivot.position.set(-0.90, WHEEL_RADIUS, -1.72);
         const flWheel = createWheelMesh(WHEEL_RADIUS, 0.34, compoundCol);
@@ -5545,14 +6444,25 @@
         frPivot.add(frWheel);
         root.add(frPivot);
 
-        const rearParts = [
-          { geo: new THREE.CylinderGeometry(WHEEL_RADIUS * 1.04, WHEEL_RADIUS * 1.04, 0.44, 12).rotateZ(Math.PI / 2), color: 0x161920, matrix: new THREE.Matrix4().makeTranslation(-0.90, 0, 0) },
-          { geo: new THREE.CylinderGeometry(WHEEL_RADIUS * 0.72, WHEEL_RADIUS * 0.72, 0.46, 12).rotateZ(Math.PI / 2), color: compoundCol, matrix: new THREE.Matrix4().makeTranslation(-0.90, 0, 0) },
-          { geo: new THREE.CylinderGeometry(WHEEL_RADIUS * 1.04, WHEEL_RADIUS * 1.04, 0.44, 12).rotateZ(Math.PI / 2), color: 0x161920, matrix: new THREE.Matrix4().makeTranslation(0.90, 0, 0) },
-          { geo: new THREE.CylinderGeometry(WHEEL_RADIUS * 0.72, WHEEL_RADIUS * 0.72, 0.46, 12).rotateZ(Math.PI / 2), color: compoundCol, matrix: new THREE.Matrix4().makeTranslation(0.90, 0, 0) }
-        ];
-        const rearAxle = new THREE.Mesh(mergeColoredGeometries(rearParts), new THREE.MeshLambertMaterial({ vertexColors: true }));
-        rearAxle.position.set(0, WHEEL_RADIUS * 1.04, 1.66);
+        const rwR = WHEEL_RADIUS * 1.04;
+        const rwW = 0.44;
+        const rearParts = [];
+        for (const sx of [-0.90, 0.90]) {
+          rearParts.push(
+            { geo: new THREE.CylinderGeometry(rwR, rwR, rwW * 0.86, 20).rotateZ(Math.PI / 2), color: 0x12151b, matrix: new THREE.Matrix4().makeTranslation(sx, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR * 0.94, rwR, rwW * 0.08, 20).rotateZ(Math.PI / 2), color: 0x161a22, matrix: new THREE.Matrix4().makeTranslation(sx - rwW * 0.45, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR, rwR * 0.94, rwW * 0.08, 20).rotateZ(Math.PI / 2), color: 0x161a22, matrix: new THREE.Matrix4().makeTranslation(sx + rwW * 0.45, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR * 0.74, rwR * 0.74, rwW + 0.014, 20).rotateZ(Math.PI / 2), color: compoundCol, matrix: new THREE.Matrix4().makeTranslation(sx, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR * 0.66, rwR * 0.66, rwW + 0.024, 20).rotateZ(Math.PI / 2), color: 0x0f172a, matrix: new THREE.Matrix4().makeTranslation(sx, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR * 0.36, rwR * 0.44, rwW + 0.030, 14).rotateZ(Math.PI / 2), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(sx, 0, 0) },
+            { geo: new THREE.CylinderGeometry(rwR * 0.16, rwR * 0.16, rwW + 0.042, 10).rotateZ(Math.PI / 2), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(sx, 0, 0) }
+          );
+        }
+        const rearAxle = new THREE.Mesh(
+          mergeColoredGeometries(rearParts),
+          new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 32, specular: 0x475569 })
+        );
+        rearAxle.position.set(0, rwR, 1.66);
         root.add(rearAxle);
 
         return { root, helmetMesh, drsFlap, flPivot, frPivot, flWheel, frWheel, rearAxle };
@@ -5632,7 +6542,7 @@
         steeringWheelPivot.add(lcdMesh);
         cockpitGroup.add(steeringWheelPivot);
 
-        const unitArmGeo = new THREE.BoxGeometry(0.076, 0.076, 1.0);
+        const unitArmGeo = new THREE.CylinderGeometry(0.036, 0.044, 1.0, 10).rotateX(Math.PI / 2);
         unitArmGeo.translate(0, 0, 0.5);
         const armMat = new THREE.MeshLambertMaterial({ color: playerCar.spec.primary });
         leftArmMesh = new THREE.Mesh(unitArmGeo, armMat);
@@ -5719,7 +6629,7 @@
             ctx.fillText(formatTime(playerCar.currentLapTime), 246, 34);
           }
         } else {
-          const lapCap = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
+          const lapCap = mpTotalLaps;
           ctx.fillStyle = '#94a3b8';
           ctx.font = 'bold 13px sans-serif';
           ctx.textAlign = 'left';
@@ -5814,7 +6724,7 @@
           polygonOffset: true,
           polygonOffsetFactor: -3
         });
-        blobShadowMesh = new THREE.InstancedMesh(shGeo, shMat, F1_TEAMS.length);
+        blobShadowMesh = new THREE.InstancedMesh(shGeo, shMat, 2);
         scene.add(blobShadowMesh);
 
         const smGeo = new THREE.DodecahedronGeometry(0.32, 0);
@@ -6037,33 +6947,22 @@
           this.pitLiftY = 0;
           this.nextPitCompound = weatherMode === 'wet' ? 'wet' : selectedTireCompound;
           this.pitSpeedPenCooldown = 0;
-
-          this.aiLaneOffset = 0;
-          this.aiTargetOffset = 0;
-          this.aiOvertakeTimer = 0;
-          this.aiSkill = spec.pace;
-          this.aiPacePhase = Math.random() * Math.PI * 2;
+          this.pitPendingFw = playerSetup.frontWing;
 
           this.placeOnGrid();
         }
 
         placeOnGrid() {
           const isPracticeSolo = (gameMode === 'practice' && this.isPlayer);
-          const isMp = (gameMode === 'mp');
-          const gridSpacing = 9.5;
           const startS = isPracticeSolo
             ? (trackFrames[START_FINISH_IDX].s - 18 + trackLength) % trackLength
-            : (isMp
-              ? (trackFrames[START_FINISH_IDX].s - 12 + trackLength) % trackLength
-              : (trackFrames[START_FINISH_IDX].s - 10 - this.gridIndex * gridSpacing + trackLength) % trackLength);
+            : (trackFrames[START_FINISH_IDX].s - 12 + trackLength) % trackLength;
           const u = startS / trackLength;
           const fIdx = Math.floor(u * TRACK_SAMPLES) % TRACK_SAMPLES;
           const f = trackFrames[fIdx];
           const side = isPracticeSolo
             ? 0
-            : (isMp
-              ? (this.isPlayer ? (mpRole === 'host' ? -2.8 : 2.8) : (mpRole === 'host' ? 2.8 : -2.8))
-              : ((this.gridIndex % 2 === 0) ? -2.9 : 2.9));
+            : (this.isPlayer ? (mpRole === 'host' ? -2.8 : 2.8) : (mpRole === 'host' ? 2.8 : -2.8));
 
           this.pos.copy(f.pos).addScaledVector(f.right, side);
           this.pos.y = f.pos.y + 0.10;
@@ -6088,7 +6987,6 @@
           this.trackS = startS;
           this.lastS = startS;
           this.lateral = side;
-          this.aiLaneOffset = side;
           this.pitLimiter = false;
           this.inPitLane = false;
           this.pitPhase = 'none';
@@ -6097,10 +6995,14 @@
           this.pitPenaltySec = 0;
           this.pitLiftY = 0;
           this.nextPitCompound = weatherMode === 'wet' ? 'wet' : selectedTireCompound;
+          if (this.isPlayer) {
+            this.pitPendingFw = playerSetup.frontWing;
+            selectPitCompound(this.nextPitCompound);
+            updatePitFwDisplay();
+          }
           this.pitSpeedPenCooldown = 0;
-          this.aiTargetOffset = side;
           this.lap = 1;
-          this.totalDistance = isPracticeSolo ? -18 : (isMp ? -12 : -(this.gridIndex * gridSpacing + 10));
+          this.totalDistance = isPracticeSolo ? -18 : -12;
           this.currentLapTime = 0;
           this.totalRaceTime = 0;
           this.bestLapTime = Infinity;
@@ -6269,125 +7171,6 @@
           this.dirtyAir = THREE.MathUtils.lerp(this.dirtyAir, bestDirtyAir, 0.14);
         }
 
-        computeAIInput(dt) {
-          const N = TRACK_SAMPLES;
-          const dsPerIdx = trackLength / N;
-
-          this.aiPacePhase += dt * 0.18;
-          let paceMult = this.aiSkill + Math.sin(this.aiPacePhase) * 0.008;
-          if (playerCar) {
-            const gapMeters = this.totalDistance - playerCar.totalDistance;
-            if (gapMeters > 110) paceMult *= 0.965;
-            else if (gapMeters < -75) paceMult *= 1.028;
-          }
-
-          const speedLookSamples = Math.max(3, Math.min(20, Math.floor((this.speed * 0.42) / dsPerIdx)));
-          let targetSpeed = 95;
-          for (let k = 0; k <= speedLookSamples; k++) {
-            const f = trackFrames[(this.trackIdx + k) % N];
-            targetSpeed = Math.min(targetSpeed, f.targetSpeed * paceMult);
-          }
-
-          let desiredOffset = trackFrames[(this.trackIdx + 5) % N].racingOffset;
-
-          if (this.currentLapTime < 4.5 && this.lap === 1) {
-            desiredOffset = this.lateral > 0 ? 2.6 : -2.6;
-          }
-
-          let trafficSpeedCap = 999;
-          let sideBlockLeft = false;
-          let sideBlockRight = false;
-          let carAhead = null;
-          let minAheadDs = 999;
-
-          for (const other of cars) {
-            if (other === this || !other.visual.root.visible) continue;
-            let ds = other.trackS - this.trackS;
-            if (ds < -trackLength * 0.5) ds += trackLength;
-            if (ds > trackLength * 0.5) ds -= trackLength;
-
-            const dLat = other.lateral - this.lateral;
-
-            if (Math.abs(ds) < 6.8) {
-              if (dLat < 0 && dLat > -3.8) sideBlockLeft = true;
-              if (dLat > 0 && dLat < 3.8) sideBlockRight = true;
-            }
-
-            if (ds > 2.2 && ds < 42.0 && Math.abs(dLat) < 2.65) {
-              if (ds < minAheadDs) {
-                minAheadDs = ds;
-                carAhead = other;
-              }
-            }
-          }
-
-          this.aiOvertakeTimer = Math.max(0, this.aiOvertakeTimer - dt);
-
-          if (carAhead) {
-            const relSpeed = this.speed - carAhead.speed;
-            const leftRoom = (ROAD_HALF_WIDTH - 1.7) + carAhead.lateral;
-            const rightRoom = (ROAD_HALF_WIDTH - 1.7) - carAhead.lateral;
-            const canPassLeft = !sideBlockLeft && leftRoom > 3.6;
-            const canPassRight = !sideBlockRight && rightRoom > 3.6;
-
-            if (this.aiOvertakeTimer <= 0 && (canPassLeft || canPassRight)) {
-              const passSide = (canPassLeft && canPassRight)
-                ? (leftRoom > rightRoom ? -1 : 1)
-                : (canPassLeft ? -1 : 1);
-              this.aiTargetOffset = THREE.MathUtils.clamp(
-                carAhead.lateral + passSide * 3.1,
-                -(ROAD_HALF_WIDTH - 1.8),
-                ROAD_HALF_WIDTH - 1.8
-              );
-              this.aiOvertakeTimer = 1.6;
-            }
-
-            const safeDist = 7.2 + Math.max(0, relSpeed) * 0.55;
-            if (minAheadDs < safeDist && Math.abs(carAhead.lateral - this.lateral) < 2.35) {
-              const matchV = Math.max(8, carAhead.speed - (safeDist - minAheadDs) * 1.4);
-              trafficSpeedCap = Math.min(trafficSpeedCap, matchV);
-            }
-          }
-
-          if (this.aiOvertakeTimer > 0) {
-            desiredOffset = this.aiTargetOffset;
-          }
-
-          if (sideBlockLeft) desiredOffset = Math.max(desiredOffset, this.lateral + 0.45);
-          if (sideBlockRight) desiredOffset = Math.min(desiredOffset, this.lateral - 0.45);
-          desiredOffset = THREE.MathUtils.clamp(desiredOffset, -(ROAD_HALF_WIDTH - 1.65), ROAD_HALF_WIDTH - 1.65);
-
-          this.aiLaneOffset = THREE.MathUtils.lerp(this.aiLaneOffset, desiredOffset, Math.min(1, dt * 3.4));
-
-          const steerLookMeters = THREE.MathUtils.clamp(11 + this.speed * 0.24, 11, 32);
-          const steerIdx = (this.trackIdx + Math.round(steerLookMeters / dsPerIdx)) % N;
-          const aimFrame = trackFrames[steerIdx];
-          const aimPos = aimFrame.pos.clone().addScaledVector(aimFrame.right, this.aiLaneOffset);
-
-          const toAimX = aimPos.x - this.pos.x;
-          const toAimZ = aimPos.z - this.pos.z;
-          const desiredHeading = Math.atan2(-toAimX, -toAimZ);
-          let headingErr = desiredHeading - this.heading;
-          while (headingErr > Math.PI) headingErr -= Math.PI * 2;
-          while (headingErr < -Math.PI) headingErr += Math.PI * 2;
-
-          const steerCmd = THREE.MathUtils.clamp(headingErr * 2.4 - this.yawRate * 0.22, -1, 1);
-
-          const finalTargetV = Math.min(targetSpeed, trafficSpeedCap);
-          let thr = 0, brk = 0;
-          if (this.speed < finalTargetV - 0.5) {
-            thr = THREE.MathUtils.clamp((finalTargetV - this.speed) * 0.35 + 0.55, 0, 1);
-          } else if (this.speed > finalTargetV + 1.2) {
-            brk = THREE.MathUtils.clamp((this.speed - finalTargetV) * 0.14, 0, 0.88);
-          } else {
-            thr = 0.45;
-          }
-
-          const useErs = thr > 0.85 && this.speed > 42 && this.ersCharge > 0.28 && (isInDrsZone(trackFrames[this.trackIdx].u) || this.speed < 72);
-
-          return { steerCmd, thr, brk, handbrake: false, ers: useErs };
-        }
-
         stepPhysics(dt) {
           // Idle (Modal Open): Preview steering wheel & idle rev
           if (startPhase === 'idle') {
@@ -6402,15 +7185,6 @@
 
           // 5-Red-Lights Countdown Phase
           if (startPhase === 'countdown') {
-            if (!this.isPlayer) {
-              // AI field holds stationary on the grid until lights out
-              this.rpm = IDLE_RPM + 1800 + Math.sin(performance.now() * 0.02 + this.gridIndex) * 350;
-              this.throttle = 0.25;
-              this.brakePressure = 1.0;
-              this.syncVisual(dt);
-              return;
-            }
-
             // Player on the grid during 5-red-lights countdown
             const phoneFresh = remoteInput.connected && (performance.now() - remoteInput.lastPacketAt < 1500);
             const kbSteer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
@@ -6449,35 +7223,16 @@
           this.shiftCooldown = Math.max(0, this.shiftCooldown - dt);
           this.manualDownshiftHold = Math.max(0, this.manualDownshiftHold - dt);
 
-          // 1. Gather Player (Keyboard + Phone Gyro) or AI Inputs
-          let rawSteer = 0, thr = 0, rawBrk = 0, handbrake = false, ersReq = false;
-          let usingPhoneGyro = false;
-          let usingAnalogBrake = false;
-
-          if (this.isPlayer) {
-            const kbSteer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
-            const phoneFresh = remoteInput.connected && (performance.now() - remoteInput.lastPacketAt < 1500);
-
-            if (phoneFresh && kbSteer === 0) {
-              rawSteer = remoteInput.steer;
-              usingPhoneGyro = true;
-            } else {
-              rawSteer = kbSteer;
-            }
-
-            thr = Math.max(keys.up ? 1 : 0, phoneFresh ? remoteInput.throttle : 0);
-            rawBrk = Math.max(keys.down ? 1 : 0, phoneFresh ? remoteInput.brake : 0);
-            usingAnalogBrake = phoneFresh && !keys.down && remoteInput.brake > 0.04 && remoteInput.brake < 0.96;
-            handbrake = keys.space;
-            ersReq = keys.ers || (phoneFresh && remoteInput.ers);
-          } else {
-            const ai = this.computeAIInput(dt);
-            rawSteer = ai.steerCmd;
-            thr = ai.thr;
-            rawBrk = ai.brk;
-            handbrake = ai.handbrake;
-            ersReq = ai.ers;
-          }
+          // 1. Gather Player (Keyboard + Phone Gyro) Inputs
+          const kbSteer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+          const phoneFresh = remoteInput.connected && (performance.now() - remoteInput.lastPacketAt < 1500);
+          const usingPhoneGyro = phoneFresh && kbSteer === 0;
+          const rawSteer = usingPhoneGyro ? remoteInput.steer : kbSteer;
+          const thr = Math.max(keys.up ? 1 : 0, phoneFresh ? remoteInput.throttle : 0);
+          const rawBrk = Math.max(keys.down ? 1 : 0, phoneFresh ? remoteInput.brake : 0);
+          const usingAnalogBrake = phoneFresh && !keys.down && remoteInput.brake > 0.04 && remoteInput.brake < 0.96;
+          const handbrake = keys.space;
+          const ersReq = keys.ers || (phoneFresh && remoteInput.ers);
 
           // 2. Zero-Lag 1:1 F1 Rack Steering for Phone Gyro vs. Smooth Ramp for Keyboard
           if (usingPhoneGyro) {
@@ -6544,6 +7299,7 @@
 
           // 1) Tire Temperature, Degradation & Flat-Spot Model
           const comp = getActiveCompound();
+          const setupFx = this.isPlayer ? computeSetupEffects(playerSetup) : computeSetupEffects(CAR_SETUP_PRESETS.balanced);
           const ambient = isWet ? 24 : 34;
           const absSpd = Math.abs(this.speed);
           const latLoad = Math.abs(this.yawRate * this.speed);
@@ -6574,22 +7330,33 @@
           if (this.surfaceType === 'kerb' && absSpd > 10) {
             const kerbWave = Math.sin(this.trackS * 3.8);
             const kSpeed = THREE.MathUtils.clamp(absSpd / 65, 0.2, 1.2);
-            this.kerbBounceY = Math.abs(kerbWave) * 0.045 * kSpeed;
-            this.kerbRollKick = kerbWave * 0.022 * kSpeed * Math.sign(this.lateral || 1);
+            this.kerbBounceY = Math.abs(kerbWave) * 0.045 * kSpeed * setupFx.suspKerbMult;
+            this.kerbRollKick = kerbWave * 0.022 * kSpeed * setupFx.suspKerbMult * Math.sign(this.lateral || 1);
             if (this.isPlayer && thr > 0.75 && Math.abs(this.steerInput) > 0.16) {
-              this.spinImpulse += Math.sign(this.steerInput || this.lateral) * dt * (isWet ? 1.35 : 0.65) * kSpeed;
+              this.spinImpulse += Math.sign(this.steerInput || this.lateral) * dt * (isWet ? 1.35 : 0.65) * kSpeed * setupFx.suspKerbMult;
             }
           } else {
             this.kerbBounceY = THREE.MathUtils.lerp(this.kerbBounceY, 0, Math.min(1, dt * 18));
             this.kerbRollKick = THREE.MathUtils.lerp(this.kerbRollKick, 0, Math.min(1, dt * 16));
           }
 
+          // Low ride-height bottoming-out risk in Eau Rouge compression or high-speed kerbs
+          let bottomingDrag = 0;
+          if (this.isPlayer && setupFx.bottomingRisk > 0.05 && absSpd > 54) {
+            const compressionZone = fCurr.tan.y > 0.032 || this.surfaceType === 'kerb';
+            if (compressionZone) {
+              bottomingDrag = setupFx.bottomingRisk * 3.2;
+              this.kerbBounceY = Math.max(this.kerbBounceY, 0.025 * setupFx.bottomingRisk);
+            }
+          }
+
           // Aquaplaning in standing water puddles or high-speed wet weaving
           this.aquaplaning = false;
-          if (isWet && this.speed > 46) {
+          const aquaSpeedLimit = 46 + setupFx.aquaThresholdBonus;
+          if (isWet && this.speed > aquaSpeedLimit) {
             const uNow = fCurr.u;
             const inPuddle = (uNow > 0.110 && uNow < 0.138) || (uNow > 0.520 && uNow < 0.555) || (uNow > 0.830 && uNow < 0.862);
-            const highSpeedWetWeave = this.speed > 68 && Math.abs(this.steerInput) > 0.34;
+            const highSpeedWetWeave = this.speed > (68 + setupFx.aquaThresholdBonus * 0.5) && Math.abs(this.steerInput) > 0.34;
             if (inPuddle || highSpeedWetWeave) {
               this.aquaplaning = true;
               gripMult *= 0.36;
@@ -6612,7 +7379,7 @@
             const steerPenalty = Math.abs(this.steerInput) * 0.24;
             const surfacePenalty = (1.0 - gripMult) * 0.36;
             const wetPenalty = isWet ? 0.14 : 0.0;
-            const threshold = 0.82 + aeroProtection - steerPenalty - surfacePenalty - wetPenalty;
+            const threshold = 0.82 + aeroProtection + setupFx.brakeBiasLockDelta - steerPenalty - surfacePenalty - wetPenalty;
             this.lockupProximity = THREE.MathUtils.clamp(this.brakePressure / Math.max(0.28, threshold), 0, 1);
 
             if (this.brakePressure > (isWet ? 0.58 : 0.72) && this.speed > 12) {
@@ -6689,7 +7456,8 @@
           }
 
           const gRatio = this.gear > 0 ? GEAR_RATIOS[this.gear] : 3.2;
-          const wheelRpm = (Math.abs(vFwd) / WHEEL_RADIUS) * gRatio * FINAL_DRIVE * (60 / (2 * Math.PI));
+          const effFinalDrive = FINAL_DRIVE * setupFx.finalDriveMult;
+          const wheelRpm = (Math.abs(vFwd) / WHEEL_RADIUS) * gRatio * effFinalDrive * (60 / (2 * Math.PI));
           const targetRpm = Math.max(IDLE_RPM, wheelRpm + thr * 650);
           this.rpm = THREE.MathUtils.lerp(this.rpm, Math.min(REDLINE_RPM, targetRpm), Math.min(1, dt * 16));
 
@@ -6727,7 +7495,7 @@
           } else {
             const rpmEff = 0.72 + 0.28 * Math.sin(THREE.MathUtils.clamp((this.rpm - 3500) / 9000, 0, 1) * Math.PI);
             const ersBoost = overtakeDeploy ? 1.24 : (balancedAssist ? 1.06 : 1.0);
-            let driveForce = thr * (6.2 + gRatio * 3.15) * rpmEff * ersBoost * gripMult / massFactor;
+            let driveForce = thr * (6.2 + gRatio * 3.15) * rpmEff * ersBoost * setupFx.gearTorqueMult * setupFx.diffDriveMult * gripMult / massFactor;
 
             // Extra 1st-gear low-speed escape torque in gravel / grass so you can always drive back onto tarmac in 1-2s
             if ((this.surfaceType === 'gravel' || this.surfaceType === 'grass') && this.gear <= 2 && vFwd < 18) {
@@ -6740,12 +7508,12 @@
             const aquaBrakePenalty = this.aquaplaning ? 0.38 : 1.0;
             const brakeForce = this.brakePressure * aeroBrake * gripMult * lockPenalty * aquaBrakePenalty / (1.0 + (massFactor - 1.0) * 0.85);
 
-            const dragCoeff = 0.00072 * (1.0 - this.slipstream * 0.38) * (this.drsActive ? 0.76 : 1.0);
+            const dragCoeff = 0.00072 * setupFx.dragMult * (1.0 - this.slipstream * 0.38) * (this.drsActive ? 0.76 : 1.0);
             const aeroDrag = dragCoeff * vFwd * Math.abs(vFwd);
             const slopeG = fCurr.tan.y * GRAVITY;
 
             if (vFwd > 0.2) {
-              longAccel = driveForce * revLim - brakeForce - this.engineBrakingForce - aeroDrag - offTrackDrag - slopeG;
+              longAccel = driveForce * revLim - brakeForce - this.engineBrakingForce - aeroDrag - offTrackDrag - bottomingDrag - slopeG;
               if (this.brakePressure > 0.1 && vFwd + longAccel * dt < 0) {
                 longAccel = -vFwd / dt;
               }
@@ -6755,7 +7523,7 @@
           }
 
           vFwd += longAccel * dt;
-          const topCap = (this.drsActive ? 98.5 : 93.2) + this.slipstream * 6.2 + (this.ersActive ? 3.8 : 0);
+          const topCap = (this.drsActive ? 98.5 : 93.2) + setupFx.topCapDelta + setupFx.gearTopCapDelta + this.slipstream * 6.2 + (this.ersActive ? 3.8 : 0);
           if (vFwd > topCap) vFwd = THREE.MathUtils.lerp(vFwd, topCap, dt * 4.0);
           if (vFwd < -18) vFwd = -18;
 
@@ -6767,7 +7535,7 @@
             this.inPitLane = inPitGeo;
 
             if (dom.pitCompoundOverlay) {
-              dom.pitCompoundOverlay.classList.toggle('visible', this.inPitLane && startPhase === 'racing' && this.pitPhase !== 'release');
+              dom.pitCompoundOverlay.classList.toggle('show', this.inPitLane && startPhase === 'racing' && this.pitPhase !== 'release');
             }
 
             if (this.inPitLane && startPhase === 'racing') {
@@ -6783,8 +7551,12 @@
               const inPitBox = dsBox < 5.5 && Math.abs(this.lateral - 13.5) < 2.6;
 
               if (this.pitPhase === 'none' || this.pitPhase === 'entry') {
+                if (this.pitPhase === 'none') {
+                  this.pitPendingFw = playerSetup.frontWing;
+                  updatePitFwDisplay();
+                }
                 this.pitPhase = 'entry';
-                if (dom.pitOvTitle) dom.pitOvTitle.textContent = 'PIT LANE — SELECT NEXT COMPOUND';
+                if (dom.pitOvTitle) dom.pitOvTitle.textContent = 'PIT LANE — COMPOUND & FRONT WING TRIM';
                 if (inPitBox && Math.abs(vFwd) < 4.5) {
                   this.pitPhase = 'jackup';
                   this.pitTimer = 0;
@@ -6803,7 +7575,7 @@
                 this.pitTimer += dt;
                 this.pitLiftY = 0.16;
                 vFwd = 0; this.velX = 0; this.velZ = 0; this.speed = 0; this.yawRate = 0;
-                if (dom.pitOvTitle) dom.pitOvTitle.textContent = 'CHANGING TIRES...';
+                if (dom.pitOvTitle) dom.pitOvTitle.textContent = 'SERVICING TIRES & FRONT WING...';
                 if (this.pitTimer >= 1.65) {
                   const chosen = this.nextPitCompound || (weatherMode === 'wet' ? 'wet' : selectedTireCompound);
                   if (chosen === 'wet') {
@@ -6814,6 +7586,13 @@
                     if (dom.btnTireMed) dom.btnTireMed.classList.toggle('active-toggle', chosen === 'medium');
                     if (dom.btnTireHard) dom.btnTireHard.classList.toggle('active-toggle', chosen === 'hard');
                   }
+                  if (typeof this.pitPendingFw === 'number' && this.pitPendingFw !== playerSetup.frontWing) {
+                    playerSetup = sanitizeSetup({ ...playerSetup, frontWing: this.pitPendingFw });
+                    saveSetupToStorage();
+                    updateSetupModalUI();
+                    sendMpSetup();
+                  }
+                  updatePitFwDisplay();
                   const newComp = getActiveCompound();
                   this.tireWear = 0;
                   this.flatSpot = 0;
@@ -6842,29 +7621,32 @@
           // 8. Dynamic Weight Transfer, Dirty Air, Differential Oversteer & Ground-Effect Grip
           this.longG = THREE.MathUtils.lerp(this.longG, longAccel / GRAVITY, Math.min(1, dt * 10));
           this.latG = THREE.MathUtils.lerp(this.latG, (this.yawRate * vFwd) / GRAVITY, Math.min(1, dt * 10));
-          const weightShift = THREE.MathUtils.clamp(-this.longG * 0.065, -0.18, 0.22);
+          const weightShift = THREE.MathUtils.clamp(-this.longG * 0.065 * setupFx.suspWeightMult, -0.18, 0.22);
           const frontLoadMult = 1.0 + weightShift * 0.65;
           const rearLoadMult = 1.0 - weightShift * 0.72;
           const dirtyAirAeroLoss = 1.0 - (this.dirtyAir || 0) * 0.22;
 
-          const downforceG = (2.25 * GRAVITY + 0.0032 * vFwd * vFwd * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
+          const downforceG = (2.25 * GRAVITY + 0.0032 * vFwd * vFwd * setupFx.downforceMult * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
           const lockWashout = 1.0 - this.lockupAmount * 0.90;
-          const frontGrip = downforceG * gripMult * lockWashout * frontLoadMult;
+          const frontGrip = downforceG * gripMult * setupFx.frontGripMult * lockWashout * frontLoadMult;
 
           if (this.isPlayer && this.gear <= 2 && thr > 0.9 && Math.abs(this.steerInput) > 0.65 && this.surfaceType !== 'asphalt') {
             this.spinImpulse += Math.sign(this.steerInput) * dt * 1.35;
           }
           // Trail-braking over-rotation if braking too hard while turning sharply
           if (this.isPlayer && this.brakePressure > 0.76 && Math.abs(this.steerInput) > 0.42 && Math.abs(vFwd) > 22 && this.lockupAmount < 0.3) {
-            this.spinImpulse += Math.sign(this.steerInput) * dt * 0.85;
+            this.spinImpulse += Math.sign(this.steerInput) * dt * 0.85 * setupFx.brakeBiasSpinMult;
           }
           // Progressive differential throttle-oversteer on corner exits in low gears
           if (this.isPlayer && this.gear >= 1 && this.gear <= (isWet ? 4 : 3) && thr > 0.68 && Math.abs(this.steerInput) > 0.24 && Math.abs(vFwd) > 6) {
             const gearTorque = GEAR_RATIOS[this.gear] / 3.62;
-            const tractionDemand = thr * Math.abs(this.steerInput) * (0.55 + 0.45 * gearTorque) * (this.ersActive ? 1.2 : 1.0) * (isWet ? 1.45 : 1.0) / Math.max(0.7, tireGripMult);
+            const tractionDemand = thr * Math.abs(this.steerInput) * (0.55 + 0.45 * gearTorque) * setupFx.diffSpinMult * (this.ersActive ? 1.2 : 1.0) * (isWet ? 1.45 : 1.0) / Math.max(0.7, tireGripMult);
             if (tractionDemand > 0.48) {
               this.spinImpulse += Math.sign(this.steerInput) * (tractionDemand - 0.48) * 2.15 * dt;
             }
+          }
+          if (this.isPlayer && setupFx.aeroBalance > 0.28 && absSpd > 48 && Math.abs(this.steerInput) > 0.25) {
+            this.spinImpulse += Math.sign(this.steerInput) * (setupFx.aeroBalance - 0.28) * dt * 1.15;
           }
           if (isWet && this.isPlayer && this.speed > 36 && Math.abs(this.steerInput) > 0.22) {
             const speedFactor = THREE.MathUtils.clamp((this.speed - 36) / 48, 0.2, 1.45);
@@ -6893,12 +7675,12 @@
           }
 
           const desiredYaw = targetYaw + this.spinImpulse;
-          const yawResponse = usingPhoneGyro ? 18.0 : 11.5;
+          const yawResponse = (usingPhoneGyro ? 18.0 : 11.5) * setupFx.suspYawMult;
           this.yawRate = THREE.MathUtils.lerp(this.yawRate, desiredYaw, Math.min(1, dt * yawResponse));
           this.heading += this.yawRate * dt;
 
           const kerbRearPen = (this.surfaceType === 'kerb' && thr > 0.75) ? (isWet ? 0.62 : 0.80) : 1.0;
-          const rearGrip = ((handbrake || Math.abs(this.spinImpulse) > 0.7) ? 2.8 : (isWet ? 5.2 : 11.5) * gripMult * rearLoadMult) * kerbRearPen;
+          const rearGrip = ((handbrake || Math.abs(this.spinImpulse) > 0.7) ? 2.8 : (isWet ? 5.2 : 11.5) * gripMult * setupFx.rearGripMult * rearLoadMult) * kerbRearPen;
           vLat += (-this.yawRate * vFwd * 0.12) * dt;
           vLat = THREE.MathUtils.lerp(vLat, 0, Math.min(1, dt * rearGrip));
 
@@ -7167,6 +7949,8 @@
               s2: this.currSectors[1],
               s3: s3Time,
               isPb: isNewPb,
+              setupBadge: getSetupBadge(playerSetup),
+              setupSpec: formatSetupSpec(playerSetup),
               speedTrap: currLapSpeedTrap,
               lockups: currLapLockups,
               offTrackSec: currLapOffTrackSec,
@@ -7219,9 +8003,8 @@
           }
           this.lap++;
 
-          const targetLaps = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
-          if (this.isPlayer && (gameMode === 'gp' || gameMode === 'mp') && this.lap > targetLaps && !raceFinished) {
-            if (gameMode === 'mp' && mpConn && mpConn.open) {
+          if (this.isPlayer && gameMode === 'mp' && this.lap > mpTotalLaps && !raceFinished) {
+            if (mpConn && mpConn.open) {
               const missedPits = Math.max(0, getMandatoryPits() - (this.pitStopsDone || 0));
               const totalPen = (this.jumpStartPenalty || 0) + (this.pitPenaltySec || 0) + missedPits * 20.0;
               try {
@@ -7286,22 +8069,11 @@
           const fwdZ = -Math.cos(this.heading);
 
           const cSamp = sampleRoadSurfaceAt(this.pos.x, this.pos.z, this.trackIdx, _svCSamp);
-          let farAi = false;
-          if (!this.isPlayer && playerCar) {
-            const dx = this.pos.x - playerCar.pos.x;
-            const dz = this.pos.z - playerCar.pos.z;
-            farAi = (dx * dx + dz * dz) > 32400; // >180m
-          }
-
-          let exactY = cSamp.y + 0.04;
-          let slopePitch = 0;
-          if (!farAi) {
-            const fSamp = sampleRoadSurfaceAt(this.pos.x + fwdX * 1.95, this.pos.z + fwdZ * 1.95, this.trackIdx, _svFSamp);
-            const rSamp = sampleRoadSurfaceAt(this.pos.x - fwdX * 1.75, this.pos.z - fwdZ * 1.75, this.trackIdx, _svRSamp);
-            const chordMidY = (fSamp.y + rSamp.y) * 0.5;
-            exactY = Math.max(cSamp.y, chordMidY) + 0.04;
-            slopePitch = Math.atan2(fSamp.y - rSamp.y, 3.70);
-          }
+          const fSamp = sampleRoadSurfaceAt(this.pos.x + fwdX * 1.95, this.pos.z + fwdZ * 1.95, this.trackIdx, _svFSamp);
+          const rSamp = sampleRoadSurfaceAt(this.pos.x - fwdX * 1.75, this.pos.z - fwdZ * 1.75, this.trackIdx, _svRSamp);
+          const chordMidY = (fSamp.y + rSamp.y) * 0.5;
+          const exactY = Math.max(cSamp.y, chordMidY) + 0.04;
+          const slopePitch = Math.atan2(fSamp.y - rSamp.y, 3.70);
           this.pos.y = exactY + (this.kerbBounceY || 0) + (this.pitLiftY || 0);
           this.surfaceNormal.lerp(cSamp.normal, Math.min(1, dt * 16)).normalize();
 
@@ -7345,7 +8117,7 @@
       // 11. WHEEL-TO-WHEEL COLLISION & SHADOWS
       // =======================================================================
       function resolveCarCollisions() {
-        if (gameMode === 'practice' || startPhase !== 'racing') return;
+        if (gameMode !== 'mp' || startPhase !== 'racing') return;
         const minLong = 4.65;
         const minLat = 1.98;
 
@@ -7902,13 +8674,20 @@
         if (dom.hudPitsLbl && dom.hudPitsVal) {
           const reqPits = getMandatoryPits();
           if (gameMode === 'mp') {
+            dom.hudPitsLbl.style.display = 'block';
+            dom.hudPitsVal.style.display = 'block';
             dom.hudPitsLbl.textContent = 'MANDATORY PITS';
             dom.hudPitsVal.textContent = `${playerCar.pitStopsDone} / ${reqPits}` + (playerCar.pitStopsDone >= reqPits ? ' ✓' : '');
             dom.hudPitsVal.className = 'timer-val' + (playerCar.pitStopsDone >= reqPits ? ' best' : '');
-          } else {
+          } else if (cornerDrillIdx < 0) {
+            dom.hudPitsLbl.style.display = 'block';
+            dom.hudPitsVal.style.display = 'block';
             dom.hudPitsLbl.textContent = 'PIT STOPS';
             dom.hudPitsVal.textContent = String(playerCar.pitStopsDone || 0);
             dom.hudPitsVal.className = 'timer-val';
+          } else {
+            dom.hudPitsLbl.style.display = 'none';
+            dom.hudPitsVal.style.display = 'none';
           }
         }
 
@@ -8005,7 +8784,7 @@
           const sorted = [...activeCars].sort((a, b) => b.totalDistance - a.totalDistance);
           sorted.forEach((c, idx) => { c.position = idx + 1; });
 
-          const lapCap = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
+          const lapCap = mpTotalLaps;
           dom.hudPos.className = 'pos-badge';
           dom.hudPos.innerHTML = `P${playerCar.position}<span>/${sorted.length}</span>`;
           dom.hudLap.textContent = `LAP ${Math.min(playerCar.lap, lapCap)} / ${lapCap}`;
@@ -8062,11 +8841,11 @@
         }
         dom.hudCorner.textContent = cornerName;
 
-        dom.pillJump.classList.toggle('show', (gameMode === 'gp' || gameMode === 'mp') && playerCar.jumpStartPenalty > 0);
+        dom.pillJump.classList.toggle('show', gameMode === 'mp' && playerCar.jumpStartPenalty > 0);
         if (dom.pillPitLim) dom.pillPitLim.classList.toggle('show', !!playerCar.pitLimiter);
         if (dom.btnPitLim) {
           dom.btnPitLim.classList.toggle('active-toggle', !!playerCar.pitLimiter);
-          dom.btnPitLim.textContent = playerCar.pitLimiter ? 'PIT LIM: ON (V)' : 'PIT LIM (V)';
+          dom.btnPitLim.textContent = playerCar.pitLimiter ? 'PIT LIM: ON (V)' : 'PIT LIM: OFF (V)';
         }
         dom.pillDrs.classList.toggle('show', playerCar.drsActive);
         dom.pillErs.classList.toggle('show', playerCar.ersActive);
@@ -8162,14 +8941,8 @@
       // 15. MODE SELECTION, RACE LIFECYCLE, EVENTS & MAIN 60 FPS LOOP
       // =======================================================================
       function spawnCars() {
-        const playerSpec = F1_TEAMS.find(spec => spec.isPlayer) || F1_TEAMS[F1_TEAMS.length - 1];
-        playerCar = new RaceCar(playerSpec, 0);
-        const rivalSpec = {
-          code: 'RIV', team: 'SCUDERIA', wing: 'FRIEND', num: '16',
-          primary: 0xdc2626, accent: 0xfacc15, halo: 0x991b1b, helmet: 0xef4444,
-          pace: 1.0, isPlayer: false
-        };
-        remoteCar = new RaceCar(rivalSpec, 1);
+        playerCar = new RaceCar(PLAYER_CAR_SPEC, 0);
+        remoteCar = new RaceCar(RIVAL_CAR_SPEC, 1);
         remoteCar.isRemote = true;
         remoteCar.visual.root.visible = false;
         cars = [playerCar, remoteCar];
@@ -8816,19 +9589,25 @@
 
         // 10. Actionable F1 Race Engineer feedback note
         if (dom.telEngineerNotes) {
+          const setupInfo = selectedEntry && selectedEntry.setupBadge
+            ? ` <b>[Setup: ${selectedEntry.setupBadge} • ${selectedEntry.setupSpec}]</b>`
+            : ` <b>[Setup: ${getSetupBadge(playerSetup)}]</b>`;
           if (worstZone) {
             const apexAdvice = worstApexDiff > 8
               ? `carrying ~${worstApexDiff} km/h less apex speed than reference — brake slightly earlier in a straight line and release the brake smoother into the apex.`
               : `losing exit momentum — get back to full throttle earlier on corner exit and use the full exit kerb.`;
             dom.telEngineerNotes.innerHTML =
               `<b>RACE ENGINEER NOTE:</b> Biggest time loss is in <b>${worstZone} (+${worstLoss.toFixed(2)}s)</b>, where you are ${apexAdvice}` +
-              (subjStats.lockups > 0 ? ` Also avoid full brake pressure at low speed (${subjStats.lockups} wheel lockup${subjStats.lockups > 1 ? 's' : ''} detected).` : '');
+              (subjStats.lockups > 0 ? ` Also avoid full brake pressure at low speed (${subjStats.lockups} wheel lockup${subjStats.lockups > 1 ? 's' : ''} detected).` : '') +
+              setupInfo;
           } else if (subjLapSec > 5) {
             dom.telEngineerNotes.innerHTML =
-              `<b>RACE ENGINEER NOTE:</b> Strong pace across all 7 Spa zones! Compare your green/red pedal traces above against your Fastest Lap to spot earlier throttle pick-up points.`;
+              `<b>RACE ENGINEER NOTE:</b> Strong pace across all 7 Spa zones! Compare your green/red pedal traces above against your Fastest Lap to spot earlier throttle pick-up points.` +
+              setupInfo;
           } else {
             dom.telEngineerNotes.innerHTML =
-              `<b>RACE ENGINEER NOTE:</b> Drive through the sectors to populate live corner-by-corner time deltas, mini-sectors, gear shifts, and pedal traces.`;
+              `<b>RACE ENGINEER NOTE:</b> Drive through the sectors to populate live corner-by-corner time deltas, mini-sectors, gear shifts, and pedal traces.` +
+              setupInfo;
           }
         }
       }
@@ -8857,23 +9636,23 @@
       window.__spaOpenTelemetry = () => togglePauseTelemetry(true);
 
       function selectGameMode(mode) {
-        gameMode = mode;
-        if (dom.modeCardGp) dom.modeCardGp.className = 'mode-card' + (mode === 'gp' ? ' active-gp' : '');
-        if (dom.modeCardPractice) dom.modeCardPractice.className = 'mode-card' + (mode === 'practice' ? ' active-practice' : '');
-        if (dom.modeCardMp) dom.modeCardMp.className = 'mode-card' + (mode === 'mp' ? ' active-mp' : '');
-        if (dom.mpSetupBox) dom.mpSetupBox.classList.toggle('show', mode === 'mp');
-        if (dom.practiceTargetWrap) dom.practiceTargetWrap.style.display = mode === 'practice' ? 'flex' : 'none';
+        gameMode = mode === 'mp' ? 'mp' : 'practice';
+        if (dom.modeCardPractice) dom.modeCardPractice.className = 'mode-card' + (gameMode === 'practice' ? ' active-practice' : '');
+        if (dom.modeCardMp) dom.modeCardMp.className = 'mode-card' + (gameMode === 'mp' ? ' active-mp' : '');
+        if (dom.mpSetupBox) dom.mpSetupBox.classList.toggle('show', gameMode === 'mp');
+        if (dom.practiceTargetWrap) dom.practiceTargetWrap.style.display = gameMode === 'practice' ? 'flex' : 'none';
         if (dom.btnStart) {
-          if (mode === 'mp') {
+          if (gameMode === 'mp') {
             dom.btnStart.textContent = mpConnected
               ? (mpRole === 'host' ? 'START 1v1 DUEL' : 'CONNECTED — WAIT FOR HOST OR START')
               : 'WAITING FOR FRIEND...';
             dom.btnStart.classList.remove('practice-btn');
           } else {
-            dom.btnStart.textContent = mode === 'practice' ? 'START SOLO PRACTICE' : 'START GRAND PRIX';
-            dom.btnStart.classList.toggle('practice-btn', mode === 'practice');
+            dom.btnStart.textContent = 'START SOLO PRACTICE';
+            dom.btnStart.classList.add('practice-btn');
           }
         }
+        updateSetupModalUI();
       }
 
       function setCornerDrill(idx) {
@@ -8905,9 +9684,9 @@
 
       function applyModeToGrid() {
         const isPractice = gameMode === 'practice';
-        const isMp = gameMode === 'mp';
+        if (dom.pitCompoundOverlay) dom.pitCompoundOverlay.classList.remove('show');
         cars.forEach(c => {
-          c.visual.root.visible = isPractice ? c.isPlayer : (isMp ? (c.isPlayer || c === remoteCar) : true);
+          c.visual.root.visible = isPractice ? c.isPlayer : true;
           if (isPractice && c.isPlayer && cornerDrillIdx >= 0) {
             c.placeOnCornerDrill(cornerDrillIdx);
           } else {
@@ -8961,7 +9740,10 @@
 
       function openMenu() {
         isGamePaused = false;
+        isSetupModalOpen = false;
         if (dom.telModal) dom.telModal.classList.remove('show');
+        if (dom.setupModal) dom.setupModal.classList.remove('show');
+        if (dom.pitCompoundOverlay) dom.pitCompoundOverlay.classList.remove('show');
         startPhase = 'idle';
         raceStarted = false;
         if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
@@ -8974,7 +9756,9 @@
 
       function startOnlineRaceLocal(holdDur) {
         isGamePaused = false;
+        isSetupModalOpen = false;
         if (dom.telModal) dom.telModal.classList.remove('show');
+        if (dom.setupModal) dom.setupModal.classList.remove('show');
         initAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
@@ -8992,6 +9776,7 @@
         lightsOutFlashTimer = 0;
         gridBrakeEngaged = false;
         gridStartPos.copy(playerCar.pos);
+        updateSetupModalUI();
 
         setStartLightsVisual(0, false);
         if (dom.startLightsMsg) {
@@ -9010,14 +9795,16 @@
           if (dom.selMpLaps) mpTotalLaps = parseInt(dom.selMpLaps.value, 10) || 5;
           const holdDur = 0.5 + Math.random() * 1.2;
           try {
-            mpConn.send({ t: 'start', weather: weatherMode, laps: mpTotalLaps, hold: holdDur });
+            mpConn.send({ t: 'start', weather: weatherMode, laps: mpTotalLaps, hold: holdDur, setup: playerSetup });
           } catch (_) {}
           startOnlineRaceLocal(holdDur);
           return;
         }
 
         isGamePaused = false;
+        isSetupModalOpen = false;
         if (dom.telModal) dom.telModal.classList.remove('show');
+        if (dom.setupModal) dom.setupModal.classList.remove('show');
         initAudio();
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
@@ -9027,38 +9814,17 @@
         raceFinished = false;
         lastFrameTime = performance.now();
 
-        if (gameMode === 'practice') {
-          // Practice / Solo Qualifying: Immediate Green Flag!
-          startPhase = 'racing';
-          raceStarted = true;
-          lightsOutFlashTimer = 0;
-          if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
-          setStartLightsVisual(0, true);
-        } else {
-          // Grand Prix: Authentic 5-Red-Lights Standing Start Sequence
-          startPhase = 'countdown';
-          raceStarted = false;
-          countdownTimer = 0.0;
-          countdownLightsLit = 0;
-          countdownHoldDuration = 0.4 + Math.random() * 1.4; // Randomized 0.4s - 1.8s hold
-          lightsOutFlashTimer = 0;
-          gridBrakeEngaged = false;
-          gridStartPos.copy(playerCar.pos);
-
-          setStartLightsVisual(0, false);
-          if (dom.startLightsMsg) {
-            dom.startLightsMsg.textContent = 'HOLD BRAKE & REV THROTTLE — LAUNCH ON LIGHTS OUT';
-            dom.startLightsMsg.className = 'start-lights-msg';
-          }
-          if (dom.startLightsHud) dom.startLightsHud.classList.add('show');
-        }
+        // Solo Practice / Qualifying: Immediate Green Flag!
+        startPhase = 'racing';
+        raceStarted = true;
+        lightsOutFlashTimer = 0;
+        if (dom.startLightsHud) dom.startLightsHud.classList.remove('show');
+        setStartLightsVisual(0, true);
+        updateSetupModalUI();
       }
 
-      function finishRace() {
-        raceFinished = true;
-        raceStarted = false;
-        startPhase = 'idle';
-        if (dom.pitCompoundOverlay) dom.pitCompoundOverlay.classList.remove('visible');
+      function renderFinishSummary() {
+        if (!playerCar || !dom.finishSummary) return;
         const reqPits = getMandatoryPits();
         const missedPits = Math.max(0, reqPits - (playerCar.pitStopsDone || 0));
         const missedPitPen = missedPits * 20.0;
@@ -9073,22 +9839,31 @@
         const deltaStr = (isFinite(playerCar.bestLapTime) && theoreticalBenchmark)
           ? ` (${(playerCar.bestLapTime - theoreticalBenchmark.totalT >= 0 ? '+' : '')}${(playerCar.bestLapTime - theoreticalBenchmark.totalT).toFixed(2)}s vs target)`
           : '';
-        const totalField = gameMode === 'mp' ? 2 : cars.length;
-        const lapCount = gameMode === 'mp' ? mpTotalLaps : TOTAL_LAPS;
-        dom.modalTitle.textContent = `CHECKERED FLAG — P${playerCar.position} / ${totalField}`;
-        dom.modalDesc.textContent = gameMode === 'mp'
-          ? `You finished the ${lapCount}-Lap 1v1 Online Duel at Spa-Francorchamps!`
-          : `You completed the ${lapCount}-Lap Belgian Grand Prix at Circuit de Spa-Francorchamps!`;
-        dom.finishSummary.style.display = 'block';
+        let resolvedPos = playerCar.position;
         let oppHtml = '';
         if (gameMode === 'mp' && mpRemoteState.finished) {
+          resolvedPos = finalTime <= mpRemoteState.totalTime ? 1 : 2;
           oppHtml = `<br/>FRIEND TIME: ${formatTime(mpRemoteState.totalTime)} • BEST: ${formatTime(mpRemoteState.bestLap)}`;
+        } else if (gameMode === 'mp') {
+          oppHtml = `<br/><span style="color:#94a3b8;">WAITING FOR FRIEND TO FINISH...</span>`;
         }
+        dom.modalTitle.textContent = `CHECKERED FLAG — P${resolvedPos} / 2`;
+        dom.modalDesc.textContent = `You finished the ${mpTotalLaps}-Lap 1v1 Online Duel at Spa-Francorchamps!`;
+        dom.finishSummary.style.display = 'block';
         dom.finishSummary.innerHTML =
           `<div style="font-family:'Chakra Petch',sans-serif;font-size:0.96rem;color:#38bdf8;font-weight:700;">` +
           `TOTAL TIME: ${formatTime(finalTime)}${penStr}<br/>` +
           `BEST LAP: ${formatTime(playerCar.bestLapTime)}${deltaStr}${oppHtml}` +
           `</div>`;
+      }
+
+      function finishRace() {
+        raceFinished = true;
+        raceStarted = false;
+        startPhase = 'idle';
+        if (dom.pitCompoundOverlay) dom.pitCompoundOverlay.classList.remove('show');
+        renderFinishSummary();
+        updateSetupModalUI();
         if (dom.btnOpenTel) dom.btnOpenTel.style.display = 'block';
         dom.btnStart.textContent = 'RACE AGAIN';
         dom.overlayModal.classList.remove('hidden');
@@ -9099,7 +9874,6 @@
         dom.modalTitle = document.getElementById('modal-title');
         dom.modalDesc = document.getElementById('modal-desc');
         dom.finishSummary = document.getElementById('finish-summary');
-        dom.modeCardGp = document.getElementById('mode-card-gp');
         dom.modeCardPractice = document.getElementById('mode-card-practice');
         dom.modeCardMp = document.getElementById('mode-card-mp');
         dom.mpSetupBox = document.getElementById('mp-setup-box');
@@ -9115,7 +9889,13 @@
         dom.btnStart = document.getElementById('btn-start');
         dom.btnOpenTel = document.getElementById('btn-open-tel');
         dom.btnPause = document.getElementById('btn-pause');
+        dom.btnSetupHud = document.getElementById('btn-setup-hud');
         dom.btnMenu = document.getElementById('btn-menu');
+        dom.btnModalSetup = document.getElementById('btn-modal-setup');
+        dom.mpMySetupTag = document.getElementById('mp-my-setup-tag');
+        dom.mpMySetupSpec = document.getElementById('mp-my-setup-spec');
+        dom.mpFriendSetupTag = document.getElementById('mp-friend-setup-tag');
+        dom.mpFriendSetupSpec = document.getElementById('mp-friend-setup-spec');
         dom.btnWeather = document.getElementById('btn-weather');
         dom.btnErsMode = document.getElementById('btn-ers-mode');
         dom.btnCorner = document.getElementById('btn-corner');
@@ -9139,6 +9919,45 @@
         dom.pitOvTitle = document.getElementById('pit-ov-title');
         dom.pitOvSub = document.getElementById('pit-ov-sub');
         dom.pitCompBtns = Array.from(document.querySelectorAll('.pit-comp-btn'));
+        dom.pitFwVal = document.getElementById('pit-fw-val');
+        dom.pitFwM2 = document.getElementById('pit-fw-m2');
+        dom.pitFwM1 = document.getElementById('pit-fw-m1');
+        dom.pitFwP1 = document.getElementById('pit-fw-p1');
+        dom.pitFwP2 = document.getElementById('pit-fw-p2');
+
+        // Car Setup Garage modal refs
+        dom.setupModal = document.getElementById('setup-modal');
+        dom.setupLockPill = document.getElementById('setup-lock-pill');
+        dom.setupPresetBtns = Array.from(document.querySelectorAll('[data-setup-preset]'));
+        dom.rngFw = document.getElementById('rng-fw');
+        dom.rngRw = document.getElementById('rng-rw');
+        dom.rngRh = document.getElementById('rng-rh');
+        dom.rngBb = document.getElementById('rng-bb');
+        dom.rngDiff = document.getElementById('rng-diff');
+        dom.rngSusp = document.getElementById('rng-susp');
+        dom.rngGear = document.getElementById('rng-gear');
+        dom.valFw = document.getElementById('val-fw');
+        dom.valRw = document.getElementById('val-rw');
+        dom.valRh = document.getElementById('val-rh');
+        dom.valBb = document.getElementById('val-bb');
+        dom.valDiff = document.getElementById('val-diff');
+        dom.valSusp = document.getElementById('val-susp');
+        dom.valGear = document.getElementById('val-gear');
+        dom.statSpdBar = document.getElementById('stat-spd-bar');
+        dom.statSpdLbl = document.getElementById('stat-spd-lbl');
+        dom.statGrpBar = document.getElementById('stat-grp-bar');
+        dom.statGrpLbl = document.getElementById('stat-grp-lbl');
+        dom.statStbBar = document.getElementById('stat-stb-bar');
+        dom.statStbLbl = document.getElementById('stat-stb-lbl');
+        dom.statWetBar = document.getElementById('stat-wet-bar');
+        dom.statWetLbl = document.getElementById('stat-wet-lbl');
+        dom.setupFriendBox = document.getElementById('setup-friend-box');
+        dom.setupFriendTitle = document.getElementById('setup-friend-title');
+        dom.setupFriendDetail = document.getElementById('setup-friend-detail');
+        dom.setupEngineerTip = document.getElementById('setup-engineer-tip');
+        dom.btnSetupReset = document.getElementById('btn-setup-reset');
+        dom.btnSetupClose = document.getElementById('btn-setup-close');
+        dom.btnTelSetup = document.getElementById('btn-tel-setup');
 
         // Pause & Telemetry modal refs
         dom.telModal = document.getElementById('telemetry-modal');
@@ -9274,10 +10093,18 @@
               if (code === 'Digit3') selectPitCompound('hard');
               if (code === 'Digit4') selectPitCompound('wet');
             }
-            if (code === 'KeyP' && (startPhase !== 'idle' || raceFinished)) togglePauseTelemetry();
-            if (code === 'Enter' && startPhase === 'idle' && !isGamePaused) startSession();
+            if (code === 'KeyG' && document.activeElement !== dom.mpJoinInput) {
+              if (isSetupModalOpen) closeSetupModal();
+              else openSetupModal(isGamePaused ? 'tel' : (startPhase === 'idle' ? 'menu' : 'hud'));
+            }
+            if (code === 'KeyP' && (startPhase !== 'idle' || raceFinished)) {
+              if (isSetupModalOpen) closeSetupModal();
+              togglePauseTelemetry();
+            }
+            if (code === 'Enter' && startPhase === 'idle' && !isGamePaused && !isSetupModalOpen) startSession();
             if (code === 'Escape') {
-              if (isGamePaused) togglePauseTelemetry(false);
+              if (isSetupModalOpen) closeSetupModal();
+              else if (isGamePaused) togglePauseTelemetry(false);
               else if (startPhase !== 'idle') togglePauseTelemetry(true);
             }
           }
@@ -9308,7 +10135,6 @@
           lastMouseY = e.clientY;
         });
 
-        if (dom.modeCardGp) dom.modeCardGp.addEventListener('click', () => selectGameMode('gp'));
         if (dom.modeCardPractice) dom.modeCardPractice.addEventListener('click', () => selectGameMode('practice'));
         if (dom.modeCardMp) dom.modeCardMp.addEventListener('click', () => selectGameMode('mp'));
         if (dom.btnMpCopy) {
@@ -9346,6 +10172,23 @@
         });
 
         if (dom.btnPause) dom.btnPause.addEventListener('click', () => togglePauseTelemetry());
+        if (dom.btnSetupHud) dom.btnSetupHud.addEventListener('click', () => openSetupModal('hud'));
+        if (dom.btnModalSetup) dom.btnModalSetup.addEventListener('click', () => openSetupModal('menu'));
+        if (dom.btnTelSetup) dom.btnTelSetup.addEventListener('click', () => openSetupModal('tel'));
+        if (dom.btnSetupClose) dom.btnSetupClose.addEventListener('click', closeSetupModal);
+        if (dom.btnSetupReset) dom.btnSetupReset.addEventListener('click', () => applySetupPreset('balanced'));
+        if (dom.setupPresetBtns && dom.setupPresetBtns.length) {
+          dom.setupPresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => applySetupPreset(btn.dataset.setupPreset));
+          });
+        }
+        [dom.rngFw, dom.rngRw, dom.rngRh, dom.rngBb, dom.rngDiff, dom.rngSusp, dom.rngGear].forEach(rng => {
+          if (rng) rng.addEventListener('input', onSetupSliderChange);
+        });
+        if (dom.pitFwM2) dom.pitFwM2.addEventListener('click', () => adjustPitFrontWing(-2));
+        if (dom.pitFwM1) dom.pitFwM1.addEventListener('click', () => adjustPitFrontWing(-1));
+        if (dom.pitFwP1) dom.pitFwP1.addEventListener('click', () => adjustPitFrontWing(1));
+        if (dom.pitFwP2) dom.pitFwP2.addEventListener('click', () => adjustPitFrontWing(2));
         if (dom.btnMenu) dom.btnMenu.addEventListener('click', openMenu);
         if (dom.btnWeather) dom.btnWeather.addEventListener('click', () => setWeatherMode(weatherMode === 'dry' ? 'wet' : 'dry'));
         if (dom.btnCorner) dom.btnCorner.addEventListener('click', cycleCornerDrill);
@@ -9365,7 +10208,7 @@
         if (dom.btnPitLim) dom.btnPitLim.addEventListener('click', togglePitLimiter);
         if (dom.pitCompBtns && dom.pitCompBtns.length) {
           dom.pitCompBtns.forEach(btn => {
-            btn.addEventListener('click', () => selectPitCompound(btn.dataset.comp));
+            btn.addEventListener('click', () => selectPitCompound(btn.dataset.pitComp));
           });
         }
         if (dom.btnTelResume) dom.btnTelResume.addEventListener('click', () => togglePauseTelemetry(false));
@@ -9505,9 +10348,11 @@
 
       function initGame() {
         try {
+          loadSetupFromStorage();
           cacheDom();
           buildShiftLeds();
           selectGameMode('practice');
+          updateSetupModalUI();
           initPhoneHostPairing();
           initMultiplayerHost();
           initRendererAndScene();
