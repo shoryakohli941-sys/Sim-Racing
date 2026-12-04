@@ -3740,10 +3740,10 @@
 
       // Pirelli Tire Compounds (Cold -> Optimal Window -> Overheating & Wear)
       const TIRE_COMPOUNDS = {
-        soft:   { code: 'S', label: 'SOFT', color: '#ef4444', hex: 0xef4444, peakGrip: 1.045, wearRate: 0.0046, optMin: 90, optMax: 108, heatRate: 1.15 },
-        medium: { code: 'M', label: 'MED',  color: '#facc15', hex: 0xfacc15, peakGrip: 1.000, wearRate: 0.0028, optMin: 94, optMax: 112, heatRate: 1.00 },
-        hard:   { code: 'H', label: 'HARD', color: '#f8fafc', hex: 0xf8fafc, peakGrip: 0.960, wearRate: 0.0017, optMin: 98, optMax: 116, heatRate: 0.85 },
-        wet:    { code: 'W', label: 'WET',  color: '#38bdf8', hex: 0x38bdf8, peakGrip: 1.020, wearRate: 0.0024, optMin: 58, optMax: 88,  heatRate: 0.90 }
+        soft:   { code: 'S', label: 'SOFT', color: '#ef4444', hex: 0xef4444, peakGrip: 1.045, wearRate: 0.00145, optMin: 90, optMax: 108, heatRate: 1.12 },
+        medium: { code: 'M', label: 'MED',  color: '#facc15', hex: 0xfacc15, peakGrip: 1.000, wearRate: 0.00090, optMin: 94, optMax: 112, heatRate: 1.00 },
+        hard:   { code: 'H', label: 'HARD', color: '#f8fafc', hex: 0xf8fafc, peakGrip: 0.960, wearRate: 0.00055, optMin: 98, optMax: 116, heatRate: 0.85 },
+        wet:    { code: 'W', label: 'WET',  color: '#38bdf8', hex: 0x38bdf8, peakGrip: 1.020, wearRate: 0.00080, optMin: 58, optMax: 88,  heatRate: 0.90 }
       };
       let selectedTireCompound = 'soft';
 
@@ -7304,15 +7304,16 @@
           const absSpd = Math.abs(this.speed);
           const latLoad = Math.abs(this.yawRate * this.speed);
           if (this.isPlayer) {
-            const heatIn = (latLoad * 0.24 + this.brakePressure * absSpd * 0.10 + thr * (this.gear <= 3 ? 1.8 : 0.8) + this.lockupAmount * 22.0 + Math.abs(this.spinImpulse) * 8.5) * comp.heatRate;
-            const coolOut = (this.tireTemp - ambient) * (0.016 + absSpd * 0.00052) * (isWet ? 1.45 : 1.0);
+            const heatIn = (latLoad * 0.17 + this.brakePressure * absSpd * 0.075 + thr * (this.gear <= 3 ? 1.4 : 0.65) + this.lockupAmount * 16.0 + Math.abs(this.spinImpulse) * 6.5) * comp.heatRate;
+            const coolOut = (this.tireTemp - ambient) * (0.018 + absSpd * 0.00062) * (isWet ? 1.45 : 1.0);
             this.tireTemp = THREE.MathUtils.clamp(this.tireTemp + (heatIn - coolOut) * dt, ambient, 138);
             if (absSpd > 5) {
-              const wearStress = 1.0 + latLoad * 0.028 + this.lockupAmount * 3.5 + Math.abs(this.spinImpulse) * 1.4 + (this.tireTemp > comp.optMax ? (this.tireTemp - comp.optMax) * 0.05 : 0);
+              const overheatStress = this.tireTemp > comp.optMax ? Math.min(1.2, (this.tireTemp - comp.optMax) * 0.03) : 0;
+              const wearStress = 1.0 + latLoad * 0.016 + this.lockupAmount * 1.8 + Math.abs(this.spinImpulse) * 0.8 + overheatStress;
               this.tireWear = Math.min(1.0, this.tireWear + comp.wearRate * wearStress * dt * (absSpd / 70));
             }
             if (this.lockupAmount > 0.38 && absSpd > 16) {
-              this.flatSpot = Math.min(1.0, this.flatSpot + this.lockupAmount * dt * 0.22);
+              this.flatSpot = Math.min(1.0, this.flatSpot + this.lockupAmount * dt * 0.18);
             }
           }
           let tireTempMult = 1.0;
