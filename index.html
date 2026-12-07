@@ -5036,20 +5036,70 @@
 
         scene = new THREE.Scene();
         scene.background = new THREE.Color(0x88b4dc);
-        scene.fog = new THREE.Fog(0x9fc2e0, 260, 1250);
+        scene.fog = new THREE.Fog(0x9ec2e2, 420, 3550);
 
-        camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 1400);
+        camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.14, 4800);
 
-        hemiLightRef = new THREE.HemisphereLight(0xdbeafe, 0x2e4c2b, 0.86);
+        hemiLightRef = new THREE.HemisphereLight(0xe0f2fe, 0x2d4a2a, 0.90);
         scene.add(hemiLightRef);
 
-        sunLightRef = new THREE.DirectionalLight(0xfff6e5, 1.12);
-        sunLightRef.position.set(280, 420, 180);
+        sunLightRef = new THREE.DirectionalLight(0xfff5e0, 1.15);
+        sunLightRef.position.set(340, 480, 220);
         scene.add(sunLightRef);
 
+        initSkyDome();
         initRainSystem();
         applyTvMode(tvMode);
         setWeatherMode(weatherMode);
+      }
+
+      let skyDomeGeo = null;
+      function initSkyDome() {
+        skyDomeGeo = new THREE.SphereGeometry(4150, 24, 14);
+        const pos = skyDomeGeo.attributes.position;
+        const colors = new Float32Array(pos.count * 3);
+        skyDomeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        updateSkyDomeColors(weatherMode === 'wet');
+        const skyMat = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          side: THREE.BackSide,
+          fog: false,
+          depthWrite: false
+        });
+        const skyMesh = new THREE.Mesh(skyDomeGeo, skyMat);
+        skyMesh.frustumCulled = false;
+        skyMesh.matrixAutoUpdate = false;
+        skyMesh.updateMatrix();
+        scene.add(skyMesh);
+      }
+
+      function updateSkyDomeColors(isWet) {
+        if (!skyDomeGeo) return;
+        const pos = skyDomeGeo.attributes.position;
+        const col = skyDomeGeo.attributes.color;
+        const horizon = new THREE.Color(isWet ? 0x5c6d80 : 0xc5def4);
+        const midSky = new THREE.Color(isWet ? 0x475569 : 0x67a3d9);
+        const zenith = new THREE.Color(isWet ? 0x2b3646 : 0x24569b);
+        const sunGlow = new THREE.Color(isWet ? 0x64748b : 0xfef3c7);
+        const sunDir = new THREE.Vector3(0.55, 0.72, 0.36).normalize();
+        const tmp = new THREE.Color();
+        const dir = new THREE.Vector3();
+
+        for (let i = 0; i < pos.count; i++) {
+          dir.set(pos.getX(i), pos.getY(i), pos.getZ(i)).normalize();
+          const h = THREE.MathUtils.clamp(dir.y, 0, 1);
+          if (h < 0.28) {
+            tmp.copy(horizon).lerp(midSky, h / 0.28);
+          } else {
+            tmp.copy(midSky).lerp(zenith, (h - 0.28) / 0.72);
+          }
+          const sunDot = Math.max(0, dir.dot(sunDir));
+          if (!isWet && sunDot > 0.75) {
+            tmp.lerp(sunGlow, Math.pow((sunDot - 0.75) / 0.25, 2.0) * 0.42);
+          }
+          col.setXYZ(i, tmp.r, tmp.g, tmp.b);
+        }
+        col.needsUpdate = true;
       }
 
       function initRainSystem() {
@@ -5093,8 +5143,13 @@
         const isWet = weatherMode === 'wet';
         if (scene) {
           scene.background.setHex(isWet ? 0x475569 : 0x88b4dc);
-          if (scene.fog) scene.fog.color.setHex(isWet ? 0x526275 : 0x9fc2e0);
+          if (scene.fog) {
+            scene.fog.color.setHex(isWet ? 0x5c6d80 : 0x9ec2e2);
+            scene.fog.near = isWet ? 200 : (tvLiteActive ? 260 : 420);
+            scene.fog.far = isWet ? 2100 : (tvLiteActive ? 2400 : 3550);
+          }
         }
+        updateSkyDomeColors(isWet);
         if (hemiLightRef) hemiLightRef.intensity = isWet ? 0.62 : 0.86;
         if (sunLightRef) sunLightRef.intensity = isWet ? 0.50 : 1.12;
         if (roadLambertMatRef) {
@@ -5167,12 +5222,13 @@
         }
         if (camera) {
           camera.aspect = winW / winH;
-          camera.far = tvLiteActive ? 550 : (tvMode === 'auto' ? 950 : 1400);
+          camera.far = tvLiteActive ? 2600 : (tvMode === 'auto' ? 3800 : 4800);
           camera.updateProjectionMatrix();
         }
         if (scene && scene.fog) {
-          scene.fog.near = tvLiteActive ? 140 : 240;
-          scene.fog.far = tvLiteActive ? 520 : (tvMode === 'auto' ? 900 : 1250);
+          const isWet = weatherMode === 'wet';
+          scene.fog.near = isWet ? 200 : (tvLiteActive ? 260 : 420);
+          scene.fog.far = isWet ? 2100 : (tvLiteActive ? 2400 : 3550);
         }
         if (dom.hudDpr) {
           dom.hudDpr.textContent = `${bufW}×${bufH}`;
@@ -5616,13 +5672,13 @@
       }
 
       function buildTrackAndTerrainMeshes() {
-        const pad = 420;
+        const pad = 480;
         const width = (trackBounds.maxX - trackBounds.minX) + pad * 2;
         const depth = (trackBounds.maxZ - trackBounds.minZ) + pad * 2;
         const cx = (trackBounds.minX + trackBounds.maxX) * 0.5;
         const cz = (trackBounds.minZ + trackBounds.maxZ) * 0.5;
 
-        const terrainGeo = new THREE.PlaneGeometry(width, depth, 96, 96);
+        const terrainGeo = new THREE.PlaneGeometry(width, depth, 76, 76);
         terrainGeo.rotateX(-Math.PI / 2);
         const tPos = terrainGeo.attributes.position;
         for (let i = 0; i < tPos.count; i++) {
@@ -5640,6 +5696,70 @@
         terrainMesh.updateMatrix();
         registerTvMaterial(terrainMesh, terrainMesh.material, new THREE.MeshBasicMaterial({ map: grassTex }));
         scene.add(terrainMesh);
+
+        // 360-Degree Distant Ardennes Mountain Range (1 static mesh = 1 draw call, majestic horizon vista)
+        const angSegs = 72;
+        const radSegs = 9;
+        const halfSpanX = (trackBounds.maxX - trackBounds.minX) * 0.5;
+        const halfSpanZ = (trackBounds.maxZ - trackBounds.minZ) * 0.5;
+        const innerR = Math.max(halfSpanX, halfSpanZ) + 180;
+        const outerR = innerR + 2400;
+        const mPositions = [];
+        const mColors = [];
+        const mIndices = [];
+        const cFoot = new THREE.Color(0x285430);
+        const cMid = new THREE.Color(0x1b3c25);
+        const cRidge = new THREE.Color(0x3a5266);
+        const cPeak = new THREE.Color(0x637991);
+        const mCol = new THREE.Color();
+
+        for (let r = 0; r <= radSegs; r++) {
+          const rt = r / radSegs;
+          const radius = THREE.MathUtils.lerp(innerR, outerR, Math.pow(rt, 1.15));
+          for (let a = 0; a <= angSegs; a++) {
+            const ang = (a / angSegs) * Math.PI * 2;
+            const wx = cx + Math.cos(ang) * radius;
+            const wz = cz + Math.sin(ang) * radius;
+            const ridgeWave =
+              Math.sin(ang * 3.0 + 0.6) * 0.42 +
+              Math.cos(ang * 7.0 - 1.1) * 0.30 +
+              Math.sin(ang * 13.0 + rt * 4.2) * 0.28;
+            const elevation = rt === 0
+              ? (sampleTerrainHeight(wx, wz) - 5)
+              : (16 + Math.pow(rt, 1.25) * (175 + ridgeWave * 115));
+            mPositions.push(wx, elevation, wz);
+
+            if (rt < 0.28) {
+              mCol.copy(cFoot).lerp(cMid, rt / 0.28);
+            } else if (rt < 0.70) {
+              mCol.copy(cMid).lerp(cRidge, (rt - 0.28) / 0.42);
+            } else {
+              mCol.copy(cRidge).lerp(cPeak, (rt - 0.70) / 0.30);
+            }
+            mColors.push(mCol.r, mCol.g, mCol.b);
+          }
+        }
+        const stride = angSegs + 1;
+        for (let r = 0; r < radSegs; r++) {
+          for (let a = 0; a < angSegs; a++) {
+            const i0 = r * stride + a;
+            const i1 = i0 + 1;
+            const i2 = (r + 1) * stride + a;
+            const i3 = i2 + 1;
+            mIndices.push(i0, i1, i2, i1, i3, i2);
+          }
+        }
+        const mtnGeo = new THREE.BufferGeometry();
+        mtnGeo.setAttribute('position', new THREE.Float32BufferAttribute(mPositions, 3));
+        mtnGeo.setAttribute('color', new THREE.Float32BufferAttribute(mColors, 3));
+        mtnGeo.setIndex(mIndices);
+        mtnGeo.computeVertexNormals();
+        const mtnMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+        const mtnMesh = new THREE.Mesh(mtnGeo, mtnMat);
+        mtnMesh.matrixAutoUpdate = false;
+        mtnMesh.updateMatrix();
+        registerTvMaterial(mtnMesh, mtnMat, new THREE.MeshBasicMaterial({ vertexColors: true }));
+        scene.add(mtnMesh);
 
         const roadGeo = buildRibbonGeometry(f => -f.halfWLeft, f => f.halfWRight, 0.12, null, 1);
         const asphaltTex = createAsphaltTexture();
@@ -6041,6 +6161,11 @@
 
       function updatePitCrewAnimation(dt) {
         if (!pitCrewRefs || !playerCar) return;
+        const fCurr = trackFrames[playerCar.trackIdx];
+        const nearPit = !fCurr || startPhase !== 'racing' || (playerCar.pitPhase && playerCar.pitPhase !== 'none') || fCurr.u >= 0.91 || fCurr.u <= 0.055;
+        if (pitCrewRefs.group) pitCrewRefs.group.visible = !!nearPit;
+        if (!nearPit) return;
+
         const phase = playerCar.pitPhase || 'none';
         const lift = playerCar.pitLiftY || 0;
         const t = performance.now() * 0.001;
@@ -6164,36 +6289,51 @@
           scene.add(bInst);
         });
 
+        // Upgraded Multi-Tier F1 Covered Grandstands (Cantilevered canopy, dual crowd decks, steel pylons & trim)
         const standShellGeo = mergeColoredGeometries([
-          { geo: new THREE.BoxGeometry(58, 12, 14), color: 0x334155, matrix: new THREE.Matrix4().makeTranslation(0, 6, 0) },
-          { geo: new THREE.BoxGeometry(60, 0.9, 17), color: 0xe2e8f0, matrix: new THREE.Matrix4().makeTranslation(0, 14.2, 2.2) },
-          { geo: new THREE.BoxGeometry(60, 1.2, 0.6), color: 0xdc2626, matrix: new THREE.Matrix4().makeTranslation(0, 14.1, 10.6) },
-          { geo: new THREE.BoxGeometry(0.8, 14, 0.8), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(-28, 7, -6.5) },
-          { geo: new THREE.BoxGeometry(0.8, 14, 0.8), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(28, 7, -6.5) }
+          { geo: new THREE.BoxGeometry(64, 13.5, 16), color: 0x334155, matrix: new THREE.Matrix4().makeTranslation(0, 6.75, 0) },
+          { geo: new THREE.BoxGeometry(64, 3.2, 6), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0, 1.6, 8.8) },
+          { geo: new THREE.BoxGeometry(66, 0.95, 20), color: 0xf1f5f9, matrix: new THREE.Matrix4().makeTranslation(0, 16.2, 2.5) },
+          { geo: new THREE.BoxGeometry(66, 1.25, 0.7), color: 0xdc2626, matrix: new THREE.Matrix4().makeTranslation(0, 16.0, 12.6) },
+          { geo: new THREE.BoxGeometry(66, 0.45, 0.75), color: 0xfacc15, matrix: new THREE.Matrix4().makeTranslation(0, 15.2, 12.6) },
+          { geo: new THREE.BoxGeometry(1.1, 16.2, 1.1), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(-31, 8.1, -7.2) },
+          { geo: new THREE.BoxGeometry(1.1, 16.2, 1.1), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(0, 8.1, -7.2) },
+          { geo: new THREE.BoxGeometry(1.1, 16.2, 1.1), color: 0x94a3b8, matrix: new THREE.Matrix4().makeTranslation(31, 8.1, -7.2) }
         ]);
-        const crowdFaceGeo = new THREE.PlaneGeometry(56, 10.2);
-        crowdFaceGeo.rotateX(-0.42);
-        crowdFaceGeo.translate(0, 6.4, 7.6);
+        const crowdFaceGeo = new THREE.PlaneGeometry(61, 12.4);
+        crowdFaceGeo.rotateX(-0.44);
+        crowdFaceGeo.translate(0, 7.6, 8.6);
 
         const rawStandSpecs = [
-          { u: 0.005, side: -1, dist: 24 },
-          { u: 0.028, side: -1, dist: 26 },
-          { u: 0.070, side: -1, dist: 28 },
-          { u: 0.130, side: 1,  dist: 28 },
-          { u: 0.160, side: -1, dist: 26 },
-          { u: 0.220, side: -1, dist: 24 },
-          { u: 0.312, side: -1, dist: 28 },
-          { u: 0.400, side: -1, dist: 30 },
-          { u: 0.520, side: 1,  dist: 30 },
-          { u: 0.675, side: -1, dist: 28 },
-          { u: 0.835, side: 1,  dist: 28 },
-          { u: 0.905, side: -1, dist: 28 },
-          { u: 0.985, side: -1, dist: 24 }
+          // Main Straight & La Source Stadium Bowl
+          { u: 0.968, side: -1, dist: 25 },
+          { u: 0.985, side: -1, dist: 25 },
+          { u: 0.005, side: -1, dist: 25 },
+          { u: 0.024, side: -1, dist: 27 },
+          { u: 0.036, side: -1, dist: 29 },
+          // Eau Rouge / Raidillon Gold-3 Amphitheater
+          { u: 0.068, side: -1, dist: 31 },
+          { u: 0.088, side: -1, dist: 33 },
+          { u: 0.128, side: 1,  dist: 29 },
+          { u: 0.160, side: -1, dist: 27 },
+          // Kemmel, Les Combes & Bruxelles
+          { u: 0.220, side: -1, dist: 26 },
+          { u: 0.308, side: -1, dist: 30 },
+          { u: 0.340, side: 1,  dist: 30 },
+          { u: 0.402, side: -1, dist: 31 },
+          // Pouhon Double-Apex Hillside Bowl
+          { u: 0.515, side: 1,  dist: 31 },
+          { u: 0.548, side: 1,  dist: 32 },
+          // Fagnes / Stavelot / Blanchimont / Bus Stop Stadium
+          { u: 0.675, side: -1, dist: 29 },
+          { u: 0.835, side: 1,  dist: 29 },
+          { u: 0.902, side: -1, dist: 29 },
+          { u: 0.938, side: -1, dist: 28 }
         ];
         const standSpecs = rawStandSpecs.filter(st => {
           const f = trackFrames[Math.floor(st.u * TRACK_SAMPLES) % TRACK_SAMPLES];
           const pos = f.pos.clone().addScaledVector(f.right, st.side * st.dist);
-          return isClearOfRoad(pos.x, pos.z, 18.0);
+          return isClearOfRoad(pos.x, pos.z, 19.0);
         });
 
         const standShellInst = new THREE.InstancedMesh(standShellGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), standSpecs.length);
@@ -6215,6 +6355,82 @@
         standCrowdInst.instanceMatrix.needsUpdate = true;
         scene.add(standShellInst);
         scene.add(standCrowdInst);
+
+        // Iconic Francorchamps / Eau Rouge Red-Roof Ardennes Chalets (1 InstancedMesh = 1 draw call)
+        const chaletRoofLeft = new THREE.BoxGeometry(10.6, 0.55, 19.6);
+        chaletRoofLeft.rotateZ(0.46);
+        chaletRoofLeft.translate(-3.9, 10.6, 0);
+        const chaletRoofRight = new THREE.BoxGeometry(10.6, 0.55, 19.6);
+        chaletRoofRight.rotateZ(-0.46);
+        chaletRoofRight.translate(3.9, 10.6, 0);
+        const chaletGeo = mergeColoredGeometries([
+          { geo: new THREE.BoxGeometry(15.2, 2.4, 18.0), color: 0x475569, matrix: new THREE.Matrix4().makeTranslation(0, 1.2, 0) },
+          { geo: new THREE.BoxGeometry(14.8, 6.8, 17.6), color: 0xf1ede4, matrix: new THREE.Matrix4().makeTranslation(0, 5.8, 0) },
+          { geo: new THREE.BoxGeometry(15.1, 0.45, 18.0), color: 0x3f2a1d, matrix: new THREE.Matrix4().makeTranslation(0, 5.6, 0) },
+          { geo: chaletRoofLeft, color: 0xb91c1c, matrix: new THREE.Matrix4() },
+          { geo: chaletRoofRight, color: 0x991b1b, matrix: new THREE.Matrix4() },
+          { geo: new THREE.BoxGeometry(1.6, 3.2, 1.6), color: 0x64748b, matrix: new THREE.Matrix4().makeTranslation(3.2, 12.2, -4.5) }
+        ]);
+        const chaletSpecs = [
+          { u: 0.078, side: 1,  dist: 42 },
+          { u: 0.108, side: -1, dist: 46 },
+          { u: 0.015, side: 1,  dist: 48 }
+        ].filter(ch => {
+          const f = trackFrames[Math.floor(ch.u * TRACK_SAMPLES) % TRACK_SAMPLES];
+          const p = f.pos.clone().addScaledVector(f.right, ch.side * ch.dist);
+          return isClearOfRoad(p.x, p.z, 26.0);
+        });
+        if (chaletSpecs.length > 0) {
+          const chaletInst = new THREE.InstancedMesh(chaletGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), chaletSpecs.length);
+          chaletSpecs.forEach((ch, idx) => {
+            const f = trackFrames[Math.floor(ch.u * TRACK_SAMPLES) % TRACK_SAMPLES];
+            const pos = f.pos.clone().addScaledVector(f.right, ch.side * ch.dist);
+            pos.y = sampleTerrainHeight(pos.x, pos.z) - 0.5;
+            dummy.position.copy(pos);
+            const lookTarget = pos.clone().addScaledVector(f.right, -ch.side * 20);
+            lookTarget.y = pos.y;
+            dummy.lookAt(lookTarget);
+            dummy.updateMatrix();
+            chaletInst.setMatrixAt(idx, dummy.matrix);
+          });
+          chaletInst.instanceMatrix.needsUpdate = true;
+          scene.add(chaletInst);
+        }
+
+        // Giant Trackside F1 Timing & Fan Jumbotron Screens (1 InstancedMesh = 1 draw call)
+        const screenGeo = mergeColoredGeometries([
+          { geo: new THREE.BoxGeometry(1.1, 10.5, 1.1), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(-6.5, 5.25, 0) },
+          { geo: new THREE.BoxGeometry(1.1, 10.5, 1.1), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(6.5, 5.25, 0) },
+          { geo: new THREE.BoxGeometry(17.5, 9.2, 0.9), color: 0x090d16, matrix: new THREE.Matrix4().makeTranslation(0, 12.2, 0) },
+          { geo: new THREE.BoxGeometry(16.0, 7.6, 0.25), color: 0x38bdf8, matrix: new THREE.Matrix4().makeTranslation(0, 12.2, 0.48) }
+        ]);
+        const screenSpecs = [
+          { u: 0.025, side: 1, dist: 24 },
+          { u: 0.095, side: -1, dist: 25 },
+          { u: 0.305, side: 1, dist: 25 },
+          { u: 0.530, side: -1, dist: 25 },
+          { u: 0.915, side: 1, dist: 25 }
+        ].filter(sc => {
+          const f = trackFrames[Math.floor(sc.u * TRACK_SAMPLES) % TRACK_SAMPLES];
+          const p = f.pos.clone().addScaledVector(f.right, sc.side * sc.dist);
+          return isClearOfRoad(p.x, p.z, 19.0);
+        });
+        if (screenSpecs.length > 0) {
+          const screenInst = new THREE.InstancedMesh(screenGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), screenSpecs.length);
+          screenSpecs.forEach((sc, idx) => {
+            const f = trackFrames[Math.floor(sc.u * TRACK_SAMPLES) % TRACK_SAMPLES];
+            const pos = f.pos.clone().addScaledVector(f.right, sc.side * sc.dist);
+            pos.y = Math.max(f.pos.y - 0.5, sampleTerrainHeight(pos.x, pos.z));
+            dummy.position.copy(pos);
+            const lookTarget = pos.clone().addScaledVector(f.right, -sc.side * 15).addScaledVector(f.tan, -10);
+            lookTarget.y = pos.y;
+            dummy.lookAt(lookTarget);
+            dummy.updateMatrix();
+            screenInst.setMatrixAt(idx, dummy.matrix);
+          });
+          screenInst.instanceMatrix.needsUpdate = true;
+          scene.add(screenInst);
+        }
 
         // Authentic 10-Bay F1 Paddock Complex, Open Garages, Paddock Club VIP & Race Control Tower
         const bayColors = [0x1e3a8a, 0xf97316, 0xdc2626, 0x1e293b, 0x0ea5e9, 0x047857, 0x1d4ed8, 0xec4899, 0x64748b, 0x16a34a];
@@ -6338,28 +6554,36 @@
         sponsorInst.updateMatrix();
         scene.add(sponsorInst);
 
+        // Dense Ardennes Spruce & Broadleaf Woodlands (2 InstancedMesh draw calls for 60 FPS!)
         const pineGeo = mergeColoredGeometries([
-          { geo: new THREE.CylinderGeometry(0.32, 0.48, 3.6, 5), color: 0x5c3a21, matrix: new THREE.Matrix4().makeTranslation(0, 1.8, 0) },
-          { geo: new THREE.ConeGeometry(2.8, 6.5, 6), color: 0x1a472a, matrix: new THREE.Matrix4().makeTranslation(0, 6.2, 0) },
-          { geo: new THREE.ConeGeometry(2.1, 5.2, 6), color: 0x225c36, matrix: new THREE.Matrix4().makeTranslation(0, 9.6, 0) }
+          { geo: new THREE.CylinderGeometry(0.32, 0.50, 3.8, 5), color: 0x5c3a21, matrix: new THREE.Matrix4().makeTranslation(0, 1.9, 0) },
+          { geo: new THREE.ConeGeometry(3.2, 7.2, 6), color: 0x163d24, matrix: new THREE.Matrix4().makeTranslation(0, 6.4, 0) },
+          { geo: new THREE.ConeGeometry(2.4, 6.0, 6), color: 0x1e4d2e, matrix: new THREE.Matrix4().makeTranslation(0, 10.2, 0) },
+          { geo: new THREE.ConeGeometry(1.5, 4.4, 6), color: 0x26633b, matrix: new THREE.Matrix4().makeTranslation(0, 13.4, 0) }
+        ]);
+        const oakGeo = mergeColoredGeometries([
+          { geo: new THREE.CylinderGeometry(0.35, 0.55, 3.4, 5), color: 0x5c3a21, matrix: new THREE.Matrix4().makeTranslation(0, 1.7, 0) },
+          { geo: new THREE.DodecahedronGeometry(3.3, 0), color: 0x2a5f32, matrix: new THREE.Matrix4().makeTranslation(0, 5.8, 0) },
+          { geo: new THREE.DodecahedronGeometry(2.4, 0), color: 0x3b7638, matrix: new THREE.Matrix4().makeTranslation(1.2, 6.4, 0.9) }
         ]);
         const treeMatrices = [];
+        const oakMatrices = [];
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-        for (let i = 0; i < 650 && treeMatrices.length < 340; i++) {
+        for (let i = 0; i < 4200 && (treeMatrices.length < 1800 || oakMatrices.length < 520); i++) {
           const f = trackFrames[Math.floor(rand() * TRACK_SAMPLES)];
           const side = rand() > 0.5 ? 1 : -1;
-          const dist = 34 + rand() * 145;
-          const tx = f.pos.x + f.right.x * side * dist + (rand() - 0.5) * 18;
-          const tz = f.pos.z + f.right.z * side * dist + (rand() - 0.5) * 18;
+          const dist = 34 + Math.pow(rand(), 0.78) * 380;
+          const tx = f.pos.x + f.right.x * side * dist + (rand() - 0.5) * 26;
+          const tz = f.pos.z + f.right.z * side * dist + (rand() - 0.5) * 26;
 
           let tooClose = false;
           for (let k = 0; k < TRACK_SAMPLES; k += 8) {
             const p = trackFrames[k].pos;
             const dx = tx - p.x;
             const dz = tz - p.z;
-            if (dx * dx + dz * dz < 30 * 30) {
+            if (dx * dx + dz * dz < 33 * 33) {
               tooClose = true;
               break;
             }
@@ -6367,12 +6591,16 @@
           if (tooClose) continue;
 
           const ty = sampleTerrainHeight(tx, tz);
-          const sc = 0.8 + rand() * 0.95;
-          dummy.position.set(tx, ty - 0.3, tz);
+          const sc = 0.85 + rand() * 1.25;
+          dummy.position.set(tx, ty - 0.35, tz);
           dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-          dummy.scale.set(sc, sc * (0.9 + rand() * 0.35), sc);
+          dummy.scale.set(sc, sc * (0.9 + rand() * 0.4), sc);
           dummy.updateMatrix();
-          treeMatrices.push(dummy.matrix.clone());
+          if (rand() < 0.24 && oakMatrices.length < 520) {
+            oakMatrices.push(dummy.matrix.clone());
+          } else if (treeMatrices.length < 1800) {
+            treeMatrices.push(dummy.matrix.clone());
+          }
         }
 
         const treeInst = new THREE.InstancedMesh(pineGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), treeMatrices.length);
@@ -6382,6 +6610,16 @@
         treeInst.updateMatrix();
         registerTvMaterial(treeInst, treeInst.material, new THREE.MeshBasicMaterial({ vertexColors: true }));
         scene.add(treeInst);
+
+        if (oakMatrices.length > 0) {
+          const oakInst = new THREE.InstancedMesh(oakGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), oakMatrices.length);
+          oakMatrices.forEach((m, idx) => oakInst.setMatrixAt(idx, m));
+          oakInst.instanceMatrix.needsUpdate = true;
+          oakInst.matrixAutoUpdate = false;
+          oakInst.updateMatrix();
+          registerTvMaterial(oakInst, oakInst.material, new THREE.MeshBasicMaterial({ vertexColors: true }));
+          scene.add(oakInst);
+        }
       }
 
       // =======================================================================
@@ -6574,8 +6812,8 @@
         addQuad([0.69, 0.35, 0.52],  [0.78, 0.36, -0.05],  [0.75, 0.59, -0.05], [0.66, 0.58, 0.52],  0.50, 0.52, 0.96, 0.98, 0.97, 0.14, 0.16);
         addQuad([-0.785, 0.36, -0.58], [-0.78, 0.36, -0.05], [-0.75, 0.59, -0.05], [-0.76, 0.59, -0.58], 0.04, 0.52, 0.50, 0.98, -0.99, 0.12, 0.0);
         addQuad([-0.78, 0.36, -0.05],  [-0.69, 0.35, 0.52],  [-0.66, 0.58, 0.52],  [-0.75, 0.59, -0.05], 0.50, 0.52, 0.96, 0.98, -0.97, 0.14, 0.16);
-        // Rear wing sponsor panel
-        addQuad([-0.68, 0.86, 2.31], [0.68, 0.86, 2.31], [0.68, 1.04, 2.33], [-0.68, 1.04, 2.33], 0.02, 0.02, 0.48, 0.48, 0, 0.12, 0.99);
+        // Rear lower mainplane subtle edge trim (leaves upper DRS slot open!)
+        addQuad([-0.68, 0.80, 2.27], [0.68, 0.80, 2.27], [0.68, 0.86, 2.30], [-0.68, 0.86, 2.30], 0.02, 0.02, 0.48, 0.18, 0, 0.12, 0.99);
         // Sloped nose cone number & driver tag
         addQuad([-0.18, 0.51, -1.04], [0.18, 0.51, -1.04], [0.12, 0.40, -1.94], [-0.12, 0.40, -1.94], 0.52, 0.02, 0.98, 0.48, 0, 0.98, -0.18);
 
@@ -6724,10 +6962,11 @@
           barPart(-0.14, 0.26, 1.50, -0.82, 0.28, 1.66, 0.028, darkCarbon),
           barPart(0.14, 0.26, 1.50, 0.82, 0.28, 1.66, 0.028, darkCarbon),
 
-          // Rear Beam Wing, Mainplane, Swan-Neck Pylon, Curved Endplates & Rain Light
+          // Rear Beam Wing, Mainplane, Swan-Neck Pylon, DRS Actuator Pod, Curved Endplates & Rain Light
           { geo: rwBeamGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.56, 2.08) },
-          { geo: rwMainGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.86, 2.18) },
-          { geo: new THREE.BoxGeometry(0.04, 0.46, 0.22), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.68, 2.15) },
+          { geo: rwMainGeo, color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.83, 2.15).multiply(new THREE.Matrix4().makeRotationX(-0.18)) },
+          { geo: new THREE.BoxGeometry(0.04, 0.48, 0.22), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.68, 2.14) },
+          { geo: new THREE.CylinderGeometry(0.028, 0.036, 0.20, 8).rotateX(Math.PI * 0.45), color: darkCarbon, matrix: new THREE.Matrix4().makeTranslation(0, 0.94, 2.13) },
           { geo: rwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(-0.75, 0, 0) },
           { geo: rwEndplateGeo, color: primary, matrix: new THREE.Matrix4().makeTranslation(0.75, 0, 0) },
           { geo: new THREE.BoxGeometry(0.09, 0.18, 0.07), color: 0xef4444, matrix: new THREE.Matrix4().makeTranslation(0, 0.32, 2.25) }
@@ -6752,11 +6991,29 @@
 
         root.add(createF1DecalMesh(spec));
 
-        const drsFlap = new THREE.Mesh(
-          buildSweptWingGeo(1.44, 0.22, 0.042, -0.04, 0.0, 10),
-          new THREE.MeshPhongMaterial({ color: accent, shininess: 72, specular: 0x64748b })
+        // Trailing-edge pivoted DRS Upper Flap Assembly (physically flips leading edge upward on open!)
+        const drsFlap = new THREE.Group();
+        drsFlap.position.set(0, 1.045, 2.31);
+        const drsAirfoil = new THREE.Mesh(
+          buildSweptWingGeo(1.44, 0.24, 0.044, -0.03, 0.0, 10),
+          new THREE.MeshPhongMaterial({ color: accent, shininess: 85, specular: 0x94a3b8 })
         );
-        drsFlap.position.set(0, 0.99, 2.21);
+        drsAirfoil.position.set(0, 0, -0.115);
+        drsFlap.add(drsAirfoil);
+        // Trailing-edge gurney strip + metallic central actuator pushrod so flip angle reads crisply
+        const drsGurney = new THREE.Mesh(
+          new THREE.BoxGeometry(1.42, 0.022, 0.018),
+          new THREE.MeshPhongMaterial({ color: primary, shininess: 90 })
+        );
+        drsGurney.position.set(0, 0.008, -0.004);
+        drsFlap.add(drsGurney);
+        const drsLink = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.012, 0.012, 0.13, 6).rotateX(Math.PI * 0.5),
+          new THREE.MeshPhongMaterial({ color: 0xe2e8f0, shininess: 110, specular: 0xffffff })
+        );
+        drsLink.position.set(0, -0.014, -0.10);
+        drsFlap.add(drsLink);
+        drsFlap.rotation.x = -0.56;
         root.add(drsFlap);
 
         const compoundCol = spec.isPlayer ? 0xef4444 : 0xfacc15;
@@ -7813,7 +8070,7 @@
           } else {
             this.drsActive = this.drsReady && thr > 0.6 && this.brakePressure < 0.05 && Math.abs(this.steerInput) < 0.55;
           }
-          this.drsAngle = THREE.MathUtils.lerp(this.drsAngle, this.drsActive ? 0.48 : 0.0, Math.min(1, dt * 14));
+          this.drsAngle = THREE.MathUtils.lerp(this.drsAngle, this.drsActive ? 0.80 : 0.0, Math.min(1, dt * 15));
 
           const overtakeDeploy = (ersReq || (this.isPlayer && this.ersMode === 'OVT')) && thr > 0.35 && this.ersCharge > 0.02;
           const balancedAssist = !overtakeDeploy && this.isPlayer && this.ersMode === 'BAL' && thr > 0.85 && this.gear >= 4 && this.ersCharge > 0.20;
@@ -7840,10 +8097,11 @@
           const gRatio = this.gear > 0 ? GEAR_RATIOS[this.gear] : 3.2;
           const effFinalDrive = FINAL_DRIVE * setupFx.finalDriveMult;
           const wheelRpm = (Math.abs(vFwd) / WHEEL_RADIUS) * gRatio * effFinalDrive * (60 / (2 * Math.PI));
-          const connectedTargetRpm = Math.max(IDLE_RPM, wheelRpm + thr * 650);
+          const autoSlipFloor = (this.gear === 1 && vFwd < 15 && thr > 0.18) ? (IDLE_RPM + thr * 4800) : IDLE_RPM;
+          const connectedTargetRpm = Math.max(autoSlipFloor, wheelRpm + thr * 680);
           const freeRevTarget = IDLE_RPM + thr * (REDLINE_RPM - IDLE_RPM - 180) + Math.sin(performance.now() * 0.042) * (thr > 0.8 ? 170 : 65);
           const targetRpm = THREE.MathUtils.lerp(freeRevTarget, connectedTargetRpm, driveCoupling);
-          const rpmLerpRate = (this.clutch > 0.35 && thr < 0.2) ? 4.5 : (this.clutch > 0.35 ? 12.0 : 16.0);
+          const rpmLerpRate = (this.clutch > 0.35 && thr < 0.2) ? 4.5 : (this.clutch > 0.35 ? 12.0 : 18.0);
           this.rpm = THREE.MathUtils.lerp(this.rpm, Math.min(REDLINE_RPM, targetRpm), Math.min(1, dt * rpmLerpRate));
 
           // Standing-start clutch bite evaluation when releasing clutch pedal from standstill / low speed
@@ -7902,8 +8160,8 @@
             else if (thr > 0.1) longAccel = 15.0 * driveCoupling;
             else longAccel = -vFwd * 3.5;
           } else {
-            const rpmEff = 0.72 + 0.28 * Math.sin(THREE.MathUtils.clamp((this.rpm - 3500) / 9000, 0, 1) * Math.PI);
-            const bogFactor = (vFwd < 12 && this.rpm < 6800 && this.clutch < 0.25) ? THREE.MathUtils.clamp((this.rpm - 3200) / 3600, 0.38, 1.0) : 1.0;
+            const rpmEff = 0.78 + 0.22 * Math.sin(THREE.MathUtils.clamp((this.rpm - 3500) / 9000, 0, 1) * Math.PI);
+            const bogFactor = (vFwd < 10 && this.rpm < 5600 && this.clutch < 0.25) ? THREE.MathUtils.clamp((this.rpm - 3000) / 2600, 0.88, 1.0) : 1.0;
             const ersBoost = overtakeDeploy ? 1.24 : (balancedAssist ? 1.06 : 1.0);
             let driveForce = (thr * (6.2 + gRatio * 3.15) * rpmEff * bogFactor * ersBoost * setupFx.gearTorqueMult * setupFx.diffDriveMult * gripMult / massFactor + this.launchImpulseVel) * driveCoupling;
 
@@ -8504,7 +8762,7 @@
           this.visual.flWheel.rotation.x = -this.frontWheelSpin;
           this.visual.frWheel.rotation.x = -this.frontWheelSpin;
           this.visual.rearAxle.rotation.x = -this.wheelSpin;
-          this.visual.drsFlap.rotation.x = -this.drsAngle;
+          this.visual.drsFlap.rotation.x = -0.56 + this.drsAngle;
 
           if (this.isPlayer && steeringWheelPivot) {
             steeringWheelPivot.rotation.z = THREE.MathUtils.clamp(
@@ -8811,27 +9069,33 @@
         const baseFov = isPov ? 62 : (cameraMode === 1 ? 66 : 60);
         const speedBoost = Math.min(isPov ? 4 : 11, (Math.abs(playerCar.speed) / 95) * (isPov ? 4 : 9));
         const targetFov = baseFov + speedBoost + playerCar.slipstream * (isPov ? 1.2 : 3.5) + (playerCar.drsActive ? (isPov ? 1.0 : 2.5) : 0);
-        if (Math.abs(camera.fov - targetFov) > 0.05) {
-          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, Math.min(1, dt * 6));
+        if (Math.abs(camera.fov - targetFov) > 0.12) {
+          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 1 - Math.exp(-6.5 * dt));
           camera.updateProjectionMatrix();
         }
 
         if (cameraMode === 0) {
-          const dist = 6.9 + Math.min(1.6, playerCar.speed * 0.015);
+          const dist = 6.9 + Math.min(1.6, Math.abs(playerCar.speed) * 0.015);
           const height = 2.45 + orbitPitch * 2.2;
           const rotatedFwd = _camRotFwd.copy(fwd).applyAxisAngle(up, orbitYaw);
+          if (camPosSmooth.lengthSq() < 0.01) camPosSmooth.copy(rotatedFwd);
+          if (camLookSmooth.lengthSq() < 0.01) camLookSmooth.copy(fwd);
+          const dirLerp = 1 - Math.exp(-12.5 * dt);
+          const lookLerp = 1 - Math.exp(-16.0 * dt);
+          camPosSmooth.lerp(rotatedFwd, dirLerp).normalize();
+          camLookSmooth.lerp(fwd, lookLerp).normalize();
+
+          // Frame-rate-independent rig anchored to car position so longitudinal chase distance never flickers back & forth
           _camTargetPos.copy(root.position)
-            .addScaledVector(rotatedFwd, -dist)
+            .addScaledVector(camPosSmooth, -dist)
             .addScaledVector(up, height);
           _camTargetLook.copy(root.position)
-            .addScaledVector(fwd, 12.0)
+            .addScaledVector(camLookSmooth, 12.0)
             .addScaledVector(up, 0.85);
 
-          camPosSmooth.lerp(_camTargetPos, Math.min(1, dt * 20));
-          camLookSmooth.lerp(_camTargetLook, Math.min(1, dt * 28));
-          camera.position.copy(camPosSmooth);
+          camera.position.copy(_camTargetPos);
           camera.up.set(0, 1, 0);
-          camera.lookAt(camLookSmooth);
+          camera.lookAt(_camTargetLook);
         } else if (cameraMode === 1) {
           _camTargetPos.copy(root.position)
             .addScaledVector(up, 1.32)
@@ -8870,48 +9134,33 @@
       }
 
       // =======================================================================
-      // 13. WEB AUDIO SYNTHESIZER (POLE-LAP WAV SPECTRAL MODEL + KERBS + SFX)
+      // 13. WEB AUDIO ENGINE (SPA POLE-LAP WAV GRAIN RESYNTH + KERBS + SFX)
       // =======================================================================
       let sharedNoiseBuf = null;
-      let engBodyPeak1 = null;
-      let engBodyPeak2 = null;
-      let engHollowNotch = null;
-      let engNoiseGain = null;
-      let engNoiseFilter = null;
-      let turboFilter = null;
+      let engLoadSrc = null;
+      let engDecelSrc = null;
+      let engLoadGain = null;
+      let engDecelGain = null;
+      const SPA_GRAIN_RATE = 22050;
+      const SPA_LOAD_BASE_RPM = 10713;
+      const SPA_DECEL_BASE_RPM = 11025;
+      const SPA_LOAD_B64 = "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";
+      const SPA_DECEL_B64 = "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";
 
-      // Exact FFT-measured 4-stroke V6 cycle harmonics (fCycle = RPM / 120)
-      // Encodes dominant n=4 (2x crank ~366-398Hz), n=6 (3x ~550-597Hz), n=7 (3.5x ~640-695Hz),
-      // n=9 (4.5x ~818-872Hz), n=15 (7.5x ~1370-1459Hz) & the hollow n=10..14 (950-1300Hz) scoop.
-      const POLE_V6_LOAD_HARMONICS = [
-        0.00, 0.21, 0.20, 0.34, 1.00, 0.21, 0.46, 0.61, 0.12, 0.41,
-        0.08, 0.12, 0.07, 0.05, 0.08, 0.42, 0.08, 0.18, 0.13, 0.08, 0.07
-      ];
-      const POLE_V6_BANK_HARMONICS = [
-        0.00, 0.12, 0.15, 0.40, 0.72, 0.26, 0.42, 0.76, 0.10, 0.52,
-        0.07, 0.14, 0.05, 0.05, 0.08, 0.50, 0.06, 0.20, 0.10, 0.06, 0.05
-      ];
-
-      function buildV6PeriodicWave(ctx, weights, phaseShift) {
-        if (!ctx || typeof ctx.createPeriodicWave !== 'function') return null;
-        const real = new Float32Array(weights.length);
-        const imag = new Float32Array(weights.length);
-        for (let k = 1; k < weights.length; k++) {
-          const ph = k * 0.47 + (k % 3) * 0.39 + phaseShift;
-          real[k] = weights[k] * Math.cos(ph);
-          imag[k] = weights[k] * Math.sin(ph);
+      function decodeMulawGrain(ctx, b64, sampleRate) {
+        const raw = atob(b64);
+        const len = raw.length;
+        const buf = ctx.createBuffer(1, len, sampleRate);
+        const out = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          let u = (~raw.charCodeAt(i)) & 0xff;
+          const sign = (u & 0x80) ? -1 : 1;
+          const exp = (u >> 4) & 0x07;
+          const mant = u & 0x0f;
+          const val = (((mant << 3) + 0x84) << exp) - 0x84;
+          out[i] = sign * (val / 32768);
         }
-        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
-      }
-
-      function createSaturationCurve(drive) {
-        const n = 512;
-        const curve = new Float32Array(n);
-        for (let i = 0; i < n; i++) {
-          const x = (i * 2) / (n - 1) - 1;
-          curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
-        }
-        return curve;
+        return buf;
       }
 
       function initAudio() {
@@ -8921,241 +9170,105 @@
           audioCtx = new AC();
 
           masterCompressor = audioCtx.createDynamicsCompressor();
-          masterCompressor.threshold.value = -10;
-          masterCompressor.knee.value = 12;
-          masterCompressor.ratio.value = 4.8;
+          masterCompressor.threshold.value = -9;
+          masterCompressor.knee.value = 10;
+          masterCompressor.ratio.value = 4.0;
           masterCompressor.attack.value = 0.003;
-          masterCompressor.release.value = 0.095;
+          masterCompressor.release.value = 0.09;
 
           masterAudioGain = audioCtx.createGain();
-          masterAudioGain.gain.value = 0.92;
+          masterAudioGain.gain.value = 0.94;
           masterAudioGain.connect(masterCompressor);
           masterCompressor.connect(audioCtx.destination);
 
-          // Shared 2-second pinkish/brown-tilted noise buffer matching WAV HF roll-off
+          // Shared 2-second pinkish/brown noise buffer for kerbs, wind & gravel
           const len = audioCtx.sampleRate * 2;
           sharedNoiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
           const nData = sharedNoiseBuf.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
+          let b0 = 0, b1 = 0;
           for (let i = 0; i < len; i++) {
             const w = Math.random() * 2 - 1;
-            b0 = 0.92 * b0 + w * 0.08;
-            b1 = 0.72 * b1 + w * 0.28;
-            b2 = 0.38 * b2 + w * 0.62;
-            nData[i] = THREE.MathUtils.clamp((b0 * 0.45 + b1 * 0.35 + b2 * 0.20), -1, 1);
+            b0 = 0.90 * b0 + w * 0.10;
+            b1 = 0.68 * b1 + w * 0.32;
+            nData[i] = THREE.MathUtils.clamp((b0 * 0.55 + b1 * 0.45), -1, 1);
           }
 
-          // --- CHANNEL 1: Pole-Lap WAV V6 Combustion (fCycle PeriodicWave + Stereo Bank + Formants) ---
-          const loadWave = buildV6PeriodicWave(audioCtx, POLE_V6_LOAD_HARMONICS, 0.0);
-          const bankWave = buildV6PeriodicWave(audioCtx, POLE_V6_BANK_HARMONICS, 0.85);
+          // --- CHANNEL 1: Real Spa Pole-Lap WAV On-Load & Coast Grains (Light & 100% Authentic) ---
+          const loadBuf = decodeMulawGrain(audioCtx, SPA_LOAD_B64, SPA_GRAIN_RATE);
+          const decelBuf = decodeMulawGrain(audioCtx, SPA_DECEL_B64, SPA_GRAIN_RATE);
 
-          engOscSub = audioCtx.createOscillator();
-          engOscFund = audioCtx.createOscillator();
-          engOscBank = audioCtx.createOscillator();
-          engOscOct = audioCtx.createOscillator();
-          engOscSub.type = 'triangle';
-          if (loadWave && typeof engOscFund.setPeriodicWave === 'function') {
-            engOscFund.setPeriodicWave(loadWave);
-          } else {
-            engOscFund.type = 'sawtooth';
-          }
-          if (bankWave && typeof engOscBank.setPeriodicWave === 'function') {
-            engOscBank.setPeriodicWave(bankWave);
-          } else {
-            engOscBank.type = 'sawtooth';
-          }
-          engOscOct.type = 'sawtooth';
-          engOscBank.detune.value = 5.5;
+          engLoadSrc = audioCtx.createBufferSource();
+          engLoadSrc.buffer = loadBuf;
+          engLoadSrc.loop = true;
+          engLoadGain = audioCtx.createGain();
+          engLoadGain.gain.value = 0.72;
 
-          const subMix = audioCtx.createGain(); subMix.gain.value = 0.16;
-          const fundMix = audioCtx.createGain(); fundMix.gain.value = 0.72;
-          const bankMix = audioCtx.createGain(); bankMix.gain.value = 0.54;
-          const octMix = audioCtx.createGain(); octMix.gain.value = 0.11;
-
-          const fundPan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : audioCtx.createGain();
-          if (fundPan.pan) fundPan.pan.value = -0.14;
-          const bankPan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : audioCtx.createGain();
-          if (bankPan.pan) bankPan.pan.value = 0.18;
-
-          const engPreBus = audioCtx.createGain();
-          engPreBus.gain.value = 0.88;
-          engOscSub.connect(subMix); subMix.connect(engPreBus);
-          engOscFund.connect(fundMix); fundMix.connect(fundPan); fundPan.connect(engPreBus);
-          engOscBank.connect(bankMix); bankMix.connect(bankPan); bankPan.connect(engPreBus);
-          engOscOct.connect(octMix); octMix.connect(engPreBus);
-
-          // Gentle warm tube/exhaust compression (preserves harmonic notch without fuzzing HF)
-          const engShaper = audioCtx.createWaveShaper();
-          engShaper.curve = createSaturationCurve(1.42);
-          engShaper.oversample = '2x';
-          engPreBus.connect(engShaper);
-
-          // Acoustic body shaping matching WAV bands (260-500 & 500-900 dominant, 900-1300 hollow)
-          engBodyPeak1 = audioCtx.createBiquadFilter();
-          engBodyPeak1.type = 'peaking';
-          engBodyPeak1.frequency.value = 375;
-          engBodyPeak1.Q.value = 1.35;
-          engBodyPeak1.gain.value = 4.4;
-
-          engBodyPeak2 = audioCtx.createBiquadFilter();
-          engBodyPeak2.type = 'peaking';
-          engBodyPeak2.frequency.value = 685;
-          engBodyPeak2.Q.value = 1.45;
-          engBodyPeak2.gain.value = 3.4;
-
-          engHollowNotch = audioCtx.createBiquadFilter();
-          engHollowNotch.type = 'peaking';
-          engHollowNotch.frequency.value = 1080;
-          engHollowNotch.Q.value = 1.6;
-          engHollowNotch.gain.value = -5.5;
+          engDecelSrc = audioCtx.createBufferSource();
+          engDecelSrc.buffer = decelBuf;
+          engDecelSrc.loop = true;
+          engDecelGain = audioCtx.createGain();
+          engDecelGain.gain.value = 0.12;
 
           engLowpass = audioCtx.createBiquadFilter();
           engLowpass.type = 'lowpass';
-          engLowpass.frequency.value = 1950;
-          engLowpass.Q.value = 0.85;
+          engLowpass.frequency.value = 3400;
+          engLowpass.Q.value = 0.72;
           engineFilter = engLowpass;
-
-          // Parallel 1400 Hz V6 airbox/trumpet nasal resonance peak (n=15)
-          engFormantFilter = audioCtx.createBiquadFilter();
-          engFormantFilter.type = 'bandpass';
-          engFormantFilter.frequency.value = 1410;
-          engFormantFilter.Q.value = 3.2;
-          const formantGain = audioCtx.createGain();
-          formantGain.gain.value = 0.28;
-
-          // Subtle exhaust gas rasp bed synchronized with combustion load
-          const engGasNoise = audioCtx.createBufferSource();
-          engGasNoise.buffer = sharedNoiseBuf;
-          engGasNoise.loop = true;
-          engNoiseFilter = audioCtx.createBiquadFilter();
-          engNoiseFilter.type = 'bandpass';
-          engNoiseFilter.frequency.value = 720;
-          engNoiseFilter.Q.value = 0.95;
-          engNoiseGain = audioCtx.createGain();
-          engNoiseGain.gain.value = 0.0001;
-          engGasNoise.connect(engNoiseFilter);
-          engNoiseFilter.connect(engNoiseGain);
-          engNoiseGain.connect(masterAudioGain);
-          engGasNoise.start();
 
           engineGain = audioCtx.createGain();
           engineGain.gain.value = 0.0001;
 
-          engShaper.connect(engBodyPeak1);
-          engBodyPeak1.connect(engBodyPeak2);
-          engBodyPeak2.connect(engHollowNotch);
-          engHollowNotch.connect(engLowpass);
+          engLoadSrc.connect(engLoadGain); engLoadGain.connect(engLowpass);
+          engDecelSrc.connect(engDecelGain); engDecelGain.connect(engLowpass);
           engLowpass.connect(engineGain);
-
-          engShaper.connect(engFormantFilter);
-          engFormantFilter.connect(formantGain);
-          formantGain.connect(engineGain);
           engineGain.connect(masterAudioGain);
 
-          engOscSub.start();
-          engOscFund.start();
-          engOscBank.start();
-          engOscOct.start();
+          engLoadSrc.start();
+          engDecelSrc.start();
 
-          // --- CHANNEL 2: Turbocharger Compressor Spool (1750 -> 3720 Hz) + Blow-Off ---
-          turboOsc1 = audioCtx.createOscillator();
-          turboOsc2 = audioCtx.createOscillator();
-          turboOsc1.type = 'sine';
-          turboOsc2.type = 'sine';
-          turboOsc2.detune.value = 6;
+          // --- CHANNEL 2: Subtle Top-Speed Straight-Cut MGU-K Polish + Lift Blow-Off ---
+          gearWhineOsc = audioCtx.createOscillator();
+          gearWhineOsc.type = 'sine';
+          gearWhineFilter = audioCtx.createBiquadFilter();
+          gearWhineFilter.type = 'bandpass';
+          gearWhineFilter.frequency.value = 2250;
+          gearWhineFilter.Q.value = 0.9;
+          gearWhineGain = audioCtx.createGain();
+          gearWhineGain.gain.value = 0.0001;
+          gearWhineOsc.connect(gearWhineFilter);
+          gearWhineFilter.connect(gearWhineGain);
+          gearWhineGain.connect(masterAudioGain);
+          gearWhineOsc.start();
 
-          const t2Mix = audioCtx.createGain();
-          t2Mix.gain.value = 0.45;
-          turboFilter = audioCtx.createBiquadFilter();
-          turboFilter.type = 'bandpass';
-          turboFilter.frequency.value = 2600;
-          turboFilter.Q.value = 0.95;
-
-          turboGain = audioCtx.createGain();
-          turboGain.gain.value = 0.0001;
-          turboOsc1.connect(turboFilter);
-          turboOsc2.connect(t2Mix); t2Mix.connect(turboFilter);
-          turboFilter.connect(turboGain);
-          turboGain.connect(masterAudioGain);
-          turboOsc1.start();
-          turboOsc2.start();
-
-          // Wastegate / 2026 Turbo Blow-off Flutter
           const wgNoise = audioCtx.createBufferSource();
           wgNoise.buffer = sharedNoiseBuf;
           wgNoise.loop = true;
           wastegateFilter = audioCtx.createBiquadFilter();
           wastegateFilter.type = 'bandpass';
-          wastegateFilter.frequency.value = 2850;
-          wastegateFilter.Q.value = 2.6;
-
-          const wgModGain = audioCtx.createGain();
-          wgModGain.gain.value = 0.55;
-          wastegateLfo = audioCtx.createOscillator();
-          wastegateLfo.type = 'sine';
-          wastegateLfo.frequency.value = 42;
-          const wgLfoDepth = audioCtx.createGain();
-          wgLfoDepth.gain.value = 0.42;
-          wastegateLfo.connect(wgLfoDepth);
-          wgLfoDepth.connect(wgModGain.gain);
-
+          wastegateFilter.frequency.value = 2600;
+          wastegateFilter.Q.value = 2.4;
           wastegateGain = audioCtx.createGain();
           wastegateGain.gain.value = 0.0001;
           wgNoise.connect(wastegateFilter);
-          wastegateFilter.connect(wgModGain);
-          wgModGain.connect(wastegateGain);
+          wastegateFilter.connect(wastegateGain);
           wastegateGain.connect(masterAudioGain);
           wgNoise.start();
-          wastegateLfo.start();
 
-          // --- CHANNEL 3: Pole-Lap Primary Gearbox/MGU-K Whine (1350 -> 2520 Hz + 2x Overtone) ---
-          gearWhineOsc = audioCtx.createOscillator();
-          mgukOsc = audioCtx.createOscillator();
-          gearWhineOsc.type = 'sine';
-          mgukOsc.type = 'sine';
-
-          const gMix = audioCtx.createGain(); gMix.gain.value = 0.88;
-          const mMix = audioCtx.createGain(); mMix.gain.value = 0.18; // Measured 2x overtone @ -15 dB
-          gearWhineFilter = audioCtx.createBiquadFilter();
-          gearWhineFilter.type = 'bandpass';
-          gearWhineFilter.frequency.value = 2150;
-          gearWhineFilter.Q.value = 0.62;
-
-          gearWhineGain = audioCtx.createGain();
-          gearWhineGain.gain.value = 0.0001;
-          gearWhineOsc.connect(gMix); gMix.connect(gearWhineFilter);
-          mgukOsc.connect(mMix); mMix.connect(gearWhineFilter);
-          gearWhineFilter.connect(gearWhineGain);
-          gearWhineGain.connect(masterAudioGain);
-          gearWhineOsc.start();
-          mgukOsc.start();
-
-          // --- CHANNEL 4: Aerodynamic T-Cam Wind Bed & Soft Edge Whistle ---
+          // --- CHANNEL 3: Soft High-Speed Wind Bed ---
           const aeroNoise = audioCtx.createBufferSource();
           aeroNoise.buffer = sharedNoiseBuf;
           aeroNoise.loop = true;
-
           aeroRushFilter = audioCtx.createBiquadFilter();
           aeroRushFilter.type = 'lowpass';
-          aeroRushFilter.frequency.value = 480;
+          aeroRushFilter.frequency.value = 520;
           aeroRushGain = audioCtx.createGain();
           aeroRushGain.gain.value = 0.0001;
           aeroNoise.connect(aeroRushFilter);
           aeroRushFilter.connect(aeroRushGain);
           aeroRushGain.connect(masterAudioGain);
-
-          aeroWhistleFilter = audioCtx.createBiquadFilter();
-          aeroWhistleFilter.type = 'bandpass';
-          aeroWhistleFilter.frequency.value = 1850;
-          aeroWhistleFilter.Q.value = 3.8;
-          aeroWhistleGain = audioCtx.createGain();
-          aeroWhistleGain.gain.value = 0.0001;
-          aeroNoise.connect(aeroWhistleFilter);
-          aeroWhistleFilter.connect(aeroWhistleGain);
-          aeroWhistleGain.connect(masterAudioGain);
           aeroNoise.start();
 
-          // --- CHANNEL 5: Kerb Rumble Strip Synth (Stereo Panned L/R) ---
+          // --- CHANNEL 4: Kerb Rumble Strip Synth (Stereo Panned L/R) ---
           kerbToneOsc = audioCtx.createOscillator();
           kerbToneOsc.type = 'sawtooth';
           kerbToneOsc.frequency.value = 94;
@@ -9198,7 +9311,7 @@
           kerbNoise.start();
           kerbLfo.start();
 
-          // --- CHANNEL 6: Tire Screech, Gravel/Wet Spray & Floor Plank Scrape ---
+          // --- CHANNEL 5: Tire Screech, Gravel/Wet Spray & Floor Plank Scrape ---
           const surfNoise = audioCtx.createBufferSource();
           surfNoise.buffer = sharedNoiseBuf;
           surfNoise.loop = true;
@@ -9259,41 +9372,10 @@
       function playShiftSound(isUpshift, boostLevel = 0.5) {
         if (!audioCtx || audioMuted) return;
         try {
-          const now = audioCtx.currentTime;
           if (isUpshift) {
-            upshiftCutTimer = 0.036;
-            // Tight seamless-shift mid-exhaust snap (no artificial low-end thump)
-            if (sharedNoiseBuf) {
-              const src = audioCtx.createBufferSource();
-              src.buffer = sharedNoiseBuf;
-              const bp = audioCtx.createBiquadFilter();
-              bp.type = 'bandpass';
-              bp.frequency.setValueAtTime(1180, now);
-              bp.Q.value = 2.2;
-              const ng = audioCtx.createGain();
-              ng.gain.setValueAtTime(0.042 + boostLevel * 0.018, now);
-              ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.034);
-              src.connect(bp); bp.connect(ng); ng.connect(masterAudioGain || audioCtx.destination);
-              src.start(now);
-              src.stop(now + 0.04);
-            }
+            upshiftCutTimer = 0.034;
           } else {
-            // Pole-lap staccato downshift blip (~55-72ms engine rev-match bark + mid pop)
             blipTimer = Math.max(blipTimer, 0.072);
-            const osc = audioCtx.createOscillator();
-            const bp = audioCtx.createBiquadFilter();
-            const g = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(280, now);
-            osc.frequency.exponentialRampToValueAtTime(145, now + 0.056);
-            bp.type = 'bandpass';
-            bp.frequency.setValueAtTime(640, now);
-            bp.Q.value = 1.4;
-            g.gain.setValueAtTime(0.052, now);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.062);
-            osc.connect(bp); bp.connect(g); g.connect(masterAudioGain || audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.07);
           }
         } catch (_) {}
       }
@@ -9306,14 +9388,14 @@
           src.buffer = sharedNoiseBuf;
           const bp = audioCtx.createBiquadFilter();
           bp.type = 'bandpass';
-          bp.frequency.setValueAtTime(620 + Math.random() * 260, now);
-          bp.Q.value = 2.4;
+          bp.frequency.setValueAtTime(520 + Math.random() * 240, now);
+          bp.Q.value = 2.2;
           const g = audioCtx.createGain();
-          g.gain.setValueAtTime(0.044, now);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+          g.gain.setValueAtTime(0.040, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
           src.connect(bp); bp.connect(g); g.connect(masterAudioGain || audioCtx.destination);
           src.start(now);
-          src.stop(now + 0.06);
+          src.stop(now + 0.055);
         } catch (_) {}
       }
 
@@ -9326,7 +9408,7 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(isOpen ? 520 : 840, now);
           osc.frequency.exponentialRampToValueAtTime(isOpen ? 980 : 420, now + 0.065);
-          g.gain.setValueAtTime(0.045, now);
+          g.gain.setValueAtTime(0.040, now);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
           osc.connect(g);
           g.connect(masterAudioGain || audioCtx.destination);
@@ -9377,7 +9459,7 @@
           masterAudioGain.gain.setTargetAtTime(0.0001, now, 0.05);
           return;
         }
-        masterAudioGain.gain.setTargetAtTime(0.92, now, 0.04);
+        masterAudioGain.gain.setTargetAtTime(0.94, now, 0.04);
 
         blipTimer = Math.max(0, blipTimer - dt);
         upshiftCutTimer = Math.max(0, upshiftCutTimer - dt);
@@ -9393,99 +9475,62 @@
         const clutchVal = playerCar.clutch || 0;
         const inHelmet = cameraMode === 2;
 
-        // 1. 4-Stroke Cycle Fundamental fCycle = RPM / 120 (0.5x crank = 91-97Hz at 11-11.6k RPM)
-        // Gives exact pole-lap harmonic series: n=4 (366-398Hz), n=6 (fFire), n=7 (640-695Hz), n=9, n=15
-        const blipPitch = blipTimer > 0 ? 1.19 : 1.0;
-        const fCycle = Math.max(24, (playerCar.rpm / 120.0) * blipPitch);
-        engOscSub.frequency.setTargetAtTime(fCycle * 1.0, now, 0.015);
-        engOscFund.frequency.setTargetAtTime(fCycle, now, 0.014);
-        engOscBank.frequency.setTargetAtTime(fCycle, now, 0.014);
-        engOscOct.frequency.setTargetAtTime(fCycle * 3.0, now, 0.015);
+        // 1. Pitch-Tracked Spa Pole-Lap WAV Engine Grains (On-Load & Braking/Decel)
+        const blipPitch = blipTimer > 0 ? 1.18 : 1.0;
+        const effRpm = Math.max(3000, playerCar.rpm * blipPitch);
+        const loadRate = THREE.MathUtils.clamp(effRpm / SPA_LOAD_BASE_RPM, 0.28, 1.42);
+        const decelRate = THREE.MathUtils.clamp(effRpm / SPA_DECEL_BASE_RPM, 0.28, 1.42);
+        if (engLoadSrc && engLoadSrc.playbackRate) engLoadSrc.playbackRate.setTargetAtTime(loadRate, now, 0.016);
+        if (engDecelSrc && engDecelSrc.playbackRate) engDecelSrc.playbackRate.setTargetAtTime(decelRate, now, 0.016);
 
-        const lpCutoff = inHelmet
-          ? (1050 + rpmNorm * 620 + thr * 380)
-          : (1450 + rpmNorm * 850 + thr * 680);
-        engLowpass.frequency.setTargetAtTime(lpCutoff, now, 0.032);
-        engFormantFilter.frequency.setTargetAtTime(1280 + rpmNorm * 240, now, 0.035);
-        if (engBodyPeak1) engBodyPeak1.frequency.setTargetAtTime(340 + rpmNorm * 58, now, 0.04);
-        if (engBodyPeak2) engBodyPeak2.frequency.setTargetAtTime(605 + rpmNorm * 125, now, 0.04);
+        const loadBlend = THREE.MathUtils.clamp(thr * 1.15 + (blipTimer > 0 ? 0.85 : 0) + (absSpd < 6 ? 0.35 : 0), 0.12, 1.0);
+        if (engLoadGain) engLoadGain.gain.setTargetAtTime(loadBlend, now, 0.025);
+        if (engDecelGain) engDecelGain.gain.setTargetAtTime(Math.max(0.08, 1.0 - loadBlend * 0.88), now, 0.025);
 
-        // Seamless-shift brief ignition dip & rev-limiter stutter
+        const lpHz = inHelmet ? (1950 + rpmNorm * 1650 + thr * 1100) : (2600 + rpmNorm * 2600 + thr * 1600);
+        engLowpass.frequency.setTargetAtTime(lpHz, now, 0.03);
+
         let combChop = 1.0;
         if (upshiftCutTimer > 0) {
-          combChop = 0.28;
+          combChop = 0.24;
         } else if (playerCar.rpm > 12160 && thr > 0.4) {
-          combChop = Math.sin(now * 28.0 * Math.PI * 2) > 0 ? 1.0 : 0.32;
+          combChop = Math.sin(now * 28.0 * Math.PI * 2) > 0 ? 1.0 : 0.30;
         }
-        const blipBoost = blipTimer > 0 ? 0.055 : 0;
-        const engLoad = (0.046 + thr * 0.088 + blipBoost + (playerCar.ersActive ? 0.016 : 0))
+        const blipAmp = blipTimer > 0 ? 0.11 : 0;
+        const engLevel = (0.28 + thr * 0.36 + rpmNorm * 0.14 + blipAmp + (playerCar.ersActive ? 0.04 : 0))
           * combChop * (inHelmet ? 1.05 : 1.0);
-        engineGain.gain.setTargetAtTime(Math.max(0.0001, engLoad), now, 0.020);
+        engineGain.gain.setTargetAtTime(Math.max(0.0001, engLevel), now, 0.02);
 
-        if (engNoiseGain && engNoiseFilter) {
-          engNoiseFilter.frequency.setTargetAtTime(520 + rpmNorm * 520 + thr * 340, now, 0.035);
-          const gasAmt = (0.012 + thr * 0.026 + blipBoost * 0.45) * (inHelmet ? 0.85 : 1.0);
-          engNoiseGain.gain.setTargetAtTime(Math.max(0.0001, gasAmt), now, 0.025);
-        }
-
-        // Off-throttle overrun crackle
-        if (thr < 0.08 && playerCar.rpm > 7600 && absSpd > 20 && overrunPopCooldown <= 0 && Math.random() < dt * 4.2) {
-          overrunPopCooldown = 0.12 + Math.random() * 0.16;
+        if (thr < 0.08 && playerCar.rpm > 7600 && absSpd > 20 && overrunPopCooldown <= 0 && Math.random() < dt * 3.8) {
+          overrunPopCooldown = 0.13 + Math.random() * 0.18;
           playOverrunPop();
         }
 
-        // 2. Turbocharger Spool (1750 -> 3720 Hz cleanly nested above gear whine) & Blow-off
-        const targetSpool = THREE.MathUtils.clamp(
-          thr * (0.30 + 0.70 * rpmNorm) + Math.max(0, rpmNorm - 0.65) * 0.50 + speedRatio * 0.30,
-          0, 1.15
-        );
-        const spoolRate = targetSpool > turboSpool ? 7.5 : 2.5;
-        turboSpool = THREE.MathUtils.lerp(turboSpool, targetSpool, Math.min(1, dt * spoolRate));
+        // 2. Subtle High-Speed MGU-K Top-End Polish + Lift Blow-Off (never overpowers WAV grain)
+        const targetSpool = THREE.MathUtils.clamp(thr * (0.3 + 0.7 * rpmNorm) + speedRatio * 0.25, 0, 1.1);
+        turboSpool = THREE.MathUtils.lerp(turboSpool, targetSpool, Math.min(1, dt * (targetSpool > turboSpool ? 7.0 : 2.5)));
         turboBoost = THREE.MathUtils.lerp(turboBoost, turboSpool * (0.35 + thr * 0.65), Math.min(1, dt * 6.0));
-
-        if (prevAudioThrottle - thr > 0.32 && turboBoost > 0.42) {
-          wastegateTimer = 0.22;
-        }
+        if (prevAudioThrottle - thr > 0.32 && turboBoost > 0.42) wastegateTimer = 0.20;
         prevAudioThrottle = thr;
 
-        const turboFreq = 1750 + turboSpool * 1450 + Math.pow(speedRatio, 1.1) * 520;
-        turboOsc1.frequency.setTargetAtTime(turboFreq, now, 0.028);
-        turboOsc2.frequency.setTargetAtTime(turboFreq * 1.0035, now, 0.028);
-        if (turboFilter) turboFilter.frequency.setTargetAtTime(turboFreq, now, 0.035);
-        const highSpeedWhistleBoost = Math.pow(THREE.MathUtils.clamp((absSpd - 42) / 50, 0, 1.1), 1.3);
-        const turboLevel = (0.002 + turboSpool * 0.011 + highSpeedWhistleBoost * 0.014 + (playerCar.ersActive ? 0.008 : 0))
-          * (inHelmet ? 0.85 : 1.0);
-        turboGain.gain.setTargetAtTime(Math.max(0.0001, turboLevel), now, 0.035);
+        const wgGain = wastegateTimer > 0 ? Math.min(0.028, wastegateTimer * 0.12 * turboBoost) : 0.0001;
+        wastegateGain.gain.setTargetAtTime(wgGain, now, 0.02);
 
-        const wgGain = wastegateTimer > 0 ? Math.min(0.052, wastegateTimer * 0.20 * turboBoost) : 0.0001;
-        wastegateGain.gain.setTargetAtTime(wgGain, now, 0.018);
-        wastegateFilter.frequency.setTargetAtTime(2400 + turboSpool * 950, now, 0.03);
+        const coupled = 1.0 - clutchVal * 0.92;
+        const whineHz = THREE.MathUtils.clamp(1450 + speedRatio * 1080 + (playerCar.ersActive ? 40 : 0), 1200, 2600);
+        gearWhineOsc.frequency.setTargetAtTime(whineHz, now, 0.025);
+        gearWhineFilter.frequency.setTargetAtTime(whineHz, now, 0.03);
+        const hiSpd = Math.pow(THREE.MathUtils.clamp((absSpd - 52) / 42, 0, 1.1), 1.4);
+        const whineVol = THREE.MathUtils.clamp((0.001 + hiSpd * (0.005 + thr * 0.005) + (playerCar.ersActive ? 0.003 : 0)) * coupled, 0.0001, 0.012)
+          * (inHelmet ? 0.8 : 1.0);
+        gearWhineGain.gain.setTargetAtTime(whineVol, now, 0.035);
 
-        // 3. Pole-Lap Primary Singing Whine: Straight-Cut Gearbox + MGU-K (1350 -> 2550 Hz + 2x Overtone)
-        const coupled = 1.0 - clutchVal * 0.90;
-        const whineMainHz = THREE.MathUtils.clamp(
-          680 + speedRatio * 1720 + (playerCar.gear || 1) * 18 + thr * 55 + (playerCar.ersActive ? 45 : 0),
-          500, 2620
-        ) * (playerCar.gear === 0 ? 0.78 : 1.0);
-        gearWhineOsc.frequency.setTargetAtTime(whineMainHz, now, 0.022);
-        mgukOsc.frequency.setTargetAtTime(whineMainHz * 2.002, now, 0.022);
-        gearWhineFilter.frequency.setTargetAtTime(Math.min(4200, whineMainHz * 1.10), now, 0.028);
-        const regenFactor = (brk > 0.12 && absSpd > 14) ? brk * 0.80 : 0;
-        const deployFactor = 0.25 + thr * 0.70 + (playerCar.ersActive ? 0.65 : 0) + (speedRatio > 0.65 ? (speedRatio - 0.65) * 1.25 : 0);
-        const gearVol = THREE.MathUtils.clamp((0.012 + deployFactor * 0.036 + regenFactor * 0.024) * Math.pow(speedRatio, 0.72) * coupled, 0.0001, 0.105)
-          * (inHelmet ? 0.86 : 1.0);
-        gearWhineGain.gain.setTargetAtTime(gearVol, now, 0.028);
-
-        // 4. Aerodynamic Wind Rush & Edge Air (follows WAV HF rolloff above 3.5 kHz)
-        const windRush = Math.pow(speedRatio, 2.1) * (playerCar.drsActive ? 0.036 : 0.044) * (inHelmet ? 0.72 : 1.0);
-        aeroRushFilter.frequency.setTargetAtTime(260 + speedRatio * 620, now, 0.05);
+        // 3. Soft High-Speed Wind Bed
+        const windRush = Math.pow(speedRatio, 2.2) * (playerCar.drsActive ? 0.020 : 0.026) * (inHelmet ? 0.72 : 1.0);
+        aeroRushFilter.frequency.setTargetAtTime(240 + speedRatio * 540, now, 0.05);
         aeroRushGain.gain.setTargetAtTime(Math.max(0.0001, windRush), now, 0.045);
 
-        const aeroWhistleTrig = THREE.MathUtils.clamp((absSpd - 44) / 48, 0, 1.15);
-        const aeroWhistleAmp = Math.pow(aeroWhistleTrig, 1.65) * 0.024 * (inHelmet ? 0.80 : 1.0);
-        aeroWhistleFilter.frequency.setTargetAtTime(1450 + speedRatio * 900 + (playerCar.drsActive ? 180 : 0), now, 0.04);
-        aeroWhistleGain.gain.setTargetAtTime(Math.max(0.0001, aeroWhistleAmp), now, 0.04);
-
+        // 4. Wheel-Level Kerb Rumble Synth (Stereo Panned L/R)
         // 5. Wheel-Level Kerb Rumble Synth (works even when hugging racing line!)
         const kerbAmt = (playerCar.kerbContactIntensity || 0) * (absSpd > 6 ? THREE.MathUtils.clamp(absSpd / 28, 0.2, 1.15) : 0);
         if (kerbAmt > 0.02) {
