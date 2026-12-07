@@ -5460,8 +5460,8 @@
             speeds[i] = vmaxClean;
           } else {
             let v = 45;
-            for (let it = 0; it < 4; it++) {
-              const latG = 2.25 * GRAVITY + 0.0031 * v * v;
+            for (let it = 0; it < 6; it++) {
+              const latG = 1.92 * GRAVITY + 0.0044 * v * v;
               v = Math.min(vmaxClean, Math.sqrt(latG / effCurv));
             }
             speeds[i] = Math.max(18.0, v);
@@ -6571,19 +6571,27 @@
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-        for (let i = 0; i < 4200 && (treeMatrices.length < 1800 || oakMatrices.length < 520); i++) {
+        for (let i = 0; i < 6500 && (treeMatrices.length < 1800 || oakMatrices.length < 520); i++) {
           const f = trackFrames[Math.floor(rand() * TRACK_SAMPLES)];
           const side = rand() > 0.5 ? 1 : -1;
-          const dist = 34 + Math.pow(rand(), 0.78) * 380;
-          const tx = f.pos.x + f.right.x * side * dist + (rand() - 0.5) * 26;
-          const tz = f.pos.z + f.right.z * side * dist + (rand() - 0.5) * 26;
+          const dist = 42 + Math.pow(rand(), 0.78) * 380;
+          const tx = f.pos.x + f.right.x * side * dist + (rand() - 0.5) * 24;
+          const tz = f.pos.z + f.right.z * side * dist + (rand() - 0.5) * 24;
+          const sc = 0.85 + rand() * 1.25;
+          const canopyPad = sc * 3.6; // ensure outer branches never hang over track/kerb/pit/gravel
 
           let tooClose = false;
-          for (let k = 0; k < TRACK_SAMPLES; k += 8) {
-            const p = trackFrames[k].pos;
+          for (let k = 0; k < TRACK_SAMPLES; k += 2) {
+            const fk = trackFrames[k];
+            const p = fk.pos;
             const dx = tx - p.x;
             const dz = tz - p.z;
-            if (dx * dx + dz * dz < 33 * 33) {
+            // Clear widest half-width + kerb/runoff/gravel/pit lane + canopy overhang margin
+            const edgePad = Math.max(fk.halfWLeft, fk.halfWRight)
+              + ((fk.gravelLeft || fk.gravelRight) ? 23 : ((fk.runoffLeft || fk.runoffRight) ? 14 : 9))
+              + (isInPitZone(fk.u) ? 24 : 0)
+              + canopyPad;
+            if (dx * dx + dz * dz < edgePad * edgePad) {
               tooClose = true;
               break;
             }
@@ -6591,7 +6599,6 @@
           if (tooClose) continue;
 
           const ty = sampleTerrainHeight(tx, tz);
-          const sc = 0.85 + rand() * 1.25;
           dummy.position.set(tx, ty - 0.35, tz);
           dummy.rotation.set(0, rand() * Math.PI * 2, 0);
           dummy.scale.set(sc, sc * (0.9 + rand() * 0.4), sc);
@@ -8294,7 +8301,7 @@
           const rearLoadMult = 1.0 - weightShift * 0.72;
           const dirtyAirAeroLoss = 1.0 - (this.dirtyAir || 0) * 0.22;
 
-          const downforceG = (2.25 * GRAVITY + 0.0032 * vFwd * vFwd * setupFx.downforceMult * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
+          const downforceG = (1.92 * GRAVITY + 0.0044 * vFwd * vFwd * setupFx.downforceMult * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
           const lockWashout = 1.0 - this.lockupAmount * 0.90;
           const frontGrip = downforceG * gripMult * setupFx.frontGripMult * lockWashout * frontLoadMult;
 
@@ -8336,10 +8343,13 @@
           const aquaSteerAuthority = this.aquaplaning ? 0.18 : 1.0;
           const lockSteerAuthority = (1.0 - this.lockupAmount * 0.85) * aquaSteerAuthority;
           let targetYaw = (vFwd / wheelbase) * Math.tan(this.steerAngle) * lockSteerAuthority;
-          const maxGripYaw = frontGrip / Math.max(7.5, Math.abs(vFwd));
+          const maxGripYaw = frontGrip / Math.max(6.5, Math.abs(vFwd));
+          let understeerExcess = 0;
           if (Math.abs(targetYaw) > maxGripYaw) {
-            const excess = Math.abs(targetYaw) - maxGripYaw;
-            targetYaw = Math.sign(targetYaw) * (maxGripYaw + excess * 0.14);
+            understeerExcess = (Math.abs(targetYaw) - maxGripYaw) / Math.max(0.05, maxGripYaw);
+            // Ground-effect front-axle limit: saturating tires wash out turn-in & scrub speed (cannot out-turn corner speed limit!)
+            const slipWashout = 1.0 - Math.min(0.24, understeerExcess * 0.20);
+            targetYaw = Math.sign(targetYaw) * maxGripYaw * slipWashout;
           }
 
           const desiredYaw = targetYaw + this.spinImpulse;
@@ -8349,8 +8359,11 @@
 
           const kerbRearPen = (this.surfaceType === 'kerb' && thr > 0.75) ? (isWet ? 0.62 : 0.80) : 1.0;
           const rearGrip = ((Math.abs(this.spinImpulse) > 0.7 || (this.launchWheelspin || 0) > 0.35) ? 2.8 : (isWet ? 5.2 : 11.5) * gripMult * setupFx.rearGripMult * rearLoadMult) * kerbRearPen;
-          vLat += (-this.yawRate * vFwd * 0.12) * dt;
+          vLat += (-this.yawRate * vFwd * 0.12 + (understeerExcess > 0.04 ? Math.sign(targetYaw) * Math.min(4.2, understeerExcess * 3.6) : 0)) * dt;
           vLat = THREE.MathUtils.lerp(vLat, 0, Math.min(1, dt * rearGrip));
+          if (understeerExcess > 0.05 && vFwd > 8) {
+            vFwd = Math.max(0, vFwd - Math.min(11.5, understeerExcess * 5.2) * dt);
+          }
 
           const newFwdX = -Math.sin(this.heading);
           const newFwdZ = -Math.cos(this.heading);
