@@ -5461,7 +5461,7 @@
           } else {
             let v = 45;
             for (let it = 0; it < 6; it++) {
-              const latG = 2.28 * GRAVITY + 0.0038 * v * v;
+              const latG = 2.42 * GRAVITY + 0.0040 * v * v;
               v = Math.min(vmaxClean, Math.sqrt(latG / effCurv));
             }
             speeds[i] = Math.max(18.0, v);
@@ -8301,7 +8301,7 @@
           const rearLoadMult = 1.0 - weightShift * 0.72;
           const dirtyAirAeroLoss = 1.0 - (this.dirtyAir || 0) * 0.22;
 
-          const downforceG = (2.28 * GRAVITY + 0.0038 * vFwd * vFwd * setupFx.downforceMult * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
+          const downforceG = (2.42 * GRAVITY + 0.0040 * vFwd * vFwd * setupFx.downforceMult * dirtyAirAeroLoss) / (1.0 + (massFactor - 1.0) * 0.6);
           const lockWashout = 1.0 - this.lockupAmount * 0.90;
           const frontGrip = downforceG * gripMult * setupFx.frontGripMult * lockWashout * frontLoadMult;
 
@@ -8316,8 +8316,8 @@
           if (this.isPlayer && this.gear >= 1 && this.gear <= (isWet ? 4 : 3) && thr > 0.68 && Math.abs(this.steerInput) > 0.24 && Math.abs(vFwd) > 6) {
             const gearTorque = GEAR_RATIOS[this.gear] / 3.62;
             const tractionDemand = thr * Math.abs(this.steerInput) * (0.55 + 0.45 * gearTorque) * setupFx.diffSpinMult * (this.ersActive ? 1.2 : 1.0) * (isWet ? 1.45 : 1.0) / Math.max(0.7, tireGripMult);
-            if (tractionDemand > 0.48) {
-              this.spinImpulse += Math.sign(this.steerInput) * (tractionDemand - 0.48) * 2.15 * dt;
+            if (tractionDemand > 0.54) {
+              this.spinImpulse += Math.sign(this.steerInput) * (tractionDemand - 0.54) * 1.85 * dt;
             }
           }
           if (this.isPlayer && setupFx.aeroBalance > 0.28 && absSpd > 48 && Math.abs(this.steerInput) > 0.25) {
@@ -8348,21 +8348,22 @@
           if (Math.abs(targetYaw) > maxGripYaw) {
             const excess = Math.abs(targetYaw) - maxGripYaw;
             understeerExcess = excess / Math.max(0.05, maxGripYaw);
-            // Crisp ground-effect limit: caps cornering at true F1 G-limit without choking turn-in
-            targetYaw = Math.sign(targetYaw) * (maxGripYaw + Math.min(excess * 0.04, 0.05));
+            // Ground-effect limit with natural F1 leash for trail-braking & quick chicane transitions
+            targetYaw = Math.sign(targetYaw) * (maxGripYaw + Math.min(excess * 0.08, 0.09));
           }
 
           const desiredYaw = targetYaw + this.spinImpulse;
-          const yawResponse = (usingPhoneGyro ? 18.0 : 12.2) * setupFx.suspYawMult;
+          const yawResponse = (usingPhoneGyro ? 18.0 : 12.6) * setupFx.suspYawMult;
           this.yawRate = THREE.MathUtils.lerp(this.yawRate, desiredYaw, Math.min(1, dt * yawResponse));
           this.heading += this.yawRate * dt;
 
           const kerbRearPen = (this.surfaceType === 'kerb' && thr > 0.75) ? (isWet ? 0.62 : 0.80) : 1.0;
-          const rearGrip = ((Math.abs(this.spinImpulse) > 0.7 || (this.launchWheelspin || 0) > 0.35) ? 2.8 : (isWet ? 5.2 : 11.5) * gripMult * setupFx.rearGripMult * rearLoadMult) * kerbRearPen;
+          const rearGrip = ((Math.abs(this.spinImpulse) > 0.7 || (this.launchWheelspin || 0) > 0.35) ? 2.8 : (isWet ? 5.2 : 11.8) * gripMult * setupFx.rearGripMult * rearLoadMult) * kerbRearPen;
           vLat += (-this.yawRate * vFwd * 0.12) * dt;
           vLat = THREE.MathUtils.lerp(vLat, 0, Math.min(1, dt * rearGrip));
-          if (understeerExcess > 0.35 && vFwd > 14) {
-            vFwd = Math.max(0, vFwd - Math.min(4.2, (understeerExcess - 0.35) * 2.4) * dt);
+          // Gentle tire scrub only on genuine slow/mid-speed heavy understeer plough (never scrubs flat-out high-speed sweepers!)
+          if (understeerExcess > 0.65 && vFwd > 14 && vFwd < 62) {
+            vFwd = Math.max(0, vFwd - Math.min(2.6, (understeerExcess - 0.65) * 1.45) * dt);
           }
 
           const newFwdX = -Math.sin(this.heading);
