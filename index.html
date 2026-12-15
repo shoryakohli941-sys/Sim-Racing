@@ -3631,30 +3631,30 @@
 
       function sampleSpaHalfWidths(u) {
         const keys = [
-          { u: 0.000, l: 7.8,  r: 7.5 },
-          { u: 0.022, l: 8.2,  r: 7.6 },
-          { u: 0.032, l: 11.2, r: 8.2 },
-          { u: 0.042, l: 11.0, r: 8.0 },
-          { u: 0.068, l: 7.4,  r: 6.8 },
-          { u: 0.112, l: 7.2,  r: 6.8 },
-          { u: 0.135, l: 7.0,  r: 7.0 },
-          { u: 0.162, l: 7.0,  r: 7.0 },
-          { u: 0.185, l: 7.5,  r: 7.5 },
-          { u: 0.295, l: 7.5,  r: 7.5 },
-          { u: 0.325, l: 7.2,  r: 7.0 },
-          { u: 0.362, l: 7.0,  r: 6.8 },
-          { u: 0.408, l: 7.6,  r: 7.2 },
-          { u: 0.450, l: 7.0,  r: 7.0 },
-          { u: 0.525, l: 7.2,  r: 8.2 },
-          { u: 0.562, l: 7.2,  r: 8.2 },
-          { u: 0.625, l: 7.0,  r: 7.0 },
-          { u: 0.685, l: 7.0,  r: 7.0 },
-          { u: 0.728, l: 7.2,  r: 7.2 },
-          { u: 0.820, l: 7.5,  r: 7.5 },
-          { u: 0.870, l: 7.5,  r: 7.5 },
-          { u: 0.935, l: 8.4,  r: 8.0 },
-          { u: 0.952, l: 8.0,  r: 7.8 },
-          { u: 0.968, l: 7.8,  r: 7.5 }
+          { u: 0.000, l: 7.4,  r: 7.2 },
+          { u: 0.022, l: 7.6,  r: 7.2 },
+          { u: 0.032, l: 10.6, r: 7.6 },
+          { u: 0.042, l: 10.4, r: 7.4 },
+          { u: 0.068, l: 7.2,  r: 6.4 },
+          { u: 0.112, l: 5.2,  r: 5.2 },
+          { u: 0.135, l: 4.9,  r: 4.9 },
+          { u: 0.162, l: 5.1,  r: 5.1 },
+          { u: 0.185, l: 6.5,  r: 6.5 },
+          { u: 0.295, l: 6.6,  r: 6.6 },
+          { u: 0.325, l: 5.6,  r: 5.4 },
+          { u: 0.362, l: 5.4,  r: 5.4 },
+          { u: 0.408, l: 6.6,  r: 5.8 },
+          { u: 0.450, l: 5.6,  r: 5.6 },
+          { u: 0.525, l: 5.7,  r: 6.7 },
+          { u: 0.562, l: 5.6,  r: 6.6 },
+          { u: 0.625, l: 5.4,  r: 5.4 },
+          { u: 0.685, l: 4.9,  r: 4.9 },
+          { u: 0.728, l: 4.9,  r: 4.9 },
+          { u: 0.820, l: 5.7,  r: 5.7 },
+          { u: 0.870, l: 5.7,  r: 6.1 },
+          { u: 0.935, l: 6.8,  r: 6.6 },
+          { u: 0.952, l: 6.4,  r: 6.2 },
+          { u: 0.968, l: 7.4,  r: 7.2 }
         ];
         const wrapU = ((u % 1) + 1) % 1;
         let a = keys[keys.length - 1];
@@ -3697,14 +3697,6 @@
           return 7.2 + (23.8 - 7.2) * s;
         }
         return 7.2;
-      }
-
-      function getTrackBarrierOffsets(f) {
-        const leftBarrier = f.gravelLeft ? f.halfWLeft + 26.2 : (f.runoffLeft ? f.halfWLeft + 16.2 : f.halfWLeft + 6.8);
-        const rightBarrier = isInPitZone(f.u)
-          ? Math.max(f.halfWRight + 1.0, getPitOuterOffset(f.u) - 0.5)
-          : (f.gravelRight ? f.halfWRight + 26.2 : (f.runoffRight ? f.halfWRight + 16.2 : f.halfWRight + 6.8));
-        return { leftBarrier, rightBarrier };
       }
 
       const PLAYER_CAR_SPEC = {
@@ -4800,62 +4792,17 @@
         c.width = 256;
         c.height = 256;
         const ctx = c.getContext('2d');
-
-        // Dark grey FIA tarmac base
-        ctx.fillStyle = '#2a303a';
+        ctx.fillStyle = '#1f5f3b';
         ctx.fillRect(0, 0, 256, 256);
-
-        // Subtle asphalt grain noise
-        for (let i = 0; i < 3200; i++) {
-          const v = 34 + Math.floor(Math.random() * 24);
-          ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
+        for (let i = 0; i < 3000; i++) {
+          const g = 75 + Math.floor(Math.random() * 35);
+          ctx.fillStyle = `rgb(24,${g},46)`;
           ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
         }
-
-        // High-grip FIA diagonal/longitudinal red, yellow/cream, and blue runoff bands
-        ctx.save();
-        for (let y = -256; y < 512; y += 44) {
-          ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
-          ctx.beginPath();
-          ctx.moveTo(26, y);
-          ctx.lineTo(230, y + 36);
-          ctx.lineTo(230, y + 52);
-          ctx.lineTo(26, y + 16);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
-          ctx.beginPath();
-          ctx.moveTo(26, y + 16);
-          ctx.lineTo(230, y + 52);
-          ctx.lineTo(230, y + 60);
-          ctx.lineTo(26, y + 24);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(37, 99, 235, 0.45)';
-          ctx.beginPath();
-          ctx.moveTo(26, y + 24);
-          ctx.lineTo(230, y + 60);
-          ctx.lineTo(230, y + 66);
-          ctx.lineTo(26, y + 30);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Crisp 1.2m green AstroTurf border along inner kerb edges (both U=0 and U=1 for L/R ribbon symmetry)
-        ctx.fillStyle = '#1d6b3b';
-        ctx.fillRect(0, 0, 20, 256);
-        ctx.fillRect(236, 0, 20, 256);
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillRect(20, 0, 3, 256);
-        ctx.fillRect(233, 0, 3, 256);
-
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(1, 160);
+        tex.repeat.set(2, 160);
         return tex;
       }
 
@@ -5402,14 +5349,14 @@
             }
           }
           const u = trackFrames[i].u;
-          if (u >= 0.020 && u <= 0.055) { trackFrames[i].runoffLeft = true; trackFrames[i].runoffRight = true; }
-          if (u >= 0.120 && u <= 0.172) { trackFrames[i].runoffLeft = true; trackFrames[i].runoffRight = true; }
-          if (u >= 0.305 && u <= 0.375) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; trackFrames[i].runoffRight = true; }
-          if (u >= 0.395 && u <= 0.435) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; }
-          if (u >= 0.505 && u <= 0.575) { trackFrames[i].runoffRight = true; }
-          if (u >= 0.605 && u <= 0.735) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; trackFrames[i].runoffRight = true; }
-          if (u >= 0.825 && u <= 0.885) { trackFrames[i].runoffRight = true; }
-          if (u >= 0.915 && u <= 0.962) { trackFrames[i].runoffLeft = true; trackFrames[i].runoffRight = true; }
+          if (u >= 0.028 && u <= 0.052) trackFrames[i].runoffLeft = true;
+          if (u >= 0.125 && u <= 0.168) { trackFrames[i].runoffLeft = true; trackFrames[i].runoffRight = true; }
+          if (u >= 0.320 && u <= 0.366) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; }
+          if (u >= 0.402 && u <= 0.432) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; }
+          if (u >= 0.515 && u <= 0.568) trackFrames[i].runoffRight = true;
+          if (u >= 0.680 && u <= 0.736) { trackFrames[i].runoffLeft = true; trackFrames[i].gravelLeft = true; }
+          if (u >= 0.855 && u <= 0.882) trackFrames[i].runoffRight = true;
+          if (u >= 0.935 && u <= 0.958) { trackFrames[i].runoffLeft = true; trackFrames[i].runoffRight = true; }
         }
 
         cornerMarkers = [
@@ -5884,8 +5831,8 @@
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1
         });
-        const rL = new THREE.Mesh(buildRibbonGeometry(f => -(f.halfWLeft + 16.5), f => -(f.halfWLeft + 1.4), 0.05, f => f.runoffLeft, 1), runoffMat);
-        const rR = new THREE.Mesh(buildRibbonGeometry(f => f.halfWRight + 1.4, f => f.halfWRight + 16.5, 0.05, f => f.runoffRight, 1), runoffMat);
+        const rL = new THREE.Mesh(buildRibbonGeometry(f => -(f.halfWLeft + 10.5), f => -(f.halfWLeft + 0.8), 0.05, f => f.runoffLeft, 1), runoffMat);
+        const rR = new THREE.Mesh(buildRibbonGeometry(f => f.halfWRight + 0.8, f => f.halfWRight + 10.5, 0.05, f => f.runoffRight, 1), runoffMat);
         registerTvMaterial(rL, runoffMat, runoffBasicMat);
         registerTvMaterial(rR, runoffMat, runoffBasicMat);
         scene.add(rL);
@@ -5894,8 +5841,8 @@
         const gravelTex = createGravelTexture();
         const gravelMat = new THREE.MeshLambertMaterial({ map: gravelTex });
         const gravelBasicMat = new THREE.MeshBasicMaterial({ map: gravelTex });
-        const gL = new THREE.Mesh(buildRibbonGeometry(f => -(f.halfWLeft + 26.5), f => -(f.halfWLeft + 16.0), 0.01, f => f.gravelLeft, 1), gravelMat);
-        const gR = new THREE.Mesh(buildRibbonGeometry(f => f.halfWRight + 16.0, f => f.halfWRight + 26.5, 0.01, f => f.gravelRight, 1), gravelMat);
+        const gL = new THREE.Mesh(buildRibbonGeometry(f => -(f.halfWLeft + 20.0), f => -(f.halfWLeft + 10.0), 0.01, f => f.gravelLeft, 1), gravelMat);
+        const gR = new THREE.Mesh(buildRibbonGeometry(f => f.halfWRight + 10.0, f => f.halfWRight + 20.0, 0.01, f => f.gravelRight, 1), gravelMat);
         registerTvMaterial(gL, gravelMat, gravelBasicMat);
         registerTvMaterial(gR, gravelMat, gravelBasicMat);
         scene.add(gL);
@@ -6264,10 +6211,10 @@
 
         for (let i = 0; i < TRACK_SAMPLES; i += 2) {
           const f = trackFrames[i];
+          const inPitZone = isInPitZone(f.u);
           const inPitGarageRow = f.u >= 0.964 || f.u <= 0.014;
-          const { leftBarrier, rightBarrier } = getTrackBarrierOffsets(f);
-          const leftDist = leftBarrier + 0.4;
-          const rightDist = rightBarrier + 0.4;
+          const leftDist = f.gravelLeft ? f.halfWLeft + 20.6 : (f.runoffLeft ? f.halfWLeft + 11.2 : f.halfWLeft + 5.2);
+          const rightDist = inPitZone ? getPitOuterOffset(f.u) + 0.6 : (f.gravelRight ? f.halfWRight + 20.6 : (f.runoffRight ? f.halfWRight + 11.2 : f.halfWRight + 5.2));
 
           for (const side of [-1, 1]) {
             if (side === 1 && inPitGarageRow) continue; // Garage building & pit apron form outer boundary
@@ -6361,7 +6308,7 @@
         const standSpecs = rawStandSpecs.filter(st => {
           const f = trackFrames[Math.floor(st.u * TRACK_SAMPLES) % TRACK_SAMPLES];
           const pos = f.pos.clone().addScaledVector(f.right, st.side * st.dist);
-          return isClearOfRoad(pos.x, pos.z, 23.5);
+          return isClearOfRoad(pos.x, pos.z, 19.0);
         });
 
         const standShellInst = new THREE.InstancedMesh(standShellGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), standSpecs.length);
@@ -6406,7 +6353,7 @@
         ].filter(ch => {
           const f = trackFrames[Math.floor(ch.u * TRACK_SAMPLES) % TRACK_SAMPLES];
           const p = f.pos.clone().addScaledVector(f.right, ch.side * ch.dist);
-          return isClearOfRoad(p.x, p.z, 28.0);
+          return isClearOfRoad(p.x, p.z, 26.0);
         });
         if (chaletSpecs.length > 0) {
           const chaletInst = new THREE.InstancedMesh(chaletGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), chaletSpecs.length);
@@ -6441,7 +6388,7 @@
         ].filter(sc => {
           const f = trackFrames[Math.floor(sc.u * TRACK_SAMPLES) % TRACK_SAMPLES];
           const p = f.pos.clone().addScaledVector(f.right, sc.side * sc.dist);
-          return isClearOfRoad(p.x, p.z, 23.5);
+          return isClearOfRoad(p.x, p.z, 19.0);
         });
         if (screenSpecs.length > 0) {
           const screenInst = new THREE.InstancedMesh(screenGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), screenSpecs.length);
@@ -6566,8 +6513,8 @@
           const f = trackFrames[i];
           let side = (i % 28 === 0) ? -1 : 1;
           if (side === 1 && isInPitZone(f.u)) side = -1;
-          const { leftBarrier, rightBarrier } = getTrackBarrierOffsets(f);
-          const dist = (side < 0 ? leftBarrier : rightBarrier) - 0.2;
+          const sideEdge = side < 0 ? f.halfWLeft : f.halfWRight;
+          const dist = sideEdge + (f.gravelLeft && side < 0 || f.gravelRight && side > 0 ? 20.1 : (f.runoffLeft && side < 0 || f.runoffRight && side > 0 ? 11.0 : 5.0));
           const pos = f.pos.clone().addScaledVector(f.right, side * dist);
           pos.y += 1.05;
           dummy.position.copy(pos);
@@ -6614,7 +6561,7 @@
             const dz = tz - p.z;
             // Clear widest half-width + kerb/runoff/gravel/pit lane + canopy overhang margin
             const edgePad = Math.max(fk.halfWLeft, fk.halfWRight)
-              + ((fk.gravelLeft || fk.gravelRight) ? 26.5 : ((fk.runoffLeft || fk.runoffRight) ? 16.5 : 9.0))
+              + ((fk.gravelLeft || fk.gravelRight) ? 23 : ((fk.runoffLeft || fk.runoffRight) ? 14 : 9))
               + (isInPitZone(fk.u) ? 24 : 0)
               + canopyPad;
             if (dx * dx + dz * dz < edgePad * edgePad) {
@@ -7462,9 +7409,9 @@
         const absLat = Math.abs(lateral);
         const sideHalfW = lateral < 0 ? fA.halfWLeft : fA.halfWRight;
         const onPitSurface = isInPitZone(fA.u) && lateral > fA.halfWRight;
-        if (!onPitSurface && absLat > sideHalfW + 16.5) {
+        if (!onPitSurface && absLat > sideHalfW + 10.5) {
           const terrY = sampleTerrainHeight(worldX, worldZ);
-          const blend = THREE.MathUtils.clamp((absLat - (sideHalfW + 16.5)) / 10, 0, 1);
+          const blend = THREE.MathUtils.clamp((absLat - (sideHalfW + 10.5)) / 10, 0, 1);
           surfaceY = THREE.MathUtils.lerp(roadY, Math.max(roadY - 0.65, terrY), blend);
         }
 
@@ -7936,8 +7883,8 @@
             baseOffTrackDrag = 11.5;
           } else if ((this.lateral < 0 && fCurr.runoffLeft) || (this.lateral > 0 && fCurr.runoffRight)) {
             this.surfaceType = 'runoff';
-            gripMult = isWet ? 0.72 : 0.96;
-            baseOffTrackDrag = 0.4;
+            gripMult = isWet ? 0.68 : 0.90;
+            baseOffTrackDrag = 1.6;
           } else {
             this.surfaceType = 'grass';
             gripMult = isWet ? 0.48 : 0.62;
@@ -8454,7 +8401,9 @@
           this.lateral = sample.lateral;
 
           const f = trackFrames[this.trackIdx];
-          const { leftBarrier: maxLeft, rightBarrier: maxRight } = getTrackBarrierOffsets(f);
+          const inPitArea = isInPitZone(f.u);
+          const maxLeft = f.gravelLeft ? f.halfWLeft + 19.2 : (f.runoffLeft ? f.halfWLeft + 10.2 : f.halfWLeft + 4.2);
+          const maxRight = inPitArea ? (getPitOuterOffset(f.u) - 0.8) : (f.gravelRight ? f.halfWRight + 19.2 : (f.runoffRight ? f.halfWRight + 10.2 : f.halfWRight + 4.2));
 
           // Smooth Barrier Sliding Physics: only cancel inward normal velocity, keep tangential speed & gently deflect away!
           if (this.lateral < -maxLeft || this.lateral > maxRight) {
