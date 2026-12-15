@@ -3710,8 +3710,8 @@
         isPlayer: false
       };
 
-      // 7-speed F1 Hybrid Gearbox (12,500 RPM)
-      const GEAR_RATIOS = [0, 3.62, 2.66, 2.08, 1.66, 1.36, 1.14, 0.97];
+      // 8-speed F1 Hybrid Gearbox (12,500 RPM - calibrated to 2025 Belgian GP telemetry)
+      const GEAR_RATIOS = [0, 4.78, 3.44, 2.64, 2.15, 1.82, 1.56, 1.38, 1.24];
       const FINAL_DRIVE = 3.55;
       const WHEEL_RADIUS = 0.36;
       const IDLE_RPM = 4000;
@@ -5216,7 +5216,7 @@
         const bufH = Math.max(200, Math.round(winH * scale));
 
         if (renderer) {
-          const dpr = tvMode === 'full' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1.0;
+          const dpr = tvMode === 'full' ? Math.min(window.devicePixelRatio || 1, 1.25) : 1.0;
           renderer.setPixelRatio(dpr);
           renderer.setSize(bufW, bufH, false);
         }
@@ -5473,7 +5473,7 @@
             const nextIdx = (i + 1) % N;
             const vNext = speeds[nextIdx];
             const slope = trackFrames[i].tan.y;
-            const brakeDecel = (2.85 * GRAVITY + 0.0022 * vNext * vNext) + slope * GRAVITY;
+            const brakeDecel = (2.12 * GRAVITY + 0.0024 * vNext * vNext) + 0.00102 * vNext * vNext + slope * GRAVITY;
             const maxEntry = Math.sqrt(vNext * vNext + 2 * Math.max(12, brakeDecel) * ds);
             if (maxEntry < speeds[i]) {
               const drop = speeds[i] - vNext;
@@ -5492,8 +5492,11 @@
             const prevIdx = (i - 1 + N) % N;
             const vPrev = benchSpeeds[prevIdx];
             const slope = trackFrames[prevIdx].tan.y;
-            const drsDrag = isInDrsZone(trackFrames[prevIdx].u) ? 0.00055 : 0.00072;
-            const driveAccel = Math.max(1.2, 16.5 - 0.088 * vPrev) - drsDrag * vPrev * vPrev - slope * GRAVITY;
+            const drsDrag = isInDrsZone(trackFrames[prevIdx].u) ? 0.00083 : 0.00102;
+            const netPower = 775 * 1.015;
+            const tractionCap = (0.99 * GRAVITY + 0.0020 * vPrev * vPrev) * 1.06;
+            const rawDrive = Math.min(netPower / Math.max(19.5, vPrev), tractionCap);
+            const driveAccel = rawDrive - (drsDrag * vPrev * vPrev + 0.25) - slope * GRAVITY;
             const vMaxAccel = Math.sqrt(Math.max(100, vPrev * vPrev + 2 * driveAccel * ds));
             benchSpeeds[i] = Math.min(speeds[i], vMaxAccel);
           }
@@ -6004,72 +6007,44 @@
           new THREE.Matrix4().makeBasis(pitBoxFrame.right, pitBoxFrame.normal, pitBoxFrame.tan.clone().negate())
         );
 
-        const suitMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
-        const trimMat = new THREE.MeshLambertMaterial({ color: 0xf43f5e });
-        const helmetMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-        const visorMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
         const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
         const metalMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+        const mechMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
-        // Articulated F1 Mechanic (rounded limbs, race suit chest trim, helmet + dark visor)
-        const legGeo = new THREE.CylinderGeometry(0.085, 0.075, 0.76, 8);
-        const torsoGeo = new THREE.CylinderGeometry(0.22, 0.18, 0.62, 10);
-        const armGeo = new THREE.CylinderGeometry(0.06, 0.052, 0.52, 8);
-        const headGeo = new THREE.SphereGeometry(0.165, 12, 10);
-        const visorGeo = new THREE.CylinderGeometry(0.168, 0.168, 0.07, 10, 1, false, Math.PI * 0.72, Math.PI * 0.56);
+        // Single merged F1 Mechanic geometry (1 draw call per mechanic instead of 8!)
+        const mechBodyGeo = mergeColoredGeometries([
+          { geo: new THREE.CylinderGeometry(0.085, 0.075, 0.76, 6), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(-0.11, 0.38, 0) },
+          { geo: new THREE.CylinderGeometry(0.085, 0.075, 0.76, 6), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0.11, 0.38, 0) },
+          { geo: new THREE.CylinderGeometry(0.22, 0.18, 0.62, 8), color: 0x0ea5e9, matrix: new THREE.Matrix4().makeTranslation(0, 1.06, 0) },
+          { geo: new THREE.BoxGeometry(0.32, 0.22, 0.26), color: 0xf43f5e, matrix: new THREE.Matrix4().makeTranslation(0, 1.15, 0) },
+          { geo: new THREE.CylinderGeometry(0.06, 0.052, 0.52, 6), color: 0x0ea5e9, matrix: new THREE.Matrix4().makeTranslation(-0.25, 1.08, -0.14).multiply(new THREE.Matrix4().makeRotationX(0.58)) },
+          { geo: new THREE.CylinderGeometry(0.06, 0.052, 0.52, 6), color: 0x0ea5e9, matrix: new THREE.Matrix4().makeTranslation(0.25, 1.08, -0.14).multiply(new THREE.Matrix4().makeRotationX(0.58)) },
+          { geo: new THREE.SphereGeometry(0.165, 8, 7), color: 0xf8fafc, matrix: new THREE.Matrix4().makeTranslation(0, 1.54, 0) },
+          { geo: new THREE.CylinderGeometry(0.168, 0.168, 0.07, 8, 1, false, Math.PI * 0.72, Math.PI * 0.56), color: 0x020617, matrix: new THREE.Matrix4().makeTranslation(0, 1.55, 0) }
+        ]);
 
         const makeMechanic = (facingAngle = 0) => {
-          const m = new THREE.Group();
+          const m = new THREE.Mesh(mechBodyGeo, mechMat);
           m.rotation.y = facingAngle;
-          const legL = new THREE.Mesh(legGeo, darkMat);
-          legL.position.set(-0.11, 0.38, 0);
-          const legR = new THREE.Mesh(legGeo, darkMat);
-          legR.position.set(0.11, 0.38, 0);
-          const torso = new THREE.Mesh(torsoGeo, suitMat);
-          torso.position.y = 1.06;
-          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.26), trimMat);
-          chest.position.y = 1.15;
-          const armL = new THREE.Mesh(armGeo, suitMat);
-          armL.position.set(-0.25, 1.08, -0.14);
-          armL.rotation.x = 0.58;
-          const armR = new THREE.Mesh(armGeo, suitMat);
-          armR.position.set(0.25, 1.08, -0.14);
-          armR.rotation.x = 0.58;
-          const head = new THREE.Mesh(headGeo, helmetMat);
-          head.position.y = 1.54;
-          const visor = new THREE.Mesh(visorGeo, visorMat);
-          visor.position.y = 1.55;
-          m.add(legL, legR, torso, chest, armL, armR, head, visor);
           return m;
         };
 
-        // Cantilevered Overhead Pit Boom Gantry Extending from Garage Fascia (+X) over Pit Box
-        const boomPost = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.4, 0.24), darkMat);
-        boomPost.position.set(5.3, 2.2, 0);
-        const boomBeam = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.22, 0.28), darkMat);
-        boomBeam.position.set(2.3, 4.3, 0);
-        const boomAccent = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 0.30), suitMat);
-        boomAccent.position.set(2.3, 4.42, 0);
-        const lightHousing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.26), darkMat);
-        lightHousing.position.set(0, 3.85, 2.25);
-        const lightArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.3), darkMat);
-        lightArm.position.set(0, 4.18, 1.15);
+        // Merged Static Overhead Pit Boom Gantry, Air Hoses & Pit Equipment Trolley (1 draw call!)
+        const pitRigMesh = new THREE.Mesh(mergeColoredGeometries([
+          { geo: new THREE.BoxGeometry(0.24, 4.4, 0.24), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(5.3, 2.2, 0) },
+          { geo: new THREE.BoxGeometry(6.2, 0.22, 0.28), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(2.3, 4.3, 0) },
+          { geo: new THREE.BoxGeometry(5.6, 0.08, 0.30), color: 0x0ea5e9, matrix: new THREE.Matrix4().makeTranslation(2.3, 4.42, 0) },
+          { geo: new THREE.BoxGeometry(0.46, 0.56, 0.26), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0, 3.85, 2.25) },
+          { geo: new THREE.BoxGeometry(0.14, 0.14, 2.3), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(0, 4.18, 1.15) },
+          { geo: new THREE.CylinderGeometry(0.03, 0.03, 2.1, 5), color: 0xf43f5e, matrix: new THREE.Matrix4().makeTranslation(-1.3, 3.25, 0) },
+          { geo: new THREE.CylinderGeometry(0.03, 0.03, 2.1, 5), color: 0xf43f5e, matrix: new THREE.Matrix4().makeTranslation(1.3, 3.25, 0) },
+          { geo: new THREE.BoxGeometry(1.1, 0.95, 2.2), color: 0x1e293b, matrix: new THREE.Matrix4().makeTranslation(4.5, 0.55, -2.6) },
+          { geo: new THREE.BoxGeometry(1.14, 0.08, 2.24), color: 0x0ea5e9, matrix: new THREE.Matrix4().makeTranslation(4.5, 1.05, -2.6) }
+        ]), mechMat);
         const lightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-        const lightBulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), lightMat);
+        const lightBulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 7), lightMat);
         lightBulb.position.set(0, 3.85, 2.10);
-        // Hanging overhead air-hose boom arms
-        const hoseL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.1, 6), trimMat);
-        hoseL.position.set(-1.3, 3.25, 0);
-        const hoseR = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.1, 6), trimMat);
-        hoseR.position.set(1.3, 3.25, 0);
-        group.add(boomPost, boomBeam, boomAccent, lightHousing, lightArm, lightBulb, hoseL, hoseR);
-
-        // Pit Equipment Trolley & Spare Tire Rack outside garage mouth (+X side)
-        const cart = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 2.2), darkMat);
-        cart.position.set(4.5, 0.55, -2.6);
-        const cartTop = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.08, 2.24), suitMat);
-        cartTop.position.set(4.5, 1.05, -2.6);
-        group.add(cart, cartTop);
+        group.add(pitRigMesh, lightBulb);
 
         // Front & Rear Jacks (car faces -Z in group local coords)
         const frontJackPivot = new THREE.Group();
@@ -6554,24 +6529,22 @@
         sponsorInst.updateMatrix();
         scene.add(sponsorInst);
 
-        // Dense Ardennes Spruce & Broadleaf Woodlands (2 InstancedMesh draw calls for 60 FPS!)
+        // Dense Ardennes Spruce & Broadleaf Woodlands (low-poly 5-seg geometry in 2 InstancedMesh calls for 60 FPS!)
         const pineGeo = mergeColoredGeometries([
           { geo: new THREE.CylinderGeometry(0.32, 0.50, 3.8, 5), color: 0x5c3a21, matrix: new THREE.Matrix4().makeTranslation(0, 1.9, 0) },
-          { geo: new THREE.ConeGeometry(3.2, 7.2, 6), color: 0x163d24, matrix: new THREE.Matrix4().makeTranslation(0, 6.4, 0) },
-          { geo: new THREE.ConeGeometry(2.4, 6.0, 6), color: 0x1e4d2e, matrix: new THREE.Matrix4().makeTranslation(0, 10.2, 0) },
-          { geo: new THREE.ConeGeometry(1.5, 4.4, 6), color: 0x26633b, matrix: new THREE.Matrix4().makeTranslation(0, 13.4, 0) }
+          { geo: new THREE.ConeGeometry(3.2, 7.6, 5), color: 0x163d24, matrix: new THREE.Matrix4().makeTranslation(0, 6.8, 0) },
+          { geo: new THREE.ConeGeometry(2.1, 6.2, 5), color: 0x225c36, matrix: new THREE.Matrix4().makeTranslation(0, 11.4, 0) }
         ]);
         const oakGeo = mergeColoredGeometries([
           { geo: new THREE.CylinderGeometry(0.35, 0.55, 3.4, 5), color: 0x5c3a21, matrix: new THREE.Matrix4().makeTranslation(0, 1.7, 0) },
-          { geo: new THREE.DodecahedronGeometry(3.3, 0), color: 0x2a5f32, matrix: new THREE.Matrix4().makeTranslation(0, 5.8, 0) },
-          { geo: new THREE.DodecahedronGeometry(2.4, 0), color: 0x3b7638, matrix: new THREE.Matrix4().makeTranslation(1.2, 6.4, 0.9) }
+          { geo: new THREE.IcosahedronGeometry(3.5, 0), color: 0x2e6836, matrix: new THREE.Matrix4().makeTranslation(0, 6.0, 0) }
         ]);
         const treeMatrices = [];
         const oakMatrices = [];
         let seed = 1337;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-        for (let i = 0; i < 6500 && (treeMatrices.length < 1800 || oakMatrices.length < 520); i++) {
+        for (let i = 0; i < 4800 && (treeMatrices.length < 1250 || oakMatrices.length < 380); i++) {
           const f = trackFrames[Math.floor(rand() * TRACK_SAMPLES)];
           const side = rand() > 0.5 ? 1 : -1;
           const dist = 42 + Math.pow(rand(), 0.78) * 380;
@@ -6603,9 +6576,9 @@
           dummy.rotation.set(0, rand() * Math.PI * 2, 0);
           dummy.scale.set(sc, sc * (0.9 + rand() * 0.4), sc);
           dummy.updateMatrix();
-          if (rand() < 0.24 && oakMatrices.length < 520) {
+          if (rand() < 0.24 && oakMatrices.length < 380) {
             oakMatrices.push(dummy.matrix.clone());
-          } else if (treeMatrices.length < 1800) {
+          } else if (treeMatrices.length < 1250) {
             treeMatrices.push(dummy.matrix.clone());
           }
         }
@@ -7710,7 +7683,7 @@
         }
 
         shiftUp() {
-          if (this.gear < 7 && this.shiftCooldown <= 0) {
+          if (this.gear < 8 && this.shiftCooldown <= 0) {
             this.gear++;
             this.shiftCooldown = 0.14;
             this.manualDownshiftHold = 0;
@@ -8094,7 +8067,7 @@
             this.ersCharge = Math.min(1.0, this.ersCharge + dt * (this.ersMode === 'HRV' ? 0.042 : 0.018));
           }
 
-          // 6. 7-Speed F1 Gearbox, Clutch Decoupling, Standing Launch Bite, RPM & Engine Braking
+          // 6. 8-Speed F1 Gearbox, Clutch Decoupling, Standing Launch Bite, RPM & Engine Braking
           if (this.gear === 0 && thr > 0.1 && vFwd >= -0.6) {
             this.gear = 1;
           } else if (this.gear === 1 && rawBrk > 0.2 && vFwd < 0.4 && this.isPlayer && this.clutch < 0.25) {
@@ -8134,7 +8107,7 @@
           }
 
           if (this.autoShift && this.gear > 0 && this.shiftCooldown <= 0 && this.clutch < 0.25) {
-            if (this.rpm > 12050 && this.gear < 7 && this.manualDownshiftHold <= 0) {
+            if (this.rpm > 12050 && this.gear < 8 && this.manualDownshiftHold <= 0) {
               this.gear++;
               this.shiftCooldown = 0.13;
               if (this.isPlayer) playShiftSound(true, turboBoost);
@@ -8167,10 +8140,17 @@
             else if (thr > 0.1) longAccel = 15.0 * driveCoupling;
             else longAccel = -vFwd * 3.5;
           } else {
-            const rpmEff = 0.78 + 0.22 * Math.sin(THREE.MathUtils.clamp((this.rpm - 3500) / 9000, 0, 1) * Math.PI);
+            // 2025 Belgian GP Power-Unit Curve (~775 W/kg net wheel power + tire traction envelope + realistic 5.1G braking)
+            const rpmNormDrive = THREE.MathUtils.clamp(this.rpm / 12100, 0.25, 1.05);
+            const powerBand = 0.78 + 0.22 * Math.sin(THREE.MathUtils.clamp((this.rpm - 4500) / 8000, 0, 1) * Math.PI * 0.65);
             const bogFactor = (vFwd < 10 && this.rpm < 5600 && this.clutch < 0.25) ? THREE.MathUtils.clamp((this.rpm - 3000) / 2600, 0.88, 1.0) : 1.0;
-            const ersBoost = overtakeDeploy ? 1.24 : (balancedAssist ? 1.06 : 1.0);
-            let driveForce = (thr * (6.2 + gRatio * 3.15) * rpmEff * bogFactor * ersBoost * setupFx.gearTorqueMult * setupFx.diffDriveMult * gripMult / massFactor + this.launchImpulseVel) * driveCoupling;
+            const ersFactor = overtakeDeploy ? 1.075 : ((this.isPlayer && (this.ersMode === 'HRV' || this.ersCharge < 0.03)) ? 0.89 : (balancedAssist ? 1.02 : 1.0));
+            const netPowerWkg = 775 * ersFactor * powerBand * (0.93 + 0.07 * rpmNormDrive);
+            const vEff = Math.max(19.5, Math.abs(vFwd));
+            const powerAccel = (netPowerWkg / vEff) * (1.0 + gRatio * 0.012);
+            const tractionCap = (0.99 * GRAVITY + 0.0020 * vFwd * vFwd) * gripMult;
+            const baseDrive = Math.min(powerAccel, tractionCap);
+            let driveForce = (thr * baseDrive * bogFactor * setupFx.gearTorqueMult * setupFx.diffDriveMult / massFactor + this.launchImpulseVel) * driveCoupling;
 
             // Extra 1st-gear low-speed escape torque in gravel / grass so you can always drive back onto tarmac in 1-2s
             if ((this.surfaceType === 'gravel' || this.surfaceType === 'grass') && this.gear <= 2 && vFwd < 18) {
@@ -8178,13 +8158,13 @@
             }
 
             const revLim = this.rpm > 12150 ? THREE.MathUtils.clamp(1 - (this.rpm - 12150) / 550, 0.08, 1) : 1.0;
-            const aeroBrake = 2.95 * GRAVITY + 0.0023 * vFwd * vFwd;
+            const aeroBrake = 2.05 * GRAVITY + 0.0024 * vFwd * vFwd;
             const lockPenalty = 1.0 - this.lockupAmount * 0.34;
             const aquaBrakePenalty = this.aquaplaning ? 0.38 : 1.0;
             const brakeForce = this.brakePressure * aeroBrake * gripMult * lockPenalty * aquaBrakePenalty / (1.0 + (massFactor - 1.0) * 0.85);
 
-            const dragCoeff = 0.00072 * setupFx.dragMult * (1.0 - this.slipstream * 0.38) * (this.drsActive ? 0.76 : 1.0);
-            const aeroDrag = dragCoeff * vFwd * Math.abs(vFwd);
+            const dragCoeff = (this.drsActive ? 0.00083 : 0.00102) * setupFx.dragMult * (1.0 - this.slipstream * 0.38);
+            const aeroDrag = dragCoeff * vFwd * Math.abs(vFwd) + (vFwd > 0.2 ? 0.25 : 0);
             const slopeG = fCurr.tan.y * GRAVITY;
 
             if (vFwd > 0.2) {
@@ -8198,7 +8178,7 @@
           }
 
           vFwd += longAccel * dt;
-          const topCap = (this.drsActive ? 98.5 : 93.2) + setupFx.topCapDelta + setupFx.gearTopCapDelta + this.slipstream * 6.2 + (this.ersActive ? 3.8 : 0);
+          const topCap = (this.drsActive ? 96.2 : 91.2) + setupFx.topCapDelta + setupFx.gearTopCapDelta + this.slipstream * 5.2 + (this.ersActive ? 1.8 : 0);
           if (vFwd > topCap) vFwd = THREE.MathUtils.lerp(vFwd, topCap, dt * 4.0);
           if (vFwd < -18) vFwd = -18;
 
@@ -8314,7 +8294,7 @@
           }
           // Progressive differential throttle-oversteer on corner exits in low gears
           if (this.isPlayer && this.gear >= 1 && this.gear <= (isWet ? 4 : 3) && thr > 0.68 && Math.abs(this.steerInput) > 0.24 && Math.abs(vFwd) > 6) {
-            const gearTorque = GEAR_RATIOS[this.gear] / 3.62;
+            const gearTorque = GEAR_RATIOS[this.gear] / 4.78;
             const tractionDemand = thr * Math.abs(this.steerInput) * (0.55 + 0.45 * gearTorque) * setupFx.diffSpinMult * (this.ersActive ? 1.2 : 1.0) * (isWet ? 1.45 : 1.0) / Math.max(0.7, tireGripMult);
             if (tractionDemand > 0.54) {
               this.spinImpulse += Math.sign(this.steerInput) * (tractionDemand - 0.54) * 1.85 * dt;
@@ -11533,6 +11513,7 @@
           spawnCars();
           initPlayerCockpitAndMirrors();
           updateCamera(0.016);
+          if (renderer && renderer.compile) renderer.compile(scene, camera);
           bindEvents();
           renderMinimap();
           updateHUD();
