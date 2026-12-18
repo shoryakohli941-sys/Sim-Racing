@@ -21,6 +21,12 @@
       -webkit-touch-callout: none;
     }
 
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: manipulation;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -3377,14 +3383,14 @@
 
         function onDeviceMotion(e) {
           const g = e.accelerationIncludingGravity;
-          if (!g || g.x === null || g.y === null || g.z === null) return;
-          // Subtract linear hand acceleration (pedal taps / quick flicks) when available to isolate true gravity
+          if (!g || !Number.isFinite(g.x) || !Number.isFinite(g.y) || !Number.isFinite(g.z)) return;
+          // Subtract linear hand acceleration (pedal taps / quick flicks) when finite and sane
           const lin = e.acceleration;
           let gx = g.x;
           let gy = g.y;
           let gz = g.z;
           let srcTag = 'ACC';
-          if (lin && lin.x !== null && lin.y !== null && lin.z !== null) {
+          if (lin && Number.isFinite(lin.x) && Number.isFinite(lin.y) && Number.isFinite(lin.z) && Math.hypot(lin.x, lin.y, lin.z) < 12.0) {
             const px = g.x - lin.x;
             const py = g.y - lin.y;
             const pz = g.z - lin.z;
@@ -3396,7 +3402,7 @@
             }
           }
           const totalG = Math.hypot(gx, gy, gz);
-          if (totalG < 2.0) return;
+          if (!Number.isFinite(totalG) || totalG < 2.0) return;
 
           motionReady = true;
           processBodyGravity(gx / totalG, gy / totalG, gz / totalG, srcTag);
@@ -3404,7 +3410,7 @@
 
         function onDeviceOrientation(e) {
           if (motionReady) return; // Fallback only when devicemotion is unavailable
-          if (e.beta === null || e.gamma === null) return;
+          if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return;
           const rad = Math.PI / 180;
           const b = e.beta * rad;
           const g = e.gamma * rad;
@@ -3611,16 +3617,38 @@
           sendMsg({ t: 'act', a: 'start' });
         });
 
+        const PEER_ICE_CFG = {
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          }
+        };
+        let connectWatchdog = null;
+
         function connectToTV() {
           if (typeof Peer === 'undefined') {
             setConnStatus('err', 'OFFLINE');
             return;
           }
+          if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
+          if (peer) {
+            try { peer.destroy(); } catch (_) {}
+            peer = null;
+          }
           setConnStatus('wait', `CONNECTING ${roomCode}...`);
-          peer = new Peer();
+          peer = new Peer(PEER_ICE_CFG);
           peer.on('open', () => {
             conn = peer.connect(PEER_PREFIX + roomCode, { reliable: false, serialization: 'json' });
+            connectWatchdog = setTimeout(() => {
+              if (!conn || !conn.open) {
+                setConnStatus('err', `RETRYING ${roomCode}...`);
+                connectToTV();
+              }
+            }, 6000);
             conn.on('open', () => {
+              if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
               setConnStatus('ok', `CONNECTED • ${roomCode}`);
               haptic([20, 40, 20]);
             });
@@ -4533,7 +4561,14 @@
         }
 
         try {
-          hostPeer = new Peer(PEER_PREFIX + hostRoomCode);
+          hostPeer = new Peer(PEER_PREFIX + hostRoomCode, {
+            config: {
+              iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+              ]
+            }
+          });
           hostPeer.on('open', () => {
             updateHostPairStatus(false, 'SCAN QR TO CONNECT');
           });
