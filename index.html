@@ -3637,16 +3637,17 @@
             try { peer.destroy(); } catch (_) {}
             peer = null;
           }
-          setConnStatus('wait', `CONNECTING ${roomCode}...`);
+          setConnStatus('wait', `SIGNALING ${roomCode}...`);
           peer = new Peer(PEER_ICE_CFG);
           peer.on('open', () => {
+            setConnStatus('wait', `DIALING TV ${roomCode}...`);
             conn = peer.connect(PEER_PREFIX + roomCode, { reliable: false, serialization: 'json' });
             connectWatchdog = setTimeout(() => {
               if (!conn || !conn.open) {
                 setConnStatus('err', `RETRYING ${roomCode}...`);
                 connectToTV();
               }
-            }, 6000);
+            }, 12000);
             conn.on('open', () => {
               if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
               setConnStatus('ok', `CONNECTED • ${roomCode}`);
@@ -3728,7 +3729,10 @@
             conn.on('close', () => setConnStatus('err', 'DISCONNECTED'));
             conn.on('error', () => setConnStatus('err', 'CONN ERROR'));
           });
-          peer.on('error', () => setConnStatus('err', 'CHECK ROOM CODE'));
+          peer.on('error', (err) => {
+            const et = err && err.type ? err.type : 'NET';
+            setConnStatus('err', et === 'peer-unavailable' ? `TV NOT FOUND (${roomCode})` : `NET ERR: ${et}`);
+          });
         }
 
         ui.setupBtn.addEventListener('click', async () => {
@@ -4571,6 +4575,10 @@
           });
           hostPeer.on('open', () => {
             updateHostPairStatus(false, 'SCAN QR TO CONNECT');
+          });
+          hostPeer.on('disconnected', () => {
+            updateHostPairStatus(false, 'RECONNECTING...');
+            try { hostPeer.reconnect(); } catch (_) {}
           });
           hostPeer.on('connection', (conn) => {
             if (hostConn && hostConn.open) {
